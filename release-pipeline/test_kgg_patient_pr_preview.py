@@ -246,6 +246,61 @@ class PatientPrPreviewTests(unittest.TestCase):
         self.assertIn("KGG_PATIENT_PREVIEW_PUBLISH_TOKEN", publish)
         self.assertIn("merge-multiple: true", publish)
 
+    def test_regenerated_gpt_support_files_stay_inert(self):
+        support = [{"filename": name, "status": "modified"} for name in (
+            "docs/kgg-custom-gpt-resource-manifest.json",
+            "docs/kgg-patient-custom-gpt-editor-snapshot.json",
+            "docs/kgg-patient-custom-gpt-knowledge-testing.md",
+            "docs/kgg-patient-gpt-source-index.json",
+            "docs/kgg-patient-gpt-source/chunk-001.md",
+            "kgg-plugin/references/architecture/source-hashes.json",
+            "kgg-plugin/references/source-map.md",
+        )]
+        result = self.candidates(self.icon_patch() + support)
+        self.assertEqual(len(result), 7)
+        self.assertTrue(all("/" not in entry["filename"] for entry in result))
+        with self.assertRaises(ValueError):
+            self.candidates(self.icon_patch() + support + [
+                {"filename": "kgg-plugin/references/other.md", "status": "modified"}])
+
+    def test_eligible_reports_skip_reason_instead_of_failing(self):
+        with patch.object(preview, "verified_run", side_effect=ValueError("label missing")):
+            self.assertEqual(preview.eligible(375, self.sha, 456, self.base),
+                             "publish=false\nreason=label missing")
+        with patch.object(preview, "verified_run", return_value=1), \
+                patch.object(preview, "candidate_files", side_effect=ValueError("scope")):
+            self.assertIn("publish=false", preview.eligible(375, self.sha, 456, self.base))
+        with patch.object(preview, "verified_run", return_value=1), \
+                patch.object(preview, "candidate_files", return_value=[]):
+            self.assertTrue(preview.eligible(375, self.sha, 456, self.base).startswith("publish=true"))
+
+    def test_automatic_trigger_is_bound_to_green_required_gate(self):
+        # Plain-text contract (no YAML dependency in the core gate).
+        text = (preview.ROOT / ".github/workflows/kgg-patient-pr-preview.yml").read_text()
+        head, jobs = text.split("\njobs:\n")
+        self.assertIn('  workflow_run:\n    workflows: ["KGG Required Gate"]\n    types: [completed]\n', head)
+        self.assertIn("  workflow_dispatch:\n", head)
+        for trigger in ("pull_request_target", "pull_request:", "push:", "schedule:"):
+            self.assertNotIn(trigger, head)
+        resolve, rest = jobs.split("\n  stage:\n")
+        stage, publish = rest.split("\n  publish:\n")
+        self.assertIn("github.ref == 'refs/heads/main' && github.ref_protected", resolve)
+        script = resolve.split("        run: |\n")[1]
+        for check in ('"$WR_EVENT" = "pull_request"', '"$WR_CONCLUSION" = "success"',
+                      '"$WR_HEAD_REPO" = "Kayus24/kgg"', "jq -r 'length'", "kgg_patient_pr_preview.py eligible",
+                      "^[1-9][0-9]{0,6}$", "^[0-9a-f]{40}$", "^[1-9][0-9]{0,19}$", "already published"):
+            self.assertIn(check, script)
+        self.assertNotIn("${{", script)
+        self.assertIn("    needs: resolve\n", stage)
+        self.assertIn("    needs: [resolve, stage]\n", publish)
+        for job in (stage, publish):
+            self.assertIn("if: needs.resolve.outputs.publish == 'true'", job)
+            self.assertIn("SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}", job)
+        self.assertIn("github.ref_protected", stage)
+        self.assertIn("    environment: patient-pr-preview\n", publish)
+        self.assertNotIn("inputs.", stage + publish)
+        for job in (resolve, stage):
+            self.assertNotIn("secrets.", job)
 
 if __name__ == "__main__":
     unittest.main()

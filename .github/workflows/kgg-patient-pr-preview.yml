@@ -11,26 +11,97 @@ on:
       verified_run_id:
         type: string
         required: true
+  # Automatic start after a green Required Gate. Approval is the kgg-no-release
+  # label; resolve re-verifies PR, label, head, CI run and file scope.
+  workflow_run:
+    workflows: ["KGG Required Gate"]
+    types: [completed]
 
 permissions:
   contents: read
   actions: read
   pull-requests: read
 
-concurrency:
-  group: kgg-patient-pr-preview
-  cancel-in-progress: false
-
-env:
-  SOURCE_PR: ${{ inputs.source_pr }}
-  SOURCE_SHA: ${{ inputs.expected_head_sha }}
-  VERIFIED_RUN: ${{ inputs.verified_run_id }}
-
 jobs:
-  stage:
+  resolve:
     if: github.repository == 'Kayus24/kgg' && github.ref == 'refs/heads/main' && github.ref_protected
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      publish: ${{ steps.resolve.outputs.publish }}
+      source_pr: ${{ steps.resolve.outputs.source_pr }}
+      source_sha: ${{ steps.resolve.outputs.source_sha }}
+      verified_run: ${{ steps.resolve.outputs.verified_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve and pre-verify source PR
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          IN_PR: ${{ inputs.source_pr }}
+          IN_SHA: ${{ inputs.expected_head_sha }}
+          IN_RUN: ${{ inputs.verified_run_id }}
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WR_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          WR_SHA: ${{ github.event.workflow_run.head_sha }}
+          WR_RUN: ${{ github.event.workflow_run.id }}
+          WR_PRS: ${{ toJSON(github.event.workflow_run.pull_requests) }}
+        run: |
+          set -euo pipefail
+          skip() {
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Patient preview skipped: $1" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            pr="$IN_PR"; sha="$IN_SHA"; run="$IN_RUN"
+          elif [ "$EVENT_NAME" = "workflow_run" ]; then
+            [ "$WR_EVENT" = "pull_request" ] || skip "not a pull_request gate run"
+            [ "$WR_CONCLUSION" = "success" ] || skip "Required Gate not successful"
+            [ "$WR_HEAD_REPO" = "Kayus24/kgg" ] || skip "fork or foreign head repository"
+            [ "$(jq -r 'length' <<<"$WR_PRS")" = "1" ] || skip "gate run is not bound to exactly one PR"
+            pr="$(jq -r '.[0].number' <<<"$WR_PRS")"; sha="$WR_SHA"; run="$WR_RUN"
+          else
+            skip "unsupported event"
+          fi
+          [[ "$pr" =~ ^[1-9][0-9]{0,6}$ ]] || skip "invalid PR number"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || skip "invalid head SHA"
+          [[ "$run" =~ ^[1-9][0-9]{0,19}$ ]] || skip "invalid run id"
+          result="$(python release-pipeline/kgg_patient_pr_preview.py eligible "$pr" "$sha" "$run" "$GITHUB_SHA")"
+          if [ "$(sed -n 's/^publish=//p' <<<"$result")" != "true" ]; then
+            skip "$(sed -n 's/^reason=//p' <<<"$result")"
+          fi
+          status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
+            "https://kayus24.github.io/kgg-patient-preview/previews/pr-$pr-$sha/meta.json")"
+          [ "$status" != "200" ] || skip "already published (pr-$pr-$sha)"
+          {
+            echo "publish=true"
+            echo "source_pr=$pr"
+            echo "source_sha=$sha"
+            echo "verified_run=$run"
+          } >> "$GITHUB_OUTPUT"
+
+  stage:
+    needs: resolve
+    if: needs.resolve.outputs.publish == 'true' && github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      SOURCE_PR: ${{ needs.resolve.outputs.source_pr }}
+      SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+      VERIFIED_RUN: ${{ needs.resolve.outputs.verified_run }}
     outputs:
       artifact_id: ${{ steps.artifact.outputs.artifact-id }}
       request_id: ${{ steps.preview.outputs.request_id }}
@@ -78,11 +149,20 @@ jobs:
           node release-pipeline/kgg_patient_preview_storage_isolation_smoke.js "$PWD" "$preview" "$REQUEST_ID"
 
   publish:
-    needs: stage
+    needs: [resolve, stage]
+    if: needs.resolve.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     environment: patient-pr-preview
+    # Serialize only the push to the preview repository, so skipped automatic
+    # runs for unrelated PRs never replace a pending eligible run.
+    concurrency:
+      group: kgg-patient-pr-preview
+      cancel-in-progress: false
     env:
+      SOURCE_PR: ${{ needs.resolve.outputs.source_pr }}
+      SOURCE_SHA: ${{ needs.resolve.outputs.source_sha }}
+      VERIFIED_RUN: ${{ needs.resolve.outputs.verified_run }}
       REQUEST_ID: ${{ needs.stage.outputs.request_id }}
       META_HASH: ${{ needs.stage.outputs.meta_hash }}
     steps:

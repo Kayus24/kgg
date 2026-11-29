@@ -25,6 +25,12 @@ SUPPORT_FILE = re.compile(
     r"|release-pipeline/kgg_dual_device_package\.js"
     r"|release-pipeline/kgg_pwa_contract_smoke\.py"
     r"|\.github/workflows/kgg-patient-ui-parity\.yml"
+    # Regenerated GPT/plugin hash records; inert, never executed or published.
+    r"|docs/kgg-custom-gpt-resource-manifest\.json"
+    r"|docs/kgg-patient-custom-gpt-editor-snapshot\.json"
+    r"|docs/kgg-patient-custom-gpt-knowledge-testing\.md"
+    r"|kgg-plugin/references/architecture/source-hashes\.json"
+    r"|kgg-plugin/references/source-map\.md"
 )
 NEW_ICON = re.compile(r"kgg-icon-(192|512|maskable-512)-v[1-9][0-9]{0,5}\.png")
 # Narrow, trusted scope for the K2 inline NumPad integration. Do not execute
@@ -203,18 +209,32 @@ def require_new(root, request_id):
     require(not (root / "previews" / request_id).exists(), "exact PR head was already published")
 
 
+def eligible(number, sha, run_id, base):
+    """Dry check for automatic runs: same PR/CI binding and file scope as build."""
+    try:
+        verified_run(number, sha, run_id, base)
+        candidate_files(base, sha)
+    except ValueError as exc:
+        return f"publish=false\nreason={exc}"
+    return "publish=true\nreason=eligible"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("build", "verify"))
+    parser.add_argument("mode", choices=("build", "verify", "eligible"))
     parser.add_argument("pr")
     parser.add_argument("head")
     parser.add_argument("run")
     parser.add_argument("base")
-    parser.add_argument("work", type=Path)
+    parser.add_argument("work", type=Path, nargs="?")
     args = parser.parse_args()
     require(re.fullmatch(r"[1-9][0-9]{0,8}", args.pr) and re.fullmatch(r"[1-9][0-9]{0,16}", args.run)
             and SHA.fullmatch(args.head) and SHA.fullmatch(args.base), "invalid PR, SHA or run inputs")
     args.pr, args.run = int(args.pr), int(args.run)
+    if args.mode == "eligible":
+        print(eligible(args.pr, args.head, args.run, args.base))
+        return
+    require(args.work is not None, "work directory is required")
     request_id = f"pr-{args.pr}-{args.head}"
     binding = {
         "sourcePr": args.pr, "sourceSha": args.head, "baseSha": args.base,
