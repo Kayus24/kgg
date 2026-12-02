@@ -112,24 +112,29 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "tablet-scan-flow-collision",
     "tablet-two-slot-edge-taps",
     "admin-qr-minimum-zoom",
-    "admin-qr-full-frame"
+    "admin-qr-full-frame",
+    "cockpit-drive-read-fallback",
+    "cockpit-v2-verified-preview",
+    "kgg-v141-preview-version-status",
+    "bank-toggle-aria"
   ],
   "currentVersion": {
-    "versionCode": 139,
-    "versionName": "1.0.139-admin-qr-full-frame",
-    "lastPatchId": "kgg-v139-admin-qr-full-frame",
+    "versionCode": 142,
+    "versionName": "1.0.142-bank-toggle-aria",
+    "lastPatchId": "kgg-v142-bank-toggle-aria",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v139-admin-qr-full-frame",
+  "latestPatchId": "kgg-v142-bank-toggle-aria",
   "lastUpdateIntent": {
-    "id": "kgg-v139-admin-qr-full-frame",
-    "summary": "Beim Admin-QR-Scan ein natives 4:3-Rückkamerabild ohne zusätzlichen WebView-Zuschnitt bevorzugen. Den Teststations-Startknopf kompakt anzeigen und Kameratasten freihalten.",
+    "id": "kgg-v142-bank-toggle-aria",
+    "summary": "Add aria-controls and synced aria-expanded state to the therapist exercise bank toggle.",
     "touched": [
-      "Scan/OCR"
+      "exercise-bank"
     ],
     "notTouched": [
       "PDF",
       "QR/Patienten-App",
+      "Scan/OCR",
       "Parser",
       "Plan-State",
       "Medien/Upload",

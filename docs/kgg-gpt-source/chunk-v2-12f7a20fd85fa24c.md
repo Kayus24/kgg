@@ -259,6 +259,8 @@
     var result={id:ref.id,name:cleanOptionalText(raw.name||ref.name,80)||ref.name,...germanNameField(raw.nameDe),...(typeof raw.nameEn==="string"?{nameEn:cleanEnglishName(raw.nameEn)}:{}),sets:sets,side:String(raw.side||raw.sides||"BI")==="LR"?"LR":"BI",loadUnit:cleanUnit(raw.loadUnit||raw.weightUnit,ref.loadUnit),metricUnit:cleanUnit(raw.metricUnit||raw.unit,ref.metricUnit),previous:previous,today:today,weightUnit:cleanUnit(raw.weightUnit||raw.loadUnit,ref.loadUnit),unit:cleanOptionalText(raw.unit||raw.metricUnit||ref.metricUnit,12),measure:String(raw.measure||"")==="zeit"?"zeit":"wdh",startLoad:cleanOptionalText(raw.startLoad||"",24),startMetric:cleanOptionalText(raw.startMetric||"",24),videoUrl:cleanVideoUrl(raw.videoUrl),videoLabel:cleanOptionalText(raw.videoLabel||"Video öffnen",120)||"Video öffnen",media:cleanMediaList(raw.media),progressionGroupId:group,progressionVariants:variants,activeProgressionId:activeProgressionId};
     if(Array.isArray(raw.manual))result.manual=manualCells(raw.manual,sets);
     if(Array.isArray(raw.manualFields))result.manualFields=raw.manualFields.filter(function(field){return MANUAL_FIELDS.indexOf(field)>=0;});
+    // Stable bank identity is transport metadata; V1 rows do not serialize it.
+    if(typeof raw.bankId==="string"&&raw.bankId.length>2&&raw.bankId.length<=80)result.bankId=raw.bankId;
     return result;
   }
   function compactExerciseExtras(ex){
@@ -332,35 +334,43 @@
     if(resume){if(typeof resume.n!=="string"||resume.n.length>12000||!Number.isFinite(resume.u)||resume.u<0)throw error("resume_invalid");result.notes=resume.n?cleanNotes(revealName(resume.n)):"";result.notesManual=!!resume.m;result.editedAt=resume.u;result.removedIds=Array.isArray(resume.r)?resume.r.filter(function(id){return typeof id==="string"&&id.length===2;}).slice(0,MAX_EXERCISES):[];}
     return result;
   }
-  function extractCode(value){
-    var text=String(value||"").trim();if(text.slice(0,PREFIX.length).toUpperCase()===PREFIX)return text;
-    try{var url=new URL(text,window.location.href),candidate=url.searchParams.get("cockpit")||url.searchParams.get("kggtc");if(candidate){candidate=decodeURIComponent(candidate);if(candidate.slice(0,PREFIX.length).toUpperCase()===PREFIX)return candidate;}var hash=String(url.hash||"").replace(/^#/,"");if(hash.slice(0,PREFIX.length).toUpperCase()===PREFIX)return hash;}catch(e){}
-    return "";
+  /* B10 optional compact, bank-verified browser codec. V1 is unchanged/default. */
+  var V2_FIELDS=["name","nameDe","nameEn","loadUnit","metricUnit","unit","weightUnit","measure","startLoad","startMetric","videoUrl","videoLabel","media","progressionGroupId","progressionVariants","activeProgressionId"];
+  function v2Identity(value){return String(value==null?"":value).normalize("NFKC").trim().toLocaleLowerCase("de-DE");}
+  function v2Signature(bank){return fnv(String(bank.id)+"\u0000"+v2Identity(bank.name));}
+  function v2BankIndex(){
+    var shared=window.KGGSharedBank;
+    if(!shared||typeof shared.exportPayload!=="function")throw error("bank_provider_missing");
+    var payload=shared.exportPayload(),items=payload&&payload.exercises;
+    if(!Array.isArray(items)||items.length>5000)throw error("bank_provider_invalid");
+    var ids=Object.create(null),names=Object.create(null),shortIds=Object.create(null);
+    items.forEach(function(item){
+      if(!item||typeof item!=="object")throw error("invalid_bank_entry");
+      var id=String(item.id||"").trim(),name=String(item.name||"").trim();
+      if(!id||id.length>80||!name||name.length>80)throw error("invalid_bank_entry");
+      if(Object.prototype.hasOwnProperty.call(ids,id))throw error("duplicate_bank_id");
+      var bank=bankEntryWithCockpitId(item,true),shortId=String(bank.cockpitId||"");
+      if(!shortId||shortId.length!==2)throw error("cockpit_id_mismatch");
+      if(Object.prototype.hasOwnProperty.call(shortIds,shortId))throw error("duplicate_cockpit_id");
+      ids[id]=bank;shortIds[shortId]=id;
+      var k=v2Identity(name);(names[k]||(names[k]=[])).push(bank);
+    });
+    return {ids:ids,names:names};
   }
-  function makeLink(payload,base){
-    var code,url,explicitBase=base!=null&&String(base).trim()!=="",baseValue=explicitBase?String(base):PUBLIC_BASE;
-    if(typeof payload==="string"){
-      code=extractCode(payload)||String(payload||"");
-      decodeCode(code);
-    }else code=encodePayload(payload);
-    try{url=new URL(baseValue||PUBLIC_BASE);}catch(e){if(explicitBase)throw error("link_base_invalid");url=new URL(PUBLIC_BASE);}
-    if(url.protocol!=="http:"&&url.protocol!=="https:"){if(explicitBase)throw error("link_base_invalid");url=new URL(PUBLIC_BASE);}
-    url.searchParams.set("cockpit",code);url.hash="";return url.toString();
+  function v2BankForExercise(ex,index){
+    var explicit=String(ex.bankId||ex.sourceId||"").trim(),row=explicit?index.ids[explicit]:null;
+    if(explicit&&!row)throw error("bank_id_not_found");
+    if(!row){var candidates=index.names[v2Identity(ex.name)]||[];if(candidates.length!==1)throw error("bank_ref_missing_or_ambiguous");row=candidates[0];}
+    if(v2Identity(row.name)!==v2Identity(ex.name))throw error("bank_identity_mismatch");
+    if(String(row.cockpitId)!==String(ex.id))throw error("cockpit_id_mismatch");
+    return row;
   }
-  function buildFromPlan(plan){
-    var source=plan||{},patient=source.patient||{};return {planId:source.id||"",name:patient.name||source.name||"",date:patient.date||new Date().toISOString().slice(0,10),exercises:(Array.isArray(source.exercises)?source.exercises:[]).map(exerciseInput)};
+  function v2ManualBits(manual,sets){
+    var bits=0;for(var i=0;i<sets;i++)for(var j=0;j<2;j++)if(manual&&manual[i]&&manual[i][j])bits|=1<<(2*i+j);
+    return bits;
   }
-  function contentKey(input){
-    var source=input||{},items=Array.isArray(source.exercises)?source.exercises.map(exerciseInput):[],canonical={planId:cleanPlanId(source.planId||source.id||""),name:cleanName(source.name||source.patientName||""),date:cleanDate(source.date),exercises:items.map(function(ex){return {id:ex.id,name:ex.name,sets:ex.sets,side:ex.side,loadUnit:ex.loadUnit,metricUnit:ex.metricUnit,previous:ex.previous,today:ex.today,startLoad:ex.startLoad,startMetric:ex.startMetric,measure:ex.measure,progressionGroupId:ex.progressionGroupId,progressionVariants:ex.progressionVariants.map(function(item){var identity=Object.assign({},item);delete identity.nameEn;delete identity.nameDe;return identity;}),activeProgressionId:ex.activeProgressionId};})};
-    return fnv(JSON.stringify(canonical));
+  function v2ManualFromBits(bits,sets){
+    if(!Number.isInteger(bits)||bits<0||bits>=Math.pow(2,sets*2))throw error("manual_bits_invalid");
+    return Array.from({length:sets},function(_,i){return [!!(bits&(1<<(2*i))),!!(bits&(1<<(2*i+1)))];});
   }
-  function bankEntryWithCockpitId(item){
-    if(!item||!item.name)return item;
-    var explicit=String(item.cockpitId||item.cockpitExerciseId||"").trim(),ref=explicit&&byId[explicit];
-    if(explicit){
-      if(explicit.length!==2||explicit.split("").some(function(ch){return BASE62.indexOf(ch)<0;}))throw error("exercise_id_invalid");
-      if(!ref)throw error("unknown_exercise_id");
-      if(key(ref.name)!==key(item.name))throw error("exercise_id_collision");
-    }else ref=registryLookup(item.name)||ensureDerived(item.name,item);
-    return Object.assign({},item,{cockpitId:ref.id});
-  }
+  function v2Diff(ex,bank){
