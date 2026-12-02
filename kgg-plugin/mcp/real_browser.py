@@ -443,6 +443,14 @@ def _validate_session_response(value: Any) -> dict[str, Any]:
             if action["navigation_completed"] is not True:
                 raise RealBrowserError("real_browser_action_invalid")
             result["action"]["navigation_completed"] = True
+        if "scroll_y_before" in action or "scroll_y_after" in action:
+            if "scroll_y_before" not in action or "scroll_y_after" not in action:
+                raise RealBrowserError("real_browser_action_invalid")
+            for key in ("scroll_y_before", "scroll_y_after"):
+                val = action[key]
+                if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+                    raise RealBrowserError("real_browser_action_invalid")
+                result["action"][key] = val
     return result
 
 

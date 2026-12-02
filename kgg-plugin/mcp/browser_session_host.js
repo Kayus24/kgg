@@ -189,7 +189,7 @@ async function stateSnapshot(page, policy) {
       }
       if (document.querySelector("#planList") && document.querySelector("#editorModal .editorSheet")) {
         if (visible(document.querySelector("#editorModal.open .editorSheet"))) return { value: "therapist-editor" };
-        if (visible(document.querySelector("#planList"))) return { value: "therapist-plan" };
+        if (visible(document.querySelector("#planList")) || visible(document.querySelector("#bankContent"))) return { value: "therapist-plan" };
       }
     }
     // Some supported synthetic patient previews expose a bounded language
@@ -269,9 +269,27 @@ async function locateAction(page, label, policy) {
   return target;
 }
 
+async function measureScrollTarget(page) {
+  assertSafePage();
+  return page.evaluate(() => {
+    const isolated = document.querySelector("html.kggD5Root main");
+    const target = isolated || document.scrollingElement || document.documentElement;
+    const rect = target
+      ? target.getBoundingClientRect()
+      : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    const visibleWidth = Math.max(1, Math.min(rect.right, innerWidth) - Math.max(rect.left, 0));
+    const visibleHeight = Math.max(1, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
+    const cx = Math.max(0, Math.min(innerWidth - 1, Math.round(Math.max(rect.left, 0) + visibleWidth / 2)));
+    const cy = Math.max(0, Math.min(innerHeight - 1, Math.round(Math.max(rect.top, 0) + visibleHeight / 2)));
+    const y = target ? Math.max(0, Math.round(target.scrollTop || 0)) : Math.max(0, Math.round(window.scrollY || 0));
+    return { y, cx, cy };
+  });
+}
+
 async function performAction(page, step, policy) {
   const before = await stateSnapshot(page, policy);
   let navigationCompleted = false;
+  let scrollDelta = null;
   if (step.operation === "click" || step.operation === "tap") {
     if (step.coordinates) {
       await page.mouse.click(step.coordinates.x, step.coordinates.y, { timeout: 5000 });
@@ -283,7 +301,12 @@ async function performAction(page, step, policy) {
     if (!(await input.count())) fail("input_target_not_found");
     await input.fill(step.text);
   } else if (step.operation === "scroll") {
+    const beforeScroll = await measureScrollTarget(page);
+    await page.mouse.move(beforeScroll.cx, beforeScroll.cy);
     await page.mouse.wheel(0, step.delta_y);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const afterScroll = await measureScrollTarget(page);
+    scrollDelta = { scroll_y_before: beforeScroll.y, scroll_y_after: afterScroll.y };
   } else if (step.operation === "wait") {
     await page.waitForTimeout(step.timeout_ms);
   } else if (step.operation === "swipe") {
@@ -312,6 +335,10 @@ async function performAction(page, step, policy) {
   if (before.language) result.before_language = before.language;
   if (after.language) result.after_language = after.language;
   if (navigationCompleted) result.navigation_completed = true;
+  if (scrollDelta) {
+    result.scroll_y_before = scrollDelta.scroll_y_before;
+    result.scroll_y_after = scrollDelta.scroll_y_after;
+  }
   return result;
 }
 
@@ -322,6 +349,33 @@ async function screenshot(page, runId, sequence, policy) {
 }
 
 const session = { browser: null, context: null, page: null, runId: null, screenshotNumber: 0, originViolation: false, policy: DEFAULT_POLICY, viewport: null };
+
+async function dismissBootAdminSecretsModal(page, policy) {
+  if (policy.evidence_namespace !== "kgg-ui-lab") return;
+  const hasModal = await page.evaluate(() =>
+    Boolean(
+      document.querySelector("#planList")
+      && document.querySelector("#editorModal .editorSheet")
+      && document.getElementById("adminSecretsModal")
+    )
+  );
+  if (!hasModal) return;
+  // Native therapist admin.html auto-opens #adminSecretsModal ~700ms after boot
+  // in a fresh key-free context. Dismiss it via its real close button during init
+  // so it never pops up mid-session during agent think time and steals clicks.
+  try {
+    await page.waitForSelector("#adminSecretsModal.open", { timeout: 1200 });
+    const closeBtn = page.locator("#closeAdminSecrets");
+    if (await closeBtn.isVisible().catch(() => false)) {
+      await closeBtn.click({ timeout: 1000 });
+    } else {
+      await page.evaluate(() => {
+        const modal = document.getElementById("adminSecretsModal");
+        if (modal) modal.classList.remove("open");
+      });
+    }
+  } catch {}
+}
 
 function assertSafePage() {
   if (!session.page || session.originViolation || !allowedPageUrl(session.page.url(), session.policy)) fail("origin_escape");
@@ -355,6 +409,8 @@ async function handle(request) {
     session.runId = String(request.run_id);
     session.screenshotNumber = 0;
     await session.page.goto(url, { waitUntil: "domcontentloaded", timeout: 10000 });
+    assertSafePage();
+    await dismissBootAdminSecretsModal(session.page, session.policy);
     assertSafePage();
     return { status: "PASS", error_class: "", state: await stateValue(session.page, session.policy) };
   }

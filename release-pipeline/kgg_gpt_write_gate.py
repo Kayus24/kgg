@@ -140,6 +140,20 @@ def clean_ascii(value: str, fallback: str, limit: int) -> str:
     return (value or fallback)[:limit].rstrip()
 
 
+def contains_hidden_unicode_smuggling(text: str) -> bool:
+    for ch in text:
+        code = ord(ch)
+        if (
+            0xE0000 <= code <= 0xE007F
+            or 0xE0100 <= code <= 0xE01EF
+            or 0x202A <= code <= 0x202E
+            or 0x2066 <= code <= 0x2069
+            or code in {0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF}
+        ):
+            return True
+    return False
+
+
 def normalize_area(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", value.casefold().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss"))
 
@@ -307,6 +321,8 @@ def validate_payload(raw: str) -> dict[str, Any]:
     )
     if SECRET_PATTERN.search(combined_text):
         fail("payload contains a token-shaped secret")
+    if contains_hidden_unicode_smuggling(combined_text):
+        fail("payload contains hidden Unicode control or smuggling characters")
 
     return {
         "request_id": request_id,
@@ -629,7 +645,7 @@ def run(
         return
 
     if mode in {"create_pr", "publish_admin_beta"}:
-        if approval_phrase.strip() != MAIN_APPROVAL_PHRASE:
+        if contains_hidden_unicode_smuggling(approval_phrase) or approval_phrase.strip() != MAIN_APPROVAL_PHRASE:
             fail(f"{mode} requires Max's exact approval phrase: {MAIN_APPROVAL_PHRASE}")
         if preview_root is None:
             fail(f"--preview-root is required for {mode}")
