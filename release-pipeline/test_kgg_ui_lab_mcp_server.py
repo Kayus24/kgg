@@ -278,6 +278,147 @@ class KggUiLabMcpServerTests(unittest.TestCase):
         self.assertTrue(timeout_result["isError"])
         self.assertIn("timeout_invalid", timeout_result["content"][0]["text"])
 
+    def test_scroll_y_validation_unicode_guard_and_chain_scroll_state_machine(self) -> None:
+        from unittest.mock import patch
+        real_browser = server._load_real_browser_module()
+
+        # 1. real_browser._validate_session_response strict int/non-bool scroll_y checks
+        base_action = {
+            "expected": "scroll-card", "actual": "action completed", "status": "pass",
+            "before_state": "patient-card-open", "after_state": "patient-card-open",
+        }
+        valid_resp = real_browser._validate_session_response({
+            "status": "PASS", "error_class": "", "state": "patient-card-open",
+            "artifacts": [], "controls": [],
+            "action": {**base_action, "scroll_y_before": 0, "scroll_y_after": 420},
+        })
+        self.assertEqual(valid_resp["action"]["scroll_y_before"], 0)
+        self.assertEqual(valid_resp["action"]["scroll_y_after"], 420)
+        for bad_action in (
+            {**base_action, "scroll_y_before": True, "scroll_y_after": 100},
+            {**base_action, "scroll_y_before": 0, "scroll_y_after": False},
+            {**base_action, "scroll_y_before": -1, "scroll_y_after": 50},
+            {**base_action, "scroll_y_before": 0},
+            {**base_action, "scroll_y_after": 50},
+        ):
+            with self.assertRaisesRegex(real_browser.RealBrowserError, "real_browser_action_invalid"):
+                real_browser._validate_session_response({
+                    "status": "PASS", "error_class": "", "state": "patient-card-open",
+                    "artifacts": [], "controls": [], "action": bad_action,
+                })
+
+        # 2. _has_hidden_unicode_smuggling / _scan_safe
+        server._scan_safe({"label": "Übungsdatenbank öffnen – Größe äöüÄÖÜß"})
+        for bad in ("tag\U000e0041", "vs\U000e0100", "bidi\u202e", "zw\u200b", "bom\ufeff"):
+            with self.assertRaisesRegex(server.ServerError, "untrusted_hidden_unicode"):
+                server._scan_safe({"text": bad})
+
+        # 3. chain_scroll state machine in server.Runtime (1st/2nd PASS, 3rd/unchanged FAIL, _close_visual reset)
+        def make_obs(state: str, tag: bytes) -> dict:
+            import base64, hashlib
+            digest = hashlib.sha256(tag).hexdigest()
+            b64 = base64.b64encode(tag).decode("ascii")
+            return {
+                "status": "PASS", "error_class": "", "state": state, "controls": [],
+                "artifacts": [{"id": f"art-{digest[:8]}", "kind": "screenshot", "ref": f"memory://t/{digest[:8]}.png", "sha256": digest}],
+                "images": [{"data_base64": b64, "mime_type": "image/png", "sha256": digest}],
+            }
+
+        class FakeBrowser:
+            def __init__(self, obs_seq, act_seq):
+                self._obs = list(obs_seq)
+                self._acts = list(act_seq)
+                self.closed = False
+            def observe(self):
+                return self._obs.pop(0)
+            def act(self, decision):
+                return self._acts.pop(0)
+            def close(self):
+                self.closed = True
+
+        def start_visual_runtime(fake_browser):
+            from types import SimpleNamespace
+            rt = server.Runtime(browser_bootstrap=real_browser.BrowserBootstrap(enabled=True))
+            sess = session()
+            sess["app"] = dict(sess["app"], url="http://127.0.0.1:8765/index.html")
+            sess["runner"] = dict(sess["runner"], capabilities=["browser", "capture", "visual_loop"])
+            rt.start(sess)
+            fake_mod = SimpleNamespace(
+                PersistentRealBrowser=lambda **_: fake_browser,
+                RealBrowserError=real_browser.RealBrowserError,
+            )
+            with patch.object(server, "_load_real_browser_module", return_value=fake_mod):
+                obs0 = rt.observe_visual({**request(), "request_id": "req-obs-0001", "operation": "observe_visual_state"})["observation"]
+            return rt, obs0
+
+        # 3a. 2 scrolls PASS, 3rd scroll fails with visual_chain_transition_invalid and clears visual_chain_scrolls
+        fb_limit = FakeBrowser(
+            [make_obs("patient-plan", b"p0"), make_obs("patient-card-open", b"p1"),
+             make_obs("patient-card-open", b"p2"), make_obs("patient-card-open", b"p3")],
+            [{"status": "PASS", "action": {"expected": "expand-card", "actual": "ok", "status": "pass", "before_state": "patient-plan", "after_state": "patient-card-open"}},
+             {"status": "PASS", "action": {**base_action, "scroll_y_before": 0, "scroll_y_after": 300}},
+             {"status": "PASS", "action": {**base_action, "scroll_y_before": 300, "scroll_y_after": 600}}],
+        )
+        rt, o0 = start_visual_runtime(fb_limit)
+        r1 = rt.execute_visual_action(
+            {**request(), "request_id": "req-act-0001", "operation": "execute_visual_action"},
+            {"operation": "click", "label": "expand-card", "expected_state_after": "patient-card-open", "observation_id": o0["id"]},
+        )
+        s1 = rt.execute_visual_action(
+            {**request(), "request_id": "req-act-0002", "operation": "execute_visual_action"},
+            {"operation": "scroll", "label": "scroll-card", "delta_y": 300, "expected_state_after": "patient-card-open", "observation_id": r1["next_observation"]["id"]},
+        )
+        self.assertEqual(s1["result"]["scroll_y_after"], 300)
+        s2 = rt.execute_visual_action(
+            {**request(), "request_id": "req-act-0003", "operation": "execute_visual_action"},
+            {"operation": "scroll", "label": "scroll-card", "delta_y": 300, "expected_state_after": "patient-card-open", "observation_id": s1["next_observation"]["id"]},
+        )
+        self.assertEqual(s2["result"]["scroll_y_after"], 600)
+        self.assertEqual(rt.sessions["server-session-001"]["visual_chain_scrolls"], 2)
+        with self.assertRaisesRegex(server.ServerError, "visual_chain_transition_invalid"):
+            rt.execute_visual_action(
+                {**request(), "request_id": "req-act-0004", "operation": "execute_visual_action"},
+                {"operation": "scroll", "label": "scroll-card", "delta_y": 300, "expected_state_after": "patient-card-open", "observation_id": s2["next_observation"]["id"]},
+            )
+        self.assertNotIn("visual_chain_scrolls", rt.sessions["server-session-001"])
+        self.assertTrue(fb_limit.closed)
+
+        # 3b. Unchanged scroll_y fails with visual_state_unchanged
+        fb_same_y = FakeBrowser(
+            [make_obs("patient-plan", b"a0"), make_obs("patient-card-open", b"a1"), make_obs("patient-card-open", b"a2")],
+            [{"status": "PASS", "action": {"expected": "expand-card", "actual": "ok", "status": "pass", "before_state": "patient-plan", "after_state": "patient-card-open"}},
+             {"status": "PASS", "action": {**base_action, "scroll_y_before": 100, "scroll_y_after": 100}}],
+        )
+        rt2, o0_2 = start_visual_runtime(fb_same_y)
+        r1_2 = rt2.execute_visual_action(
+            {**request(), "request_id": "req-act-0011", "operation": "execute_visual_action"},
+            {"operation": "click", "label": "expand-card", "expected_state_after": "patient-card-open", "observation_id": o0_2["id"]},
+        )
+        with self.assertRaisesRegex(server.ServerError, "visual_state_unchanged"):
+            rt2.execute_visual_action(
+                {**request(), "request_id": "req-act-0012", "operation": "execute_visual_action"},
+                {"operation": "scroll", "label": "scroll-card", "delta_y": 300, "expected_state_after": "patient-card-open", "observation_id": r1_2["next_observation"]["id"]},
+            )
+        self.assertTrue(fb_same_y.closed)
+
+        # 3c. Unchanged PNG hash fails with visual_state_unchanged even when scroll_y changed
+        fb_same_png = FakeBrowser(
+            [make_obs("patient-plan", b"b0"), make_obs("patient-card-open", b"same"), make_obs("patient-card-open", b"same")],
+            [{"status": "PASS", "action": {"expected": "expand-card", "actual": "ok", "status": "pass", "before_state": "patient-plan", "after_state": "patient-card-open"}},
+             {"status": "PASS", "action": {**base_action, "scroll_y_before": 0, "scroll_y_after": 300}}],
+        )
+        rt3, o0_3 = start_visual_runtime(fb_same_png)
+        r1_3 = rt3.execute_visual_action(
+            {**request(), "request_id": "req-act-0021", "operation": "execute_visual_action"},
+            {"operation": "click", "label": "expand-card", "expected_state_after": "patient-card-open", "observation_id": o0_3["id"]},
+        )
+        with self.assertRaisesRegex(server.ServerError, "visual_state_unchanged"):
+            rt3.execute_visual_action(
+                {**request(), "request_id": "req-act-0022", "operation": "execute_visual_action"},
+                {"operation": "scroll", "label": "scroll-card", "delta_y": 300, "expected_state_after": "patient-card-open", "observation_id": r1_3["next_observation"]["id"]},
+            )
+        self.assertTrue(fb_same_png.closed)
+
 
 if __name__ == "__main__":
     unittest.main()

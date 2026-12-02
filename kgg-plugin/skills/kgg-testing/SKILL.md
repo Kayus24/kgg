@@ -37,4 +37,4 @@ physical devices; those require separate explicit verification.
 Candidate snapshot hashes (SHA-256): `docs/kgg-custom-gpt-knowledge-testing.md` =
 `526435598da7fdf5a2081588cf18103c839389ea81fc8109ab8e7142a6348688`;
 `release-pipeline/kgg_test_battery.py` =
-`9e0820e150571c9e15a76ebd233cae75e577a1124c80630a656d4541b21a4fd3`.
+`4e10052566d25a5ff8a9cfe6fabba1f5b4a20a7f8ab4b92e6063ee1cde4799c8`.

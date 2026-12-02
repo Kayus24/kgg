@@ -188,6 +188,33 @@ def contains_secret(text: str) -> bool:
     return any(pattern.search(text) for pattern in SECRET_PATTERNS)
 
 
+def contains_hidden_unicode_smuggling(text: str) -> bool:
+    for ch in text:
+        code = ord(ch)
+        if (
+            0xE0000 <= code <= 0xE007F
+            or 0xE0100 <= code <= 0xE01EF
+            or 0x202A <= code <= 0x202E
+            or 0x2066 <= code <= 0x2069
+            or code in {0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF}
+        ):
+            return True
+    return False
+
+
+def reject_hidden_unicode_in_value(value: Any, label: str = "input") -> None:
+    if isinstance(value, str):
+        if contains_hidden_unicode_smuggling(value):
+            fail(f"{label} contains hidden Unicode control or smuggling characters")
+    elif isinstance(value, dict):
+        for key, child in value.items():
+            reject_hidden_unicode_in_value(str(key), label)
+            reject_hidden_unicode_in_value(child, label)
+    elif isinstance(value, list):
+        for child in value:
+            reject_hidden_unicode_in_value(child, label)
+
+
 def requires_patient_scan(payload: dict[str, Any]) -> bool:
     return payload["risk_class"] == "interface" or any(
         operation["path"] == "patient-start-scan.js"
@@ -247,6 +274,7 @@ def validate_payload(data: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
         fail("title and summary must be single-line text")
     if contains_secret(title + "\n" + summary):
         fail("title or summary contains a token-shaped secret")
+    reject_hidden_unicode_in_value(data, "patient payload")
 
     risk_class = str(data.get("risk_class") or "standard").strip().lower()
     if risk_class not in {"standard", "interface"}:
@@ -585,6 +613,8 @@ def prepare_local_candidate(
 ) -> dict[str, Any]:
     """Stage a synthetic local snapshot using the existing patient authoring gate."""
     root = root.resolve()
+    reject_hidden_unicode_in_value(data, "local payload")
+    reject_hidden_unicode_in_value(approval, "local confirmation")
     expected = local_candidate_preflight(data, root)
     if approval != {**expected, "approval_phrase": PATIENT_APPROVAL_PHRASE}:
         fail("local confirmation must match the current schema, patient target, synthetic scope, SHA and patch")

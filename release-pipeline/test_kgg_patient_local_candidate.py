@@ -1,4 +1,5 @@
 import copy
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -182,6 +183,9 @@ class PatientLocalCandidateTest(unittest.TestCase):
             initial = self.start_browser()
         (self.directory / "proof").mkdir()
         browser_job.finish(self.directory, initial, "FAIL", "candidate_assertion_failed", {"red": 1, "green": 1})
+        readiness = browser_job.evidence(self.directory, self.root)["readiness"]
+        self.assertEqual(readiness["PR_READY"], "FAIL")
+        self.assertEqual(readiness["PREVIEW_ELIGIBLE"], "NOT_RUN")
         self.payload["request_id"] = "local-fixture-next"
         self.approval.update(request_id=self.payload["request_id"], patch_sha256=gate.payload_hash(self.payload))
         with self.assertRaisesRegex(gate.GateError, "duplicates"):
@@ -193,6 +197,196 @@ class PatientLocalCandidateTest(unittest.TestCase):
         with patch.object(browser_job, "Popen") as launch:
             self.assertEqual(self.start_browser(attempt=2)["attempt"], 2)
             launch.assert_called_once()
+
+    def test_focused_plan_and_review_are_bound_to_the_verified_candidate(self):
+        (self.root / browser_job.PATIENT_FILE).write_bytes(self.script.read_bytes())
+        self.git("add", browser_job.PATIENT_FILE)
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Settings fixture")
+        self.payload["base_sha"] = self.approval["base_sha"] = gate.git_sha(self.root)
+        self.configure_browser_case()
+        plan = browser_job.preflight(self.payload, browser_job.SCHEMA, 1, self.root)
+        self.assertEqual(plan["test_plan"]["paths"], [browser_job.PATIENT_FILE])
+        self.assertEqual(plan["test_plan"]["phases"], list(browser_job.PHASES))
+        self.assertEqual(plan["readiness"]["PR_READY"], "NOT_RUN")
+        with patch.object(browser_job, "Popen"):
+            self.start_browser()
+
+        phase_bytes = {}
+
+        def run_phase(directory, phase, source, record, exits, deadline):
+            self.assertEqual(browser_job.fingerprint(browser_job.HARNESS), record["harness_sha256"])
+            target = source / browser_job.PATIENT_FILE
+            phase_bytes[phase] = target.read_bytes()
+            self.assertEqual(target.read_text(encoding="utf-8"),
+                             "const example = 1;\n" if phase == "red" else "const example = 2;\n")
+            exits[phase] = 1 if phase == "red" else 0
+            destination = directory / "proof" / phase
+            destination.mkdir()
+            for name in ("browser.log", "result.json", "initial.png", "post-tap.png"):
+                (destination / name).write_text(f"{phase} {name} fixture", encoding="utf-8")
+
+        # Simulate a previously timed-out, unrelated Therapist Cockpit run. The
+        # task receipt is produced exclusively by the affected patient checks.
+        unrelated_report = self.root / "tmp" / "therapist-timeout.json"
+        unrelated_report.write_text(json.dumps({"suite": "therapist-cockpit", "status": "TIMEOUT"}), encoding="utf-8")
+        with patch.object(browser_job, "browser_phase", side_effect=run_phase) as phase:
+            record = browser_job.worker(self.directory, self.root)
+        self.assertEqual([call.args[1] for call in phase.call_args_list], ["red", "green", "replay"])
+        self.assertEqual(record["exit_codes"], {"red": 1, "green": 0, "replay": 0})
+        self.assertEqual(phase_bytes["green"], phase_bytes["replay"])
+        with self.assertRaises(FileExistsError):
+            browser_job.worker(self.directory, self.root)
+        valid = browser_job.evidence(self.directory, self.root)
+        self.assertEqual(valid["readiness"], {"LOCAL_FOCUSED_PASS": "PASS", "PR_READY": "PASS",
+                                            "PREVIEW_ELIGIBLE": "NOT_RUN", "RELEASE_READY": "NOT_RUN"})
+        with patch.object(gate, "git_sha", return_value="0" * 40):
+            self.assertEqual(browser_job.evidence(self.directory, self.root)["readiness"]["PR_READY"], "BLOCKED")
+        # An omitted proof stays UNKNOWN even when the stored hash map agrees.
+        (self.directory / "proof" / "replay" / "result.json").unlink()
+        record["proof_sha256"] = gate.local_byte_hashes(self.directory / "proof")
+        (self.directory / "result.json").write_text(json.dumps(record), encoding="utf-8")
+        missing = browser_job.evidence(self.directory, self.root)
+        self.assertEqual(missing["status"], "UNKNOWN")
+        self.assertEqual(missing["readiness"]["PR_READY"], "UNKNOWN")
+
+    def test_preview_route_selection_matches_pr394_and_therapist_html_contracts(self):
+        patient_ok = browser_job.select_preview_route(
+            "patient",
+            [
+                "patient-card-settings.js",
+                "docs/kgg-custom-gpt-resource-manifest.json",
+                "docs/kgg-patient-custom-gpt-editor-snapshot.json",
+                "docs/kgg-patient-custom-gpt-knowledge-testing.md",
+                "kgg-plugin/references/architecture/source-hashes.json",
+                "kgg-plugin/references/source-map.md",
+            ],
+            has_no_release_label=True,
+            ci_status="PASS",
+            base_is_current_main=True,
+        )
+        self.assertEqual(patient_ok["route"], "patient_pr_preview")
+        self.assertEqual(patient_ok["workflow"], ".github/workflows/kgg-patient-pr-preview.yml")
+        self.assertEqual(patient_ok["trigger"], "workflow_run")
+        self.assertEqual(patient_ok["action"]["fallback_operation"], "submitKggVerifiedPatientPrPreview")
+        self.assertFalse(patient_ok["apk_required"])
+        self.assertEqual(patient_ok["preview_eligible"], "PASS")
+
+        patient_not_run = browser_job.select_preview_route(
+            "patient", ["patient-card-settings.js"],
+            has_no_release_label=True, ci_status="NOT_RUN", base_is_current_main=True,
+        )
+        self.assertEqual(patient_not_run["preview_eligible"], "NOT_RUN")
+
+        for kwargs in (
+            {"has_no_release_label": False, "ci_status": "PASS", "base_is_current_main": True},
+            {"has_no_release_label": True, "ci_status": "FAIL", "base_is_current_main": True},
+            {"has_no_release_label": True, "ci_status": "UNKNOWN", "base_is_current_main": True},
+            {"has_no_release_label": True, "ci_status": "PASS", "base_is_current_main": False},
+        ):
+            res = browser_job.select_preview_route("patient", ["patient-card-settings.js"], **kwargs)
+            self.assertEqual(res["preview_eligible"], "BLOCKED", kwargs)
+
+        tooling_pr393 = browser_job.select_preview_route(
+            "patient",
+            ["release-pipeline/kgg_patient_local_test.py", "docs/kgg-custom-gpt-resource-manifest.json"],
+            has_no_release_label=True, ci_status="PASS", base_is_current_main=True,
+        )
+        self.assertEqual(tooling_pr393["route"], "NOT_ELIGIBLE")
+        self.assertEqual(tooling_pr393["preview_eligible"], "BLOCKED")
+
+        therapist_ok = browser_job.select_preview_route(
+            "therapist",
+            ["kgg-update/src/patches/v141-synth.html", "kgg-update/src/parts.json",
+             "kgg-update/index.html", "kgg-update/version.json"],
+            has_no_release_label=True, ci_status="PASS", base_is_current_main=True,
+        )
+        self.assertEqual(therapist_ok["route"], "therapist_html_pr_preview")
+        self.assertEqual(therapist_ok["workflow"], ".github/workflows/kgg-verified-pr-auto-preview.yml")
+        self.assertFalse(therapist_ok["apk_required"])
+        self.assertEqual(therapist_ok["preview_eligible"], "PASS")
+
+        raw_index_only = browser_job.select_preview_route(
+            "therapist", ["kgg-update/index.html"],
+            has_no_release_label=True, ci_status="PASS", base_is_current_main=True,
+        )
+        self.assertEqual(raw_index_only["route"], "NOT_ELIGIBLE")
+        self.assertEqual(raw_index_only["reason"], "therapist_preview_requires_editable_kgg_update_src")
+
+        apk_change = browser_job.select_preview_route(
+            "therapist", ["kgg-update/src/parts.json", "android-wrapper/app/build.gradle"],
+            has_no_release_label=True, ci_status="PASS", base_is_current_main=True,
+        )
+        self.assertEqual(apk_change["route"], "NOT_ELIGIBLE")
+        self.assertTrue(apk_change["apk_required"])
+
+        too_many_patient = browser_job.select_preview_route(
+            "patient",
+            ["patient-card-settings.js"] + [f"docs/kgg-patient-gpt-source/chunk-{i:03d}.md" for i in range(20)],
+            has_no_release_label=True, ci_status="PASS", base_is_current_main=True,
+        )
+        self.assertEqual(too_many_patient["route"], "NOT_ELIGIBLE")
+        self.assertEqual(too_many_patient["reason"], "patient_preview_exceeds_20_file_limit")
+
+        therapist_missing_build = browser_job.select_preview_route(
+            "therapist", ["kgg-update/src/patches/v141-synth.html"],
+            has_no_release_label=True, ci_status="PASS", base_is_current_main=True,
+        )
+        self.assertEqual(therapist_missing_build["route"], "NOT_ELIGIBLE")
+        self.assertEqual(therapist_missing_build["reason"], "therapist_preview_requires_rebuilt_index_and_version_json")
+
+    def test_second_patient_profile_diagnosis_and_unicode_smuggling_guard(self):
+        (self.root / "collapse-cards.js").write_bytes(b"const sw = 1;\n")
+        self.git("add", "collapse-cards.js")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Collapse fixture")
+        sha = gate.git_sha(self.root)
+        payload = {
+            "request_id": "local-lang-switch-377",
+            "base_sha": sha,
+            "title": "Barrierefreier Name für Sprachschalter (äöüß)",
+            "summary": "Ergänzt aria-label auf #kggLangSwitch – Größe/Änderung bleibt erhalten.",
+            "version_slug": "lang-switch-a11y",
+            "risk_class": "standard",
+            "touched_areas": ["patient-ui"],
+            "required_tests": ["playwright-lang-switch-accessible-name"],
+            "operations": [{"type": "replace_exact", "path": "collapse-cards.js",
+                            "old_sha256": gate.sha256_text("const sw = 1;\n"),
+                            "old_text": "const sw = 1;", "new_text": "const sw = 2;"}],
+        }
+        plan = browser_job.preflight(payload, browser_job.SCHEMA, 1, self.root)
+        self.assertEqual(plan["profile"], "playwright-lang-switch-accessible-name")
+        self.assertTrue(plan["run_id"].endswith("-lang-switch-1"))
+        self.assertEqual(plan["test_plan"]["paths"], ["collapse-cards.js"])
+        self.assertEqual(plan["diagnosis"]["retry_allowed"], False)
+
+        # Hidden Unicode/Bidi/Tag/Zero-Width smuggling must fail closed everywhere.
+        for label, bad in (
+            ("tag", "Zulassen\U000e0041"),
+            ("bidi", "Zulassen\u202e"),
+            ("zwsp", "Zulassen\u200b"),
+            ("vs_supp", "OK\U000e0100"),
+        ):
+            with self.subTest(smuggling=label):
+                bad_payload = copy.deepcopy(payload)
+                bad_payload["summary"] = f"Synthetisch {bad} Test"
+                with self.assertRaisesRegex(gate.GateError, "hidden Unicode"):
+                    browser_job.preflight(bad_payload, browser_job.SCHEMA, 1, self.root)
+                bad_approval = {**plan["confirmation"], "approval_phrase": bad}
+                with self.assertRaisesRegex(gate.GateError, "hidden Unicode"):
+                    browser_job.start(payload, bad_approval, browser_job.SCHEMA, 1, self.root)
+
+        # Verify structured diagnosis on candidate failure & max-retries exhaustion
+        approval = {**plan["confirmation"], "approval_phrase": gate.PATIENT_APPROVAL_PHRASE}
+        directory = browser_job.run_dir(self.root, sha, 1, profile="playwright-lang-switch-accessible-name")
+        with patch.object(browser_job, "Popen") as launch:
+            launch.return_value.pid = 54
+            initial = browser_job.start(payload, approval, browser_job.SCHEMA, 1, self.root)
+        (directory / "proof").mkdir()
+        browser_job.finish(directory, initial, "FAIL", "candidate_assertion_failed", {"red": 1, "green": 1})
+        ev = browser_job.evidence(directory, self.root)
+        self.assertEqual(ev["diagnosis"]["root_cause_class"], "candidate_assertion_failed")
+        self.assertEqual(ev["diagnosis"]["failed_phase"], "green")
+        self.assertTrue(ev["diagnosis"]["retry_allowed"])
+        self.assertEqual(ev["diagnosis"]["attempts_remaining"], 2)
 
 
 if __name__ == "__main__":
