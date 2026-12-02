@@ -1,0 +1,21 @@
+{
+  "kind": "kgg_gpt_preview",
+  "sourceType": "verified-pr",
+  "requestId": "pr397-f5c78e0dc55f-ci46918368178",
+  "patchHash": "1a402b4271b85843b2ff589c78d98160697fb2256be7e70cce06c339e1c7b297",
+  "sourceSha": "f5c78e0dc55fc858746195b1fafcea5a96cc15d0",
+  "baseSha": "f5c78e0dc55fc858746195b1fafcea5a96cc15d0",
+  "commitSha": "f5c78e0dc55fc858746195b1fafcea5a96cc15d0",
+  "baseVersionCode": 142,
+  "rolloutCode": 1796226327,
+  "title": "Verified PR #397 test preview",
+  "summary": "Exact pinned PR HTML; source and GitHub CI independently verified; no new patch created.",
+  "versionName": "1.0.142-bank-toggle-aria",
+  "createdAt": "2026-12-02T15:45:27Z",
+  "url": "https://raw.githubusercontent.com/Kayus24/kgg/gpt-preview/previews/pr397-f5c78e0dc55f-ci46918368178/admin.html",
+  "sha256": "15bed1a234b5854e29c4a63a571d87420d84d3c378ed4cd32c0512fd7e631c43",
+  "sourcePr": 397,
+  "sourcePrUrl": "https://github.com/Kayus24/kgg/pull/397",
+  "verificationRunId": 46918368178,
+  "verificationRunUrl": "https://github.com/Kayus24/kgg/actions/runs/46918368178"
+}
