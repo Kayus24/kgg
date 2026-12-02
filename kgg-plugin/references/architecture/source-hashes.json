@@ -141,7 +141,7 @@
     },
     {
       "path": "kgg-plugin/mcp/browser_session_host.js",
-      "sha256": "cb4c9ae24554412ed2b3520055ae3cb9edda5763879ae7a8983b67d0d423d9a8"
+      "sha256": "22a26a4155c75bce347e9fc458f99f2712c07f43d087f14ed31c20538f960dd3"
     },
     {
       "path": "release-pipeline/kgg_ui_lab_real_fixture.html",
