@@ -1,8 +1,8 @@
 # KGG Patient Source Chunk 010
 
 - Source file: `patient-card-settings.js`
-- Characters: 1-22693
-- Full source SHA-256: `12c88e5d1389d5a5c147ca528230ba5aae7849addc9ea6e1ca6f449c313201f8`
+- Characters: 1-22730
+- Full source SHA-256: `7a7783bee8f4b7af183bf4d2646e07486a6b6b6be9e5d10568e5605098d6d33c`
 
 ```
 (()=>{
@@ -85,7 +85,7 @@
   function addDots(card,i){
     let b=card.querySelector('.kggCardDots');
     if(!b){b=document.createElement('button');b.type='button';b.className='kggCardDots';b.textContent='⋯';b.title=T('Übung anpassen','Edit exercise');b.onclick=e=>{e.preventDefault();e.stopPropagation();openSettings(i)};card.appendChild(b)}
-    b.hidden=openIndex!==i;b.title=T('Übung anpassen','Edit exercise')
+    b.hidden=openIndex!==i;b.title=T('Übung anpassen','Edit exercise');b.setAttribute('aria-label',b.title)
   }
 
   function applyUnitVisibility(){cards().forEach((card,ei)=>{const e=safe(()=>p.ex[ei]);if(!e)return;const hideA=!activeUnit(e.u),hideB=!activeUnit(e.m);card.querySelectorAll('.bi,.lr').forEach(row=>{const inputs=[...row.querySelectorAll('input')].filter(x=>!x.closest('.painRow'));if(inputs.length<2)return;inputs[0].classList.toggle('kggUnitInactive',hideA);inputs[1].classList.toggle('kggUnitInactive',hideB);inputs[0].style.display=hideA?'none':'';inputs[1].style.display=hideB?'none':'';const both=hideA&&hideB;if(row.classList.contains('bi')){row.style.display=both?'none':'grid';row.style.gridTemplateColumns=(hideA||hideB)?'1fr':'1fr 1fr'}else{row.style.display=both?'none':'grid';row.style.gridTemplateColumns=(hideA||hideB)?'34px 1fr':'34px 1fr 1fr'}})})}

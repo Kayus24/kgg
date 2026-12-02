@@ -52,9 +52,9 @@
       "sha256": "e1f7dcae94cb45d1679807fac69a8b96d11d6eab930a237274e945a5839645ed"
     },
     {
-      "characters": 22888,
+      "characters": 22925,
       "path": "docs/kgg-patient-gpt-source/chunk-010.md",
-      "sha256": "fd0f5c6c83cd2408ebf069529342ca29576ac4f33e82b30916cb2d1f17981c7c"
+      "sha256": "605048a485fb5aaaebfb98bc65d0748f3ae1fb75143e5c7623fa53e2dd9b5b3c"
     },
     {
       "characters": 17910,
@@ -254,9 +254,9 @@
       "sha256": "cc6179f83d1a7327f90adc5d12e4cedb47b26edfd6c1d07cf069dc5d48fee557"
     },
     {
-      "characters": 22693,
+      "characters": 22730,
       "path": "patient-card-settings.js",
-      "sha256": "12c88e5d1389d5a5c147ca528230ba5aae7849addc9ea6e1ca6f449c313201f8"
+      "sha256": "7a7783bee8f4b7af183bf4d2646e07486a6b6b6be9e5d10568e5605098d6d33c"
     },
     {
       "characters": 17717,
