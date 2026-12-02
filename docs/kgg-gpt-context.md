@@ -42,9 +42,9 @@ If this file conflicts with `kgg-update/version.json` or `therapist-app/android_
 
 ## Current Versions
 
-- Source web version: v141 / `1.0.141-preview-version-status`.
-- Source index URL: `index.html?v=141`.
-- Source notes: Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.
+- Source web version: v142 / `1.0.142-bank-toggle-aria`.
+- Source index URL: `index.html?v=142`.
+- Source notes: v142: Add aria-controls and synced aria-expanded state to the therapist exercise bank toggle.
 - Live Admin release: `r0439` / `1.0.131-qr-cockpit-tablet-integrated`.
 - Live Admin URL: `https://kayus24.github.io/kgg/therapist-app/releases/web/r0439/admin.html`.
 - Live colleague release: `r0426` / `1.0.65-source-control-char-guard`.
