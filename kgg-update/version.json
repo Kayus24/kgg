@@ -1,7 +1,7 @@
 {
-  "versionCode": 141,
-  "versionName": "1.0.141-preview-version-status",
-  "indexUrl": "index.html?v=141",
-  "sha256": "e0de0094f88119979b0abd7c95cbc9e9c25c729202769c7eb7588c68803b56ca",
-  "notes": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern."
+  "versionCode": 142,
+  "versionName": "1.0.142-bank-toggle-aria",
+  "indexUrl": "index.html?v=142",
+  "sha256": "15bed1a234b5854e29c4a63a571d87420d84d3c378ed4cd32c0512fd7e631c43",
+  "notes": "v142: Add aria-controls and synced aria-expanded state to the therapist exercise bank toggle."
 }

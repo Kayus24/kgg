@@ -115,29 +115,33 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "admin-qr-full-frame",
     "cockpit-drive-read-fallback",
     "cockpit-v2-verified-preview",
-    "kgg-v141-preview-version-status"
+    "kgg-v141-preview-version-status",
+    "bank-toggle-aria"
   ],
   "currentVersion": {
-    "versionCode": 141,
-    "versionName": "1.0.141-preview-version-status",
-    "lastPatchId": "kgg-v141-preview-version-status",
+    "versionCode": 142,
+    "versionName": "1.0.142-bank-toggle-aria",
+    "lastPatchId": "kgg-v142-bank-toggle-aria",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v141-preview-version-status",
+  "latestPatchId": "kgg-v142-bank-toggle-aria",
   "lastUpdateIntent": {
-    "id": "kgg-v141-preview-version-status",
-    "summary": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
+    "id": "kgg-v142-bank-toggle-aria",
+    "summary": "Add aria-controls and synced aria-expanded state to the therapist exercise bank toggle.",
     "touched": [
-      "Therapeuten-UI",
-      "HTML-Preview"
+      "exercise-bank"
     ],
     "notTouched": [
       "PDF",
+      "QR/Patienten-App",
+      "Scan/OCR",
+      "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
       "Android/APK",
-      "GitHub Manifest"
+      "GitHub Manifest",
+      "Handy-Layout"
     ]
   }
 }
@@ -251,29 +255,33 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "admin-qr-full-frame",
     "cockpit-drive-read-fallback",
     "cockpit-v2-verified-preview",
-    "kgg-v141-preview-version-status"
+    "kgg-v141-preview-version-status",
+    "bank-toggle-aria"
   ],
   "currentVersion": {
-    "versionCode": 141,
-    "versionName": "1.0.141-preview-version-status",
-    "lastPatchId": "kgg-v141-preview-version-status",
+    "versionCode": 142,
+    "versionName": "1.0.142-bank-toggle-aria",
+    "lastPatchId": "kgg-v142-bank-toggle-aria",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v141-preview-version-status",
+  "latestPatchId": "kgg-v142-bank-toggle-aria",
   "lastUpdateIntent": {
-    "id": "kgg-v141-preview-version-status",
-    "summary": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
+    "id": "kgg-v142-bank-toggle-aria",
+    "summary": "Add aria-controls and synced aria-expanded state to the therapist exercise bank toggle.",
     "touched": [
-      "Therapeuten-UI",
-      "HTML-Preview"
+      "exercise-bank"
     ],
     "notTouched": [
       "PDF",
+      "QR/Patienten-App",
+      "Scan/OCR",
+      "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
       "Android/APK",
-      "GitHub Manifest"
+      "GitHub Manifest",
+      "Handy-Layout"
     ]
   }
 }
@@ -283,8 +291,39 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 141,
+  "latestVersionCode": 142,
   "entries": [
+    {
+      "versionCode": 142,
+      "versionName": "1.0.142-bank-toggle-aria",
+      "patchId": "kgg-v142-bank-toggle-aria",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Bank Toggle Accessibility Attributes",
+      "reason": "Add aria-controls and synced aria-expanded state to the therapist exercise bank toggle.",
+      "whatChanged": [
+        "Add aria-controls and synced aria-expanded state to the therapist exercise bank toggle."
+      ],
+      "touchedAreas": [
+        "exercise-bank"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 141,
       "versionName": "1.0.141-preview-version-status",
@@ -727,43 +766,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "Max 23.10.2026: am physischen Tablet weiter pruefen und verbessern. Enger, kausal kontrollierter CSS-Eingriff; kein Handler-, Viewport-, Layout-, Native-, Merge- oder Releasewechsel."
-    },
-    {
-      "versionCode": 127,
-      "versionName": "1.0.127-menu-sync-qr-responsiveness",
-      "patchId": "kgg-v127-menu-sync-qr-responsiveness",
-      "status": "implemented",
-      "type": "module-patch",
-      "title": "Reaktionssicheres Menue und schneller Sync-QR",
-      "reason": "Das Menue verarbeitet einen Pointergestus genau einmal; der Sync-QR nutzt vorhandene SVG-Ausgabe statt pixelweiser GIF-Erzeugung. QR-Inhalt und Layout bleiben erhalten.",
-      "whatChanged": [
-        "Ein zusammengehoerender Pointerdruck und sein nachfolgender Click loesen nur eine Menueaktivierung aus; Tastatur- und Assistenzaktivierung bleiben erhalten.",
-        "Der Sync-QR verwendet die SVG-Ausgabe der vorhandenen QR-Bibliothek, behaelt Matrix, Groesse, Rand und GIF-Legacyfallback.",
-        "Tatsaechliche Pointergesten und die Pixeldekodierung der angezeigten QR-Grafik werden im vorhandenen UI-Testpfad geprueft."
-      ],
-      "touchedAreas": [
-        "UI"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "Gezielte und abschliessende Nachweise am zugehoerigen PR/Commit; keine physische Geraeteabnahme behauptet.",
-        "certification": "pending"
-      },
-      "approvalNote": "Max 23.10.2026: KGG-Arbeit fortsetzen und offene Performancebefunde abschliessen. Nur Sync-QR-Bilddarstellung und Menueeingabe; kein QR-Datenformat-/Layout-/Patienten-/Native-/Releasewechsel."
     }
   ],
-  "latestVersionName": "1.0.141-preview-version-status",
+  "latestVersionName": "1.0.142-bank-toggle-aria",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -988,6 +993,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "855f79925175c15ef44aeb5a86a5b6ac0c1b0a3f39b3d72582105f088190f4bf",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v141-preview-version-status"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v142.json",
+      "snapshotVersionCode": 142,
+      "entryCount": 83,
+      "entriesSha256": "7460b2862a2eda2288099cde1acb13acc9d880349d97fd871bfa71fd2cb8c0c5",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v142-bank-toggle-aria"
     }
   ]
 }
@@ -1105,7 +1118,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v141-preview-version-status",
+  "lastUpdatedByPatchId": "kgg-v142-bank-toggle-aria",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1240,7 +1253,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v141 Preview-Version</title>
+  <title>KGG Update v142 Bank Toggle Accessibility Attributes</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17164,11 +17177,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v141_preview_version_status';
+  const VERSION='KGG_GITHUB_UPDATE_v142_bank_toggle_aria';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v141","buildTime":"2026-11-11T09:13:39Z","buildCode":"module-v141-preview-version-status","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v142","buildTime":"2026-12-02T14:46:37Z","buildCode":"module-v142-bank-toggle-aria","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -32395,6 +32408,38 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 })();
 </script>
 <!-- KGG PATCH END kgg-v141-preview-version-status -->
+<!-- KGG PATCH START kgg-v142-bank-toggle-aria -->
+<!-- Bank Toggle Accessibility Attributes -->
+<script>
+(function(){
+  function syncBankToggleAria(){
+    var toggle = document.getElementById('bankToggle');
+    var content = document.getElementById('bankContent');
+    if(!toggle || !content) return;
+    toggle.setAttribute('aria-controls', 'bankContent');
+    var collapsed = content.classList.contains('collapsed') || (getComputedStyle(content).display === 'none');
+    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+  function wire(){
+    var toggle = document.getElementById('bankToggle');
+    var content = document.getElementById('bankContent');
+    if(!toggle || !content) return;
+    syncBankToggleAria();
+    if(!toggle.dataset.kggBankAriaWired){
+      toggle.dataset.kggBankAriaWired = '1';
+      toggle.addEventListener('click', function(){ setTimeout(syncBankToggleAria, 0); });
+      window.addEventListener('resize', syncBankToggleAria);
+    }
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+  setTimeout(wire, 250);
+})();
+</script>
+<!-- KGG PATCH END kgg-v142-bank-toggle-aria -->
 
 </body>
 </html>
