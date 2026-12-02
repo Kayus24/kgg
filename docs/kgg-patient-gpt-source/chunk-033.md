@@ -1,8 +1,8 @@
 # KGG Patient Source Chunk 033
 
 - Source file: `patient-set-k2-inline-editor.js`
-- Characters: 1-8170
-- Full source SHA-256: `0c270b7d63602312050c84492308a82c9ef539c0093bec6a8e24916b6629bd1b`
+- Characters: 1-8496
+- Full source SHA-256: `0dd558eee9d43132474924655e8572f3afc4804d57e12b987e09b76544df028c`
 
 ```
 /* KGG K2: inline kg/Wdh editor. Presentation only; KGG NumPad owns all saves. */
@@ -40,12 +40,13 @@
       'font:900 22px/1.1 system-ui;color:#111827;caret-color:#2563eb;',
       'font-variant-numeric:tabular-nums}',
       '#pad.kggPadLargeUi #kggPadPair .kggK2Editor{top:33px;height:48px;font-size:40px!important}',
-      '#pad #kggPadPair .kggK2Clear{position:absolute;right:4px;top:50%;transform:translateY(-40%);',
-      'z-index:7;min-width:42px;min-height:44px;display:grid;place-items:center;border:0;',
-      'border-radius:11px;background:#e8eef7;color:#345075;font:700 25px/1 system-ui;',
+      '#pad #kggPadPair .kggK2Clear{position:absolute;right:0;top:50%;transform:translateY(-50%);',
+      'z-index:7;box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;border:0;',
+      'padding:0;border-radius:11px;background:transparent;color:#64748b;box-shadow:none;',
       'cursor:pointer;touch-action:manipulation}',
-      '#pad .kggK2Clear:focus-visible{outline:2px solid #2563eb;outline-offset:1px}',
-      '#pad.kggPadLargeUi #kggPadPair .kggK2Clear{min-width:44px;min-height:46px}'
+      '#pad #kggPadPair .kggPairField.kggPairActive .kggK2Clear{color:#315fa5}',
+      '#pad #kggPadPair .kggK2Clear svg{display:block;width:18px;height:18px;transform:translate(6px,-10px);pointer-events:none}',
+      '#pad .kggK2Clear:focus-visible{outline:2px solid #2563eb;outline-offset:1px}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -93,7 +94,7 @@
     if(field.querySelector('.kggK2Clear'))return;
     const button=document.createElement('button');
     button.type='button';button.className='kggK2Clear';
-    button.textContent='×';
+    button.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     button.setAttribute('aria-label',(field.dataset.kggKey==='a'?'kg':'Wdh')+' vollständig löschen');
     button.addEventListener('click',event=>{
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();

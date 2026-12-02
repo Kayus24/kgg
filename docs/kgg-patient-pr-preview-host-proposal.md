@@ -42,3 +42,14 @@ veröffentlicht. Der Publisher übernimmt keine CI-Definition aus dem PR.
 Bei Remote-Erfolg mit ausstehendem Pages-Rollout den laufenden Stand unter
 der veröffentlichten Meta-URL prüfen. Der unveränderliche Pfad verhindert
 einen zweiten Push desselben PR-Heads.
+
+## Update 2026-11-29: automatic start, no host route
+
+Decision (Kayus, 2026-11-29): `kgg-patient-pr-preview.yml` now also starts by itself via `workflow_run`
+after every completed "KGG Required Gate" run. The `kgg-no-release` label on the PR is the approval.
+The `resolve` job only continues for a successful same-repo `pull_request` gate run bound to exactly one PR,
+then runs `kgg_patient_pr_preview.py eligible` (the same PR, label, head, CI run and file-scope checks as
+`build`) and skips previews that are already published. Anything else is a clean skip with a reason in the
+step summary. `stage`/`publish` are unchanged; publishing still runs only in the protected
+`patient-pr-preview` environment. The UI Lab host operation `submitKggVerifiedPatientPrPreview` described
+above is no longer needed. `workflow_dispatch` stays available for manual runs.
