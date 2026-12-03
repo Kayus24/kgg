@@ -78,6 +78,7 @@ MAX_RECORDING_DURATION_MS = 10_000
 MIN_RECORDING_FRAME_INTERVAL_MS = 50
 MAX_RECORDING_FRAME_INTERVAL_MS = 2_000
 MAX_RECORDING_FRAMES = 128
+MAX_VISUAL_CHAIN_SCROLLS = 2
 
 
 def _app_url_allowed(value: Any, bootstrap: Any) -> bool:
@@ -167,10 +168,27 @@ def _fail(code: str) -> None:
     raise ServerError(code)
 
 
+def _has_hidden_unicode_smuggling(text: str) -> bool:
+    for ch in text:
+        code = ord(ch)
+        if (
+            0xE0000 <= code <= 0xE007F
+            or 0xE0100 <= code <= 0xE01EF
+            or 0x202A <= code <= 0x202E
+            or 0x2066 <= code <= 0x2069
+            or code in {0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF}
+        ):
+            return True
+    return False
+
+
 def _scan_safe(value: Any, path: str = "input") -> None:
     if isinstance(value, Mapping):
         for key, child in value.items():
-            key_text = str(key).casefold()
+            key_str = str(key)
+            if _has_hidden_unicode_smuggling(key_str):
+                _fail("untrusted_hidden_unicode")
+            key_text = key_str.casefold()
             if any(token in key_text for token in SENSITIVE):
                 _fail("sensitive_field")
             _scan_safe(child, f"{path}.{key}")
@@ -178,6 +196,8 @@ def _scan_safe(value: Any, path: str = "input") -> None:
         for index, child in enumerate(value):
             _scan_safe(child, f"{path}[{index}]")
     elif isinstance(value, str):
+        if _has_hidden_unicode_smuggling(value):
+            _fail("untrusted_hidden_unicode")
         lowered = value.casefold()
         if any(token in lowered for token in SENSITIVE):
             _fail("sensitive_field")
@@ -889,6 +909,7 @@ class Runtime:
         session = self.sessions.get(session_id)
         if session is not None:
             session.pop("visual_chain_pending", None)
+            session.pop("visual_chain_scrolls", None)
         browser = self.visual_sessions.pop(session_id, None)
         if browser is not None:
             try:
@@ -1638,9 +1659,20 @@ class Runtime:
         if decision["observation_id"] != observation["id"]:
             _fail("visual_observation_stale")
         _validate_swipe_bounds(decision, session["viewport"])
-        # Exactly one follow-up to a verified native patient card expansion.
-        # Do not turn same-state clicks or unrelated navigation into PASS.
-        if session.get("visual_chain_pending") and (
+        # Bounded follow-up to a verified native patient card expansion:
+        # either direct click/tap into patient-numpad, or up to MAX_VISUAL_CHAIN_SCROLLS
+        # verified non-zero scroll steps (with real scrollTop + PNG delta) to bring
+        # below-the-fold image-card controls into view before opening patient-numpad.
+        # Never turn generic same-state clicks or zero-delta scrolls into PASS.
+        chain_scroll = (
+            bool(session.get("visual_chain_pending"))
+            and observation["state"] == "patient-card-open"
+            and decision["operation"] == "scroll"
+            and decision["expected_state_after"] == "patient-card-open"
+            and decision.get("delta_y", 0) != 0
+            and session.get("visual_chain_scrolls", 0) < MAX_VISUAL_CHAIN_SCROLLS
+        )
+        if session.get("visual_chain_pending") and not chain_scroll and (
             observation["state"] != "patient-card-open"
             or decision["operation"] not in ("click", "tap")
             or decision["expected_state_after"] != "patient-numpad"
@@ -1687,6 +1719,19 @@ class Runtime:
                     _fail("visual_expected_state_not_reached")
                 if verified["language"] == observation["language"]:
                     _fail("visual_state_unchanged")
+            elif chain_scroll:
+                if after_state != "patient-card-open" or action.get("after_state") != "patient-card-open":
+                    _fail("visual_expected_state_not_reached")
+                before_y = action.get("scroll_y_before")
+                after_y = action.get("scroll_y_after")
+                if (
+                    not isinstance(before_y, int)
+                    or isinstance(before_y, bool)
+                    or not isinstance(after_y, int)
+                    or isinstance(after_y, bool)
+                    or after_y == before_y
+                ):
+                    _fail("visual_state_unchanged")
             else:
                 if after_state != decision["expected_state_after"]:
                     _fail("visual_expected_state_not_reached")
@@ -1710,9 +1755,12 @@ class Runtime:
             self._close_visual(session["session_id"])
             session["status"] = "failed"
             _fail("visual_verification_missing_screenshot")
-        continuation = (observation["state"] == "patient-plan"
-                        and after_state == "patient-card-open"
-                        and decision["operation"] in ("click", "tap"))
+        continuation = (
+            (observation["state"] == "patient-plan"
+             and after_state == "patient-card-open"
+             and decision["operation"] in ("click", "tap"))
+            or chain_scroll
+        )
         if (continuation or session.get("visual_chain_pending")) and after_artifact["sha256"] == before_artifact["sha256"]:
             self._close_visual(session["session_id"])
             session["status"] = "failed"
@@ -1726,6 +1774,10 @@ class Runtime:
                 session["status"] = "failed"
                 raise
             session["visual_chain_pending"] = True
+            if chain_scroll:
+                session["visual_chain_scrolls"] = session.get("visual_chain_scrolls", 0) + 1
+            else:
+                session["visual_chain_scrolls"] = 0
         else:
             self._close_visual(session["session_id"])
         flow_stale = bool(session.get("flow_stale"))
@@ -1742,6 +1794,8 @@ class Runtime:
         }
         if language_action:
             evidence.update(language_before=observation["language"], language_after=verified["language"], verified_dimension="language")
+        if chain_scroll:
+            evidence.update(scroll_y_before=action["scroll_y_before"], scroll_y_after=action["scroll_y_after"], verified_dimension="scroll")
         if flow_stale:
             evidence["flow_status"] = "STALE_REQUIRES_REVIEW"
         if action.get("navigation_completed") is True:
@@ -1760,6 +1814,7 @@ class Runtime:
                 "state_before": observation["state"],
                 "state_after": after_state,
                 **({key: evidence[key] for key in ("language_before", "language_after", "verified_dimension")} if language_action else {}),
+                **({key: evidence[key] for key in ("scroll_y_before", "scroll_y_after", "verified_dimension")} if chain_scroll else {}),
                 "artifacts": [before_artifact, after_artifact],
                 "flow_status": "STALE_REQUIRES_REVIEW" if flow_stale else "VISUAL_LOOP",
             },

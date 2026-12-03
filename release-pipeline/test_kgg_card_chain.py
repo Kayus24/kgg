@@ -16,10 +16,10 @@ class NativeCardChainTests(unittest.TestCase):
     def _request(sid, suffix, operation):
         return _visual_request(session_id=sid, request_id=sid + "-" + suffix, operation=operation)
 
-    def _start(self, runtime, url, sid):
+    def _start(self, runtime, url, sid, viewport=None):
         runtime.start(_session(url, session_id=sid, request_id=sid + "-start",
             capabilities=["browser", "capture", "visual_loop"],
-            viewport={"width": 390, "height": 844, "device_scale_factor": 1},
+            viewport=viewport or {"width": 390, "height": 844, "device_scale_factor": 1},
             device_profile="custom"))
         return runtime.observe_visual(self._request(sid, "observe", "observe_visual_state"))["observation"]
 
@@ -28,6 +28,11 @@ class NativeCardChainTests(unittest.TestCase):
                     "expected_state_after": expected, "observation_id": observed["id"]}
         if coordinates is not None:
             decision["coordinates"] = coordinates
+        return runtime.execute_visual_action(self._request(sid, suffix, "execute_visual_action"), decision)
+
+    def _scroll(self, runtime, sid, suffix, observed, delta_y, expected="patient-card-open"):
+        decision = {"operation": "scroll", "label": "scroll-card", "delta_y": delta_y,
+                    "expected_state_after": expected, "observation_id": observed["id"]}
         return runtime.execute_visual_action(self._request(sid, suffix, "execute_visual_action"), decision)
 
     def test_patient_card_then_numpad_requires_two_verified_steps(self):
@@ -104,6 +109,78 @@ class NativeCardChainTests(unittest.TestCase):
                 self.assertNotIn("next_observation", second["result"]["structuredContent"])
             finally:
                 runtime._close_visual(sid)
+
+    def test_isolated_image_card_scroll_then_numpad_mobile_and_tablet(self):
+        runtime = self._runtime()
+        viewports = (
+            ("mobile", {"width": 390, "height": 844, "device_scale_factor": 1}),
+            ("tablet", {"width": 768, "height": 1024, "device_scale_factor": 1}),
+        )
+        with local_fixture_server("kgg_ui_lab_card_chain_fixture.html") as url:
+            for name, vp in viewports:
+                with self.subTest(viewport=name):
+                    sid = f"kg2-scroll-chain-{name}"
+                    before = self._start(runtime, url + "?scroll=isolated", sid, viewport=vp)
+                    try:
+                        self.assertEqual(before["state"], "patient-plan")
+                        opened = self._act(runtime, sid, "card", before, "expand-card", "patient-card-open")
+                        self.assertEqual(opened["session_status"], "awaiting_followup")
+                        obs_open = opened["next_observation"]
+                        scrolled = self._scroll(runtime, sid, "scroll1", obs_open, 900)
+                        self.assertEqual(scrolled["session_status"], "awaiting_followup")
+                        self.assertEqual(scrolled["result"]["verified_dimension"], "scroll")
+                        self.assertGreater(scrolled["result"]["scroll_y_after"], scrolled["result"]["scroll_y_before"])
+                        self.assertNotEqual(scrolled["result"]["artifacts"][0]["sha256"],
+                                            scrolled["result"]["artifacts"][1]["sha256"])
+                        obs_scrolled = scrolled["next_observation"]
+                        self.assertNotEqual(obs_scrolled["id"], obs_open["id"])
+                        with self.assertRaisesRegex(server.ServerError, "visual_observation_stale"):
+                            self._act(runtime, sid, "stale-after-scroll", obs_open, "open-pad", "patient-numpad")
+                        pad = self._act(runtime, sid, "pad", obs_scrolled, "open-pad", "patient-numpad")
+                        self.assertEqual(pad["result"]["state_after"], "patient-numpad")
+                        self.assertEqual(pad["session_status"], "completed")
+                        self.assertNotIn("next_observation", pad)
+                        self.assertNotIn(sid, runtime.visual_sessions)
+                    finally:
+                        runtime._close_visual(sid)
+
+    def test_scroll_in_chain_fails_closed_on_zero_delta_noop_and_limit(self):
+        runtime = self._runtime()
+        with local_fixture_server("kgg_ui_lab_card_chain_fixture.html") as url:
+            # 1. Zero delta_y rejected before acting
+            sid1 = "kg2-scroll-zero-delta"
+            before1 = self._start(runtime, url + "?scroll=isolated", sid1)
+            try:
+                opened1 = self._act(runtime, sid1, "card", before1, "expand-card", "patient-card-open")
+                with self.assertRaisesRegex(server.ServerError, "visual_chain_transition_invalid"):
+                    self._scroll(runtime, sid1, "zero", opened1["next_observation"], 0)
+                self.assertNotIn(sid1, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid1)
+
+            # 2. No-op scroll (already at top scrolling up) fails closed with visual_state_unchanged
+            sid2 = "kg2-scroll-noop"
+            before2 = self._start(runtime, url + "?scroll=isolated", sid2)
+            try:
+                opened2 = self._act(runtime, sid2, "card", before2, "expand-card", "patient-card-open")
+                with self.assertRaisesRegex(server.ServerError, "visual_state_unchanged"):
+                    self._scroll(runtime, sid2, "up-at-top", opened2["next_observation"], -300)
+                self.assertNotIn(sid2, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid2)
+
+            # 3. Exceeding MAX_VISUAL_CHAIN_SCROLLS (3rd scroll) fails closed
+            sid3 = "kg2-scroll-limit"
+            before3 = self._start(runtime, url + "?scroll=isolated", sid3)
+            try:
+                opened3 = self._act(runtime, sid3, "card", before3, "expand-card", "patient-card-open")
+                s1 = self._scroll(runtime, sid3, "s1", opened3["next_observation"], 200)
+                s2 = self._scroll(runtime, sid3, "s2", s1["next_observation"], 200)
+                with self.assertRaisesRegex(server.ServerError, "visual_chain_transition_invalid"):
+                    self._scroll(runtime, sid3, "s3", s2["next_observation"], 200)
+                self.assertNotIn(sid3, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid3)
 
 
 if __name__ == "__main__":

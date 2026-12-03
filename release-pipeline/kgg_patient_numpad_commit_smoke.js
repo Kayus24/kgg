@@ -18,6 +18,8 @@ function classList(initial=[]){
 function input(name){const el={name,value:'',placeholder:'kg',classList:classList(),matches(sel){return sel==='input.num'},closest(sel){return sel==='input.num'?el:null},getBoundingClientRect(){return {left:20,top:100,right:140,bottom:150,width:120,height:50}}};return el}
 
 const timers=[];
+const frames=new Map();let frameId=0,frameTime=0;
+function flushFrames(){for(let n=0;frames.size&&n<120;n++){frameTime+=16;const batch=[...frames.entries()];frames.clear();for(const [,fn] of batch)fn(frameTime)}if(frames.size)throw Error('animation did not settle')}
 const listeners={};
 const padBox={getBoundingClientRect(){return {left:0,top:600,right:400,bottom:800,width:400,height:200}}};
 const pad={classList:classList(['hide']),querySelector(sel){return sel==='.padBox'?padBox:null}};
@@ -32,13 +34,13 @@ const document={
   addEventListener(type,fn){(listeners[type]||(listeners[type]=[])).push(fn)}
 };
 function fire(type,target){for(const fn of listeners[type]||[])fn({target})}
-function flush(maxDelay=Infinity){const ready=timers.filter(t=>t.delay<=maxDelay);for(const t of ready)timers.splice(timers.indexOf(t),1);ready.sort((a,b)=>a.delay-b.delay).forEach(t=>t.fn())}
+function flush(maxDelay=Infinity){const ready=timers.filter(t=>t.delay<=maxDelay);for(const t of ready)timers.splice(timers.indexOf(t),1);ready.sort((a,b)=>a.delay-b.delay).forEach(t=>t.fn());flushFrames()}
 
 const commits=[];
 const closeCalls=[];
 let baseActive=null;
 const outside={matches(){return false},closest(){return null}};
-const context={console,document,MutationObserver:function(){this.observe=()=>{};this.disconnect=()=>{}},getComputedStyle(){return {fontSize:'16px',borderRadius:'12px'}},requestAnimationFrame(fn){fn()},addEventListener(){},setTimeout(fn,delay=0){timers.push({fn,delay});return timers.length},clearTimeout(){},window:{
+const context={console,document,MutationObserver:function(){this.observe=()=>{};this.disconnect=()=>{}},getComputedStyle(){return {fontSize:'16px',borderRadius:'12px'}},performance:{now:()=>frameTime},requestAnimationFrame(fn){const id=++frameId;frames.set(id,fn);return id},cancelAnimationFrame(id){frames.delete(id)},addEventListener(){},setTimeout(fn,delay=0){timers.push({fn,delay});return timers.length},clearTimeout(){},window:{
   __KGG_TEST__:true,innerWidth:400,innerHeight:800,scrollBy(){},
   put(ei,s,side,key,value){commits.push({ei,s,side,key,value})},
   openPad(el,meta){baseActive={el,meta};document.activeElement=el;pad.classList.remove('hide');padVal.textContent=el.value||'0'},
@@ -150,5 +152,41 @@ context.window.openPad(f,mb);
 assert(commits.length===4&&commits[3].value==='55','programmatic field switch did not save field E');
 assert(closeCalls.length===2&&closeCalls[1]===false,'programmatic switch unexpectedly closed the numpad');
 assert(!pad.classList.contains('hide'),'numpad was not left open after programmatic switch');
+
+context.window.closePad(false);flush(120);
+const scrollField=input('scrollField'),scrollOther=input('scrollOther');
+main.scrollHeight=1800;
+main.scrollTop=180;
+scrollField.getBoundingClientRect=()=>{
+  const top=720-(main.scrollTop-180);
+  return {left:20,top,right:140,bottom:top+50,width:120,height:50};
+};
+context.window.openPad(scrollField,ma);
+assert(main.scrollTop>180,'opening the numpad did not move the field above the pad');
+const raisedPosition=main.scrollTop;
+context.window.openPad(scrollOther,mb);
+assert(main.scrollTop===raisedPosition,'field switching unexpectedly reset the scroll position');
+context.window.closePad(false);
+assert(main.scrollTop===raisedPosition,'close jumped immediately instead of animating');
+const returnPositions=[];
+for(let n=0;frames.size&&n<120;n++){
+  frameTime+=16;const batch=[...frames.entries()];frames.clear();
+  for(const [,fn] of batch)fn(frameTime);
+  returnPositions.push(main.scrollTop);
+}
+assert(new Set(returnPositions).size>=8,'return lacked intermediate positions');
+assert(returnPositions.every((y,i)=>i===0||y<=returnPositions[i-1]),'return reversed direction');
+assert(main.scrollTop===180,'closing the numpad did not restore the pre-open scroll position');
+assert(main.style.paddingBottom==='','return left temporary padding behind');
+
+main.scrollTop=65;
+context.window.openPad(scrollOther,ma);
+main.scrollTop=240;
+context.window.closePad(false);
+context.window.openPad(scrollOther,ma);
+flush(120);
+assert(!pad.classList.contains('hide')&&main.scrollTop===240,'stale cleanup changed an already reopened numpad');
+context.window.closePad(false);flush(120);
+assert(main.scrollTop===240,'reopened numpad did not preserve its own initial scroll position');
 
 console.log('Patient numpad stay-open switch smoke: OK');

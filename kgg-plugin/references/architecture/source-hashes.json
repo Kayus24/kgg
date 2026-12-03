@@ -29,7 +29,7 @@
     },
     {
       "path": "release-pipeline/kgg_test_battery.py",
-      "sha256": "8cece815be3069358ee87d3794b585bb5e6a1fbe6117c4d787060749c347f7e8"
+      "sha256": "4e10052566d25a5ff8a9cfe6fabba1f5b4a20a7f8ab4b92e6063ee1cde4799c8"
     },
     {
       "path": "release-pipeline/kgg_gpt_ab_compare.py",
@@ -125,7 +125,7 @@
     },
     {
       "path": "kgg-plugin/mcp/server.py",
-      "sha256": "7d88c38d29492f80161994ecb1f99d9f91ddbdd2c0254e81f6a87d8d24c04479"
+      "sha256": "c60a7ed0f14bcd07f15a91e40d91bb110ff20cdc38b1cfad49bb879ac872d9b2"
     },
     {
       "path": "kgg-plugin/mcp/flow_store.py",
@@ -133,7 +133,7 @@
     },
     {
       "path": "kgg-plugin/mcp/real_browser.py",
-      "sha256": "c27b4b804709c188aab41eea257c91d8a46adf776ec2a646cd867dc52928a25c"
+      "sha256": "da7984a19fce8cc97d0c31a70cd4a2706c788e5ff54e96f4437c7a9c2f131305"
     },
     {
       "path": "kgg-plugin/mcp/browser_host.js",
@@ -141,7 +141,7 @@
     },
     {
       "path": "kgg-plugin/mcp/browser_session_host.js",
-      "sha256": "2e9a09a358d53bbe0fff98814bfa21c3ba68ed7137be4189a8f0ffe25805e4a9"
+      "sha256": "22a26a4155c75bce347e9fc458f99f2712c07f43d087f14ed31c20538f960dd3"
     },
     {
       "path": "release-pipeline/kgg_ui_lab_real_fixture.html",
@@ -177,7 +177,7 @@
     },
     {
       "path": "docs/kgg-custom-gpt-resource-manifest.json",
-      "sha256": "6c9e6e3692739f3e9196bf9339870293bac5734952fc506aa71daabe35ae7fc8"
+      "sha256": "0cd24d0dfa96a375fc58b160d509299bf0c8ea7cf80fb0fa760458e70b00d518"
     },
     {
       "path": "release-pipeline/test_kgg_admin_editor_sync_action_surface.py",
@@ -185,7 +185,7 @@
     },
     {
       "path": "kgg-plugin/mcp/README.md",
-      "sha256": "4ab7ad9424e65a545e42f444437161cdb3591472f5dea6657014a49a98875b21"
+      "sha256": "9623c3da8b274e0d276fe070aa4818a89966544057f5df4210ac12c6d23813a5"
     },
     {
       "path": "release-pipeline/test_kgg_vc12_migration_contract.py",
