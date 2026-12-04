@@ -177,7 +177,7 @@
     },
     {
       "path": "docs/kgg-custom-gpt-resource-manifest.json",
-      "sha256": "64a00e00b771059f0195ebcbcf7424978d55096a15d64024089a2837e028dd34"
+      "sha256": "0cd24d0dfa96a375fc58b160d509299bf0c8ea7cf80fb0fa760458e70b00d518"
     },
     {
       "path": "release-pipeline/test_kgg_admin_editor_sync_action_surface.py",

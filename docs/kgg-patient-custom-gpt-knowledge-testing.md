@@ -1,6 +1,6 @@
 # KGG Patient GPT Knowledge: Testing
 
-Generated retrieval pack. Source digest: `5703d7d8854422a4`.
+Generated retrieval pack. Source digest: `83178a8e2b86a591`.
 
 Live GitHub context and source files override this static Knowledge pack.
 
@@ -71,7 +71,7 @@ import json,re,shutil,struct,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST_PATHS=(ROOT/"manifest.json",ROOT/"manifest-v64.webmanifest")
-ICON_CONTRACT={"kgg-icon-192-v63.png":(192,192,"any"),"kgg-icon-512-v63.png":(512,512,"any"),"kgg-icon-maskable-512-v63.png":(512,512,"maskable")}
+ICON_CONTRACT={"kgg-icon-192-v64.png":(192,192,"any"),"kgg-icon-512-v64.png":(512,512,"any"),"kgg-icon-maskable-512-v64.png":(512,512,"maskable")}
 def fail(message:str)->None:raise SystemExit(f"PWA contract failed: {message}")
 def read_png_size(path:Path)->tuple[int,int]:
  data=path.read_bytes()
@@ -88,7 +88,7 @@ def validate_manifest(manifest:dict,path:Path)->None:
  icons=manifest.get("icons")
  if not isinstance(icons,list) or len(icons)!=len(ICON_CONTRACT):fail(f"{path.name} must contain exactly {len(ICON_CONTRACT)} icons")
  by_src={entry.get("src"):entry for entry in icons if isinstance(entry,dict)}
- if set(by_src)!=set(ICON_CONTRACT):fail(f"{path.name} icon sources do not match the v63 icon contract")
+ if set(by_src)!=set(ICON_CONTRACT):fail(f"{path.name} icon sources do not match the v64 icon contract")
  for src,(width,height,purpose) in ICON_CONTRACT.items():
   entry=by_src[src]
   if entry.get("type")!="image/png":fail(f"{src} must be declared as image/png")
@@ -100,7 +100,7 @@ def validate_worker()->str:
  match=re.search(r"const APP_VERSION = '([0-9]+)';",worker)
  if not match:fail("service-worker.js has no numeric APP_VERSION")
  version=match.group(1)
- required=(f"kgg-handyplan-v{version}-",f"const APP_VERSION = '{version}';","const RECOVERY_PATH = './update-recovery.html';","./manifest-v64.webmanifest","./kgg-icon-192-v63.png","./kgg-icon-512-v63.png","./kgg-icon-maskable-512-v63.png",f"./patient-version-label.js?v={version}","./patient-i18n.js?v=english-v93","./patient-set-summary-groups.js?v=set-summary-groups-4-ticket-015-progressions","./patient-card-progress.js?v=card-progress-3-active-units","./patient-install-prompt.js?v=install-prompt-2-capability-only","./patient-plan-delete.js?v=plan-delete-3-red-x-rename","./patient-numpad-card-guard.js?v=numpad-input-switch-1","GET_UPDATE_DIAGNOSTICS","isRecoveryRequest(event.request)","function injectModules(response){return response}")
+ required=(f"kgg-handyplan-v{version}-",f"const APP_VERSION = '{version}';","const RECOVERY_PATH = './update-recovery.html';","./manifest-v64.webmanifest","./kgg-icon-192-v64.png","./kgg-icon-512-v64.png","./kgg-icon-maskable-512-v64.png",f"./patient-version-label.js?v={version}","./patient-i18n.js?v=english-v93","./patient-set-summary-groups.js?v=set-summary-groups-4-ticket-015-progressions","./patient-card-progress.js?v=card-progress-3-active-units","./patient-install-prompt.js?v=install-prompt-2-capability-only","./patient-plan-delete.js?v=plan-delete-3-red-x-rename","./patient-numpad-card-guard.js?v=numpad-input-switch-1","GET_UPDATE_DIAGNOSTICS","isRecoveryRequest(event.request)","function injectModules(response){return response}")
  for fragment in required:
   if fragment not in worker:fail(f"service-worker.js is missing {fragment!r}")
  if "v59.png" in worker or "v59'" in worker or 'v59"' in worker:fail("service-worker.js still contains a v59 icon reference")
@@ -117,8 +117,8 @@ def validate_update_lifecycle(version:str)->None:
 def validate_static_compatibility(manifest:dict,version:str)->None:
  html=(ROOT/"index.html").read_text(encoding="utf-8-sig")
  if '<link rel="manifest" href="manifest.json">' not in html:fail("index.html no longer exposes the first-load compatibility manifest")
- if '<link rel="icon" type="image/png" sizes="192x192" href="./kgg-icon-192-v63.png">' not in html:fail("index.html is missing the first-load icon")
- if '<link rel="apple-touch-icon" sizes="192x192" href="./kgg-icon-192-v63.png">' not in html:fail("index.html is missing the first-load Apple icon")
+ if '<link rel="icon" type="image/png" sizes="192x192" href="./kgg-icon-192-v64.png">' not in html:fail("index.html is missing the first-load icon")
+ if '<link rel="apple-touch-icon" sizes="192x192" href="./kgg-icon-192-v64.png">' not in html:fail("index.html is missing the first-load Apple icon")
  scripts=(
   "./patient-i18n.js?v=english-v93",
   "./patient-plan-link-choice.js?v=plan-link-choice-2-kgg-h3",
