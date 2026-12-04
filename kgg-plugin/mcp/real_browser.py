@@ -402,6 +402,25 @@ def _validate_session_response(value: Any) -> dict[str, Any]:
         "artifacts": artifacts,
         "images": images,
     }
+    # Untrusted page content crosses the browser boundary only as bounded,
+    # stable action identifiers (never accessibility text or input values).
+    controls = value.get("controls", [])
+    if not isinstance(controls, list) or len(controls) > 24:
+        raise RealBrowserError("real_browser_controls_invalid")
+    seen: set[str] = set()
+    for control in controls:
+        if not isinstance(control, Mapping) or set(control) != {"role", "label"}:
+            raise RealBrowserError("real_browser_controls_invalid")
+        label = control["label"]
+        if (control["role"] != "button" or not isinstance(label, str)
+                or not re.fullmatch(r"[a-z][a-z0-9._-]{0,63}", label) or label in seen):
+            raise RealBrowserError("real_browser_controls_invalid")
+        seen.add(label)
+    result["controls"] = [dict(item) for item in controls]
+    if "language" in value:
+        if value["language"] not in ("lang-de", "lang-en") or result["state"] not in ("patient-plan", "patient-card-open", "patient-numpad"):
+            raise RealBrowserError("real_browser_session_response_invalid")
+        result["language"] = value["language"]
     action = value.get("action")
     if action is not None:
         if not isinstance(action, Mapping) or not {"expected", "actual", "status", "before_state", "after_state"}.issubset(action):
@@ -415,10 +434,23 @@ def _validate_session_response(value: Any) -> dict[str, Any]:
             "before_state": str(action["before_state"])[:200],
             "after_state": str(action["after_state"])[:200],
         }
+        for key, state_key in (("before_language", "before_state"), ("after_language", "after_state")):
+            if key in action:
+                if action[key] not in ("lang-de", "lang-en") or action[state_key] not in ("patient-plan", "patient-card-open", "patient-numpad"):
+                    raise RealBrowserError("real_browser_action_invalid")
+                result["action"][key] = action[key]
         if "navigation_completed" in action:
             if action["navigation_completed"] is not True:
                 raise RealBrowserError("real_browser_action_invalid")
             result["action"]["navigation_completed"] = True
+        if "scroll_y_before" in action or "scroll_y_after" in action:
+            if "scroll_y_before" not in action or "scroll_y_after" not in action:
+                raise RealBrowserError("real_browser_action_invalid")
+            for key in ("scroll_y_before", "scroll_y_after"):
+                val = action[key]
+                if not isinstance(val, int) or isinstance(val, bool) or val < 0:
+                    raise RealBrowserError("real_browser_action_invalid")
+                result["action"][key] = val
     return result
 
 
@@ -458,7 +490,7 @@ class PersistentRealBrowser:
             )
         except OSError as exc:
             raise RealBrowserError("real_browser_process_failed") from exc
-        self._responses: queue.Queue[str] = queue.Queue()
+        self._responses: queue.Queue[str | None] = queue.Queue()
         self._reader = threading.Thread(target=self._read_responses, daemon=True)
         self._reader.start()
         self._timeout_seconds = _foreground_wait_seconds(timeout_ms)
@@ -476,10 +508,14 @@ class PersistentRealBrowser:
 
     def _read_responses(self) -> None:
         stdout = self._process.stdout
-        if stdout is None:
-            return
-        for line in stdout:
-            self._responses.put(line)
+        try:
+            if stdout is not None:
+                for line in stdout:
+                    self._responses.put(line)
+        finally:
+            # EOF is a failed host/transport, not a browser that is still busy.
+            # Wake a pending call instead of waiting out its entire MCP budget.
+            self._responses.put(None)
 
     def _send(self, request: Mapping[str, Any]) -> dict[str, Any]:
         if self._process.poll() is not None or self._process.stdin is None:
@@ -494,6 +530,9 @@ class PersistentRealBrowser:
         except (BrokenPipeError, OSError) as exc:
             self.close()
             raise RealBrowserError("real_browser_process_failed") from exc
+        if line is None:
+            self.close()
+            raise RealBrowserError("real_browser_process_failed")
         try:
             raw = json.loads(line.strip())
         except json.JSONDecodeError as exc:

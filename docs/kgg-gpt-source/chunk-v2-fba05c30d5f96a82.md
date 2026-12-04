@@ -103,31 +103,32 @@
     "tablet-scan-flow-collision",
     "tablet-two-slot-edge-taps",
     "admin-qr-minimum-zoom",
-    "admin-qr-full-frame"
+    "admin-qr-full-frame",
+    "cockpit-drive-read-fallback",
+    "cockpit-v2-verified-preview",
+    "kgg-v141-preview-version-status"
   ],
   "currentVersion": {
-    "versionCode": 139,
-    "versionName": "1.0.139-admin-qr-full-frame",
-    "lastPatchId": "kgg-v139-admin-qr-full-frame",
+    "versionCode": 141,
+    "versionName": "1.0.141-preview-version-status",
+    "lastPatchId": "kgg-v141-preview-version-status",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v139-admin-qr-full-frame",
+  "latestPatchId": "kgg-v141-preview-version-status",
   "lastUpdateIntent": {
-    "id": "kgg-v139-admin-qr-full-frame",
-    "summary": "Beim Admin-QR-Scan ein natives 4:3-Rückkamerabild ohne zusätzlichen WebView-Zuschnitt bevorzugen. Den Teststations-Startknopf kompakt anzeigen und Kameratasten freihalten.",
+    "id": "kgg-v141-preview-version-status",
+    "summary": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
     "touched": [
-      "Scan/OCR"
+      "Therapeuten-UI",
+      "HTML-Preview"
     ],
     "notTouched": [
       "PDF",
-      "QR/Patienten-App",
-      "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
       "Android/APK",
-      "GitHub Manifest",
-      "Handy-Layout"
+      "GitHub Manifest"
     ]
   }
 }

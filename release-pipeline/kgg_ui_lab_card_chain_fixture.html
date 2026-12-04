@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Synthetic card chain</title>
+<style>.hide{display:none}.ex:not(.kggOpen) .details{display:none}
+.ex{position:absolute;top:515px;left:170px;width:190px}.ex>button{width:190px;height:70px}
+html.kggD5Root,html.kggD5Root body{overflow:hidden!important;position:fixed!important;inset:0;height:100dvh!important;margin:0}
+html.kggD5Root main{overflow-y:auto!important;max-width:760px!important;height:100dvh!important;margin:0 auto!important;padding:16px;box-sizing:border-box}
+html.kggD5Root .ex{position:static;width:auto}
+html.kggD5Root .ex .mediaBox{height:1100px;background:repeating-linear-gradient(135deg,#e2e8f0,#e2e8f0 24px,#cbd5e1 24px,#cbd5e1 48px);margin:12px 0;border:2px solid #475569}
+html.kggD5Root #pad{position:fixed;inset:auto 0 0 0;background:#fff;border-top:2px solid #0f172a;padding:16px}
+</style></head><body>
+<main id="scrollRoot">
+<div id="plan"><div id="list"><section class="ex">
+  <button data-kgg-action="expand-card" onclick="this.parentElement.classList.add('kggOpen')">Open synthetic card</button>
+  <div class="details"><div class="mediaBox hide" id="mediaBox">Synthetic image placeholder</div><input class="num" value="0" readonly>
+  <button data-kgg-action="open-pad" onclick="document.getElementById('pad').classList.remove('hide')">Open synthetic pad</button></div>
+</section></div></div>
+<div id="pad" class="hide"><div class="padBox">Synthetic keypad</div></div>
+<button data-kgg-action="no-change">No change</button>
+<button id="kggLangSwitch" onclick="localStorage.setItem('kggPatientLang','en')">Synthetic language</button>
+</main>
+<script>
+if(new URLSearchParams(location.search).get('scroll')==='isolated'){
+  document.documentElement.classList.add('kggD5Root');
+  document.getElementById('mediaBox').classList.remove('hide');
+}
+</script>
+</body></html>

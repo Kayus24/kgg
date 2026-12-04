@@ -1,10 +1,10 @@
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v139_admin_qr_full_frame';
+  const VERSION='KGG_GITHUB_UPDATE_v141_preview_version_status';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v139","buildTime":"2026-11-11T09:13:39Z","buildCode":"module-v139-admin-qr-full-frame","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v141","buildTime":"2026-11-11T09:13:39Z","buildCode":"module-v141-preview-version-status","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -147,6 +147,7 @@
       tx.objectStore(mediaStoreName).put(record);
       tx.oncomplete=()=>resolve(record);
       tx.onerror=()=>reject(tx.error||new Error('Media-Blob konnte nicht gespeichert werden'));
+      tx.onabort=()=>reject(tx.error||new Error('Media-Blob-Speichern wurde abgebrochen'));
     }));
   }
   function getEncryptedMediaBlob(id){
@@ -155,6 +156,7 @@
       const req=tx.objectStore(mediaStoreName).get(id);
       req.onsuccess=()=>resolve(req.result||null);
       req.onerror=()=>reject(req.error||new Error('Media-Blob konnte nicht gelesen werden'));
+      tx.onabort=()=>reject(tx.error||new Error('Media-Blob-Lesen wurde abgebrochen'));
     }));
   }
   function deleteEncryptedMediaBlob(id){
@@ -163,6 +165,7 @@
       tx.objectStore(mediaStoreName).delete(id);
       tx.oncomplete=()=>resolve(true);
       tx.onerror=()=>resolve(false);
+      tx.onabort=()=>resolve(false);
     })).catch(()=>false);
   }
   function isMediaReferencedElsewhere(id,owner){
@@ -173,7 +176,8 @@
     return lists.some(ex=>{
       if(!ex)return false;
       if(owner&&String(ex.localId||ex.id)===String(ownerId))return false;
-      return ensureExerciseMediaList(ex).some(media=>String(media.id)===sid);
+      const stages=Array.isArray(ex.progressionVariants)?ex.progressionVariants:[];
+      return [ex,...stages].some(item=>ensureExerciseMediaList(item).some(media=>String(media.id)===sid));
     });
   }
   function deleteUnsharedMediaBlob(media,owner){
