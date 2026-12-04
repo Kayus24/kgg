@@ -1,13 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<!--
-KGG INTERNAL SOURCE TRUTH — READ THIS FIRST
-
-Machine-readable app state, patch rules, and changelog are embedded near the top of this HTML.
-Before editing this app, any LLM/agent/human should read these blocks:
-1. <script type="application/json" id="kgg-source-truth">
+<script type="application/json" id="kgg-source-truth">
 {
   "schema": 1,
   "app": "KGG Plan",
@@ -110,34 +101,35 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-qr-explicit-import",
     "tablet-package-1024-tap",
     "tablet-scan-flow-collision",
-    "tablet-two-slot-edge-taps"
+    "tablet-two-slot-edge-taps",
+    "admin-qr-minimum-zoom",
+    "admin-qr-full-frame",
+    "cockpit-drive-read-fallback",
+    "cockpit-v2-verified-preview",
+    "kgg-v141-preview-version-status"
   ],
   "currentVersion": {
-    "versionCode": 137,
-    "versionName": "1.0.137-tablet-two-slot-edge-taps",
-    "lastPatchId": "kgg-v137-tablet-two-slot-edge-taps",
+    "versionCode": 141,
+    "versionName": "1.0.141-preview-version-status",
+    "lastPatchId": "kgg-v141-preview-version-status",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v137-tablet-two-slot-edge-taps",
+  "latestPatchId": "kgg-v141-preview-version-status",
   "lastUpdateIntent": {
-    "id": "kgg-v137-tablet-two-slot-edge-taps",
-    "summary": "Scanner- und Fertig-Überlagerung an Paket-/Basis-Rändern im Tablet-Zwei-Slot-Pane ohne Button-Verlust verhindern.",
+    "id": "kgg-v141-preview-version-status",
+    "summary": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
     "touched": [
-      "Tablet-Layout"
+      "Therapeuten-UI",
+      "HTML-Preview"
     ],
     "notTouched": [
       "PDF",
-      "QR/Patienten-App",
-      "Scan/OCR",
-      "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
       "Android/APK",
-      "GitHub Manifest",
-      "Handy-Layout"
+      "GitHub Manifest"
     ]
   }
 }
 </script>
-<!-- END kgg-source-truth -->

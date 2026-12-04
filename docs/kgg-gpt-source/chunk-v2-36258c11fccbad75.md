@@ -1,135 +1,6 @@
-    },
-    {
-      "versionCode": 126,
-      "versionName": "1.0.126-responsive-library-sync",
-      "patchId": "kgg-v126-responsive-library-sync",
-      "status": "implemented",
-      "type": "module-patch",
-      "title": "Reaktionsfaehiger Bibliothekssync",
-      "reason": "Bibliothekssync verarbeitet native Datei-/Providerarbeit seriell im Hintergrund; Status und Partneranzeige lesen kleine Snapshots. Reines Oeffnen exportiert nicht erneut, und Bildbytes werden ohne teure Callback-Konvertierung uebernommen.",
-      "whatChanged": [
-        "Native Datei-/Providerarbeit laeuft ueber eine begrenzte serielle Queue; Promise-Ergebnisse bestaetigen den Abschluss statt nur die Annahme.",
-        "Status-/Partneranzeigen nutzen kleine Snapshots mit Generation und ehrlicher Frische; alte Shell-Vertraege und isolierter Preview bleiben beruecksichtigt.",
-        "Reines Oeffnen loest keinen Voll-Export unveraenderter Uebungen/Bilder aus.",
-        "Base64-Bildbytes werden nach unveraenderter Validierung mit einem direkten Byte-Loop uebernommen."
-      ],
-      "touchedAreas": [
-        "UI",
-        "Medien/Upload",
-        "Android/APK"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "API-Key-Logik",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "Gezielte Bootstrap-/Core-/JVM-Pruefungen PASS; finale Integration und Geraeteabnahme siehe Aufgabenbericht.",
-        "certification": "pending"
-      },
-      "approvalNote": "Max 23.10.2026: belegte Verzoegerung ohne angeschlossenes Tablet beheben und testen; kein Merge/Release. Eigener Emulator ersetzt keine physische Tablet-/Drive-SAF-Abnahme."
-    },
-    {
-      "versionCode": 125,
-      "versionName": "1.0.125-library-image-names",
-      "patchId": "kgg-v125-library-image-names",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Uebungskatalog, Bilder und Namenshilfe gemeinsam",
-      "reason": "Vorbereitete Bibliotheks-/Bildsynchronisation und fehlende DE/EN-Bezeichnungen gemeinsam integrieren; kompatible Metadaten erhalten.",
-      "whatChanged": [
-        "Vorbereitete Bibliotheks-/Bildsynchronisation und fehlende DE/EN-Bezeichnungen gemeinsam integrieren; kompatible Metadaten erhalten."
-      ],
-      "touchedAreas": [
-        "Medien/Upload",
-        "QR/Patienten-App",
-        "Android/APK"
-      ],
-      "notTouched": [
-        "PDF",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "API-Key-Logik",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Max Handoff COMPLETENESS_PUSH_20261022 generation1 revision1: existing drafts plus narrowly authorized R2 metadata and isolated native sync; no live release."
-    },
-    {
-      "versionCode": 124,
-      "versionName": "1.0.124-cockpit-main-integration",
-      "patchId": "kgg-v124-cockpit-main-integration",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit und englische Uebungsnamen integriert",
-      "reason": "Gesichertes Cockpit v096-v123 mit Main-Englischfunktion zusammengefuehrt; beide v096-Historien bleiben getrennte Evidenz, kein Beta- oder Alpha-Release.",
-      "whatChanged": [
-        "Gesichertes Cockpit v096-v123 mit Main-Englischfunktion zusammengefuehrt; beide v096-Historien bleiben getrennte Evidenz, kein Beta- oder Alpha-Release."
-      ],
-      "touchedAreas": [
-        "UI"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Nutzerauftrag 20.10.2026: lokale Integration und Tests, keine Release-Freigabe."
-    },
-    {
-      "versionCode": 123,
-      "versionName": "1.0.123-cockpit-previous-value-action",
-      "patchId": "kgg-v123-cockpit-previous-value-action",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Vorwerte im Cockpit uebernehmen",
-      "reason": "Wie in der Patienten-App kann das Vorwert-Paar eines Satzes bewusst in Heute uebernommen werden.",
-      "whatChanged": [
-        "Wie in der Patienten-App kann das Vorwert-Paar eines Satzes bewusst in Heute uebernommen werden."
-      ],
-      "touchedAreas": [
-        "UI"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
     }
   ],
-  "latestVersionName": "1.0.137-tablet-two-slot-edge-taps",
+  "latestVersionName": "1.0.141-preview-version-status",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -322,6 +193,38 @@
       "entriesSha256": "2d3ee7be122f4ae6074c0787cf58827bbdb509e187e9f9d439d4cc930fc9b277",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v137-tablet-two-slot-edge-taps"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v138.json",
+      "snapshotVersionCode": 138,
+      "entryCount": 79,
+      "entriesSha256": "69626abb2a24e56932e5ec7844c3c32c2d674771056a84dae852bb31f07ffb61",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v138-admin-qr-minimum-zoom"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v139.json",
+      "snapshotVersionCode": 139,
+      "entryCount": 80,
+      "entriesSha256": "0fa3755f8f6f4ae295ff02f821470953c9d276a08f6346e8e3882cace2451844",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v139-admin-qr-full-frame"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v140.json",
+      "snapshotVersionCode": 140,
+      "entryCount": 81,
+      "entriesSha256": "83e807f94f6d91b7065a0fa0c43e9c4a8a1f9672992c67dc81152967c0e4fd5f",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v140-cockpit-v2-verified-preview"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v141.json",
+      "snapshotVersionCode": 141,
+      "entryCount": 82,
+      "entriesSha256": "855f79925175c15ef44aeb5a86a5b6ac0c1b0a3f39b3d72582105f088190f4bf",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v141-preview-version-status"
     }
   ]
 }
