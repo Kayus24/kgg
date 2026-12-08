@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Synthetic therapist menu/cockpit state contract</title>
+<!-- Mirrors only the app-owned semantics of kgg-update/index.html (IDs, aria-hidden,
+     aria-expanded, body flags, role=dialog). Synthetic content, no patient data. -->
+<style>
+body{margin:0;font:16px system-ui}#planList{margin:80px 0 0 80px;height:200px;background:#eef}
+#editorModal{display:none}#editorModal.open{display:block}
+#tabletMenuBtn{position:fixed;left:10px;top:10px;width:44px;height:44px}
+#tabletSideMenu{position:fixed;left:-230px;top:0;width:230px;height:100%;background:#ddd;transition:none}
+body.tabletMenuOpen #tabletSideMenu{left:0}
+#kggTherapyCockpitButton{position:fixed;right:10px;top:200px;width:80px;height:40px}
+#kggTherapyCockpitRoot{display:none;position:fixed;right:0;top:0;width:50%;height:100%;background:#cfe}
+body.kggTherapyCockpitOpen #kggTherapyCockpitRoot{display:block}
+.kgg-tc-modal{position:fixed;inset:20%;background:#fff;border:2px solid #000}
+#ghostDialog{position:fixed;left:-9999px;top:0;width:100px;height:100px}
+</style></head><body>
+<button id="tabletMenuBtn" type="button" aria-label="Menue" aria-expanded="false">=</button>
+<aside id="tabletSideMenu" aria-hidden="true"><button id="tabletMenuClose" type="button" aria-label="Menue schliessen">x</button></aside>
+<div id="planList">Synthetic plan</div>
+<div id="editorModal"><div class="editorSheet">Synthetic editor</div></div>
+<button id="kggTherapyCockpitButton" type="button">Cockpit</button>
+<button id="noopBtn" type="button" style="position:fixed;left:300px;top:400px;width:100px;height:40px">Noop</button>
+<div role="dialog" aria-modal="true" id="ghostDialog">offscreen dialog must not count</div>
+<div role="dialog" aria-modal="true" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:10px;height:10px">hidden dialog must not count</div>
+<div id="kggTherapyCockpitRoot"><button type="button" data-tc-action="normal">Therapeuten-App</button>
+<button type="button" data-tc-action="import-open">Link</button>
+<div class="kgg-tc-modal" id="kggTherapyCockpitImportModal" hidden><div role="dialog" aria-modal="true"><button type="button" data-tc-action="import-cancel">Abbrechen</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+function menu(open){document.body.classList.toggle('tabletMenuOpen',open);$('tabletSideMenu').setAttribute('aria-hidden',open?'false':'true');$('tabletMenuBtn').setAttribute('aria-expanded',String(open));}
+$('tabletMenuBtn').onclick=()=>menu(!document.body.classList.contains('tabletMenuOpen'));
+$('tabletMenuClose').onclick=()=>menu(false);
+$('kggTherapyCockpitButton').onclick=()=>document.body.classList.add('kggTherapyCockpitOpen');
+$('kggTherapyCockpitRoot').onclick=e=>{const a=e.target.getAttribute('data-tc-action');
+ if(a==='normal')document.body.classList.remove('kggTherapyCockpitOpen');
+ if(a==='import-open')$('kggTherapyCockpitImportModal').hidden=false;
+ if(a==='import-cancel')$('kggTherapyCockpitImportModal').hidden=true;};
+const start=new URLSearchParams(location.search).get('start');
+if(start==='menu')menu(true);
+if(start==='cockpit'||start==='dialog')document.body.classList.add('kggTherapyCockpitOpen');
+if(start==='dialog')$('kggTherapyCockpitImportModal').hidden=false;
+</script></body></html>

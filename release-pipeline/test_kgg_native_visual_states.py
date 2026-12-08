@@ -201,5 +201,91 @@ class NativeVisualStatesTests(unittest.TestCase):
             srv.server_close()
 
 
+    def _therapist_transition(self, start, decision, *, viewport=None):
+        provisioned = _runtime_available()
+        if not provisioned:
+            self.skipTest("pre-provisioned Playwright unavailable")
+        module = server._load_real_browser_module()
+        bootstrap = module.BrowserBootstrap(enabled=True, node_command=provisioned[0], playwright_module_path=provisioned[1])
+        runtime = server.Runtime(browser_bootstrap=bootstrap)
+        sid = "therapist-surface-" + start + "-" + decision["label"].replace(" ", "-")
+        with local_fixture_server("kgg_ui_lab_therapist_surface_fixture.html") as url:
+            runtime.start(_session(
+                url + "?start=" + start, session_id=sid, request_id=sid + "-start",
+                capabilities=["browser", "capture", "visual_loop"],
+                viewport=viewport or {"width": 1280, "height": 900, "device_scale_factor": 1}, device_profile="custom",
+            ))
+            try:
+                obs = runtime.observe_visual(_visual_request(session_id=sid, request_id=sid + "-obs", operation="observe_visual_state"))["observation"]
+                labels = {item["label"] for item in obs.get("controls", [])}
+                result = runtime.execute_visual_action(
+                    _visual_request(session_id=sid, request_id=sid + "-act", operation="execute_visual_action"),
+                    dict(decision, observation_id=obs["id"]),
+                )["result"]
+                return obs, labels, result
+            finally:
+                runtime._close_visual(sid)
+
+    def test_therapist_menu_cockpit_and_dialog_transitions_are_semantic(self):
+        # Original #373 blocker: coordinate click on the visible menu button.
+        cases = (
+            ("plan", {"operation": "click", "label": "menu", "coordinates": {"x": 32, "y": 32}, "expected_state_after": "therapist-menu"}, "therapist-plan"),
+            ("plan", {"operation": "click", "label": "menu-toggle", "expected_state_after": "therapist-menu"}, "therapist-plan"),
+            ("menu", {"operation": "click", "label": "menu-close", "expected_state_after": "therapist-plan"}, "therapist-menu"),
+            ("plan", {"operation": "click", "label": "cockpit-entry", "expected_state_after": "therapist-cockpit"}, "therapist-plan"),
+            ("cockpit", {"operation": "click", "label": "cockpit-import-open", "expected_state_after": "therapist-dialog"}, "therapist-cockpit"),
+            ("dialog", {"operation": "click", "label": "cockpit-import-cancel", "expected_state_after": "therapist-cockpit"}, "therapist-dialog"),
+            ("cockpit", {"operation": "click", "label": "cockpit-close", "expected_state_after": "therapist-plan"}, "therapist-cockpit"),
+        )
+        for start, decision, before_state in cases:
+            with self.subTest(start=start, label=decision["label"]):
+                obs, labels, result = self._therapist_transition(start, decision)
+                self.assertEqual(obs["state"], before_state)
+                if "coordinates" not in decision:
+                    self.assertIn(decision["label"], labels)
+                self.assertEqual(result["status"], "PASS")
+                self.assertEqual(result["state_before"], before_state)
+                self.assertEqual(result["state_after"], decision["expected_state_after"])
+                self.assertNotEqual(result["artifacts"][0]["sha256"], result["artifacts"][1]["sha256"])
+
+    def test_therapist_unexecuted_or_wrong_transitions_still_fail(self):
+        cases = (
+            # Click on a control without effect: screenshot and state unchanged.
+            ("plan", {"operation": "click", "label": "noop", "coordinates": {"x": 350, "y": 420}, "expected_state_after": "therapist-plan"}, "visual_state_unchanged"),
+            # Claimed transition that did not happen.
+            ("plan", {"operation": "click", "label": "noop", "coordinates": {"x": 350, "y": 420}, "expected_state_after": "therapist-menu"}, "visual_expected_state_not_reached"),
+            # Real action, but wrong claimed target state.
+            ("plan", {"operation": "click", "label": "menu-toggle", "expected_state_after": "therapist-cockpit"}, "visual_expected_state_not_reached"),
+            # Controls that are not visible in the current state are not actionable.
+            ("plan", {"operation": "click", "label": "cockpit-close", "expected_state_after": "therapist-plan"}, "action_target_not_visible"),
+            ("plan", {"operation": "click", "label": "cockpit-unknown", "expected_state_after": "therapist-plan"}, "action_target_not_found"),
+        )
+        for start, decision, error in cases:
+            with self.subTest(label=decision["label"], expected=decision["expected_state_after"]):
+                # Host-side target errors surface as RealBrowserError, state checks as ServerError.
+                with self.assertRaisesRegex(Exception, error):
+                    self._therapist_transition(start, decision)
+
+    def test_therapist_surface_ignores_hidden_dialogs_and_generic_policy(self):
+        provisioned = _runtime_available()
+        if not provisioned:
+            self.skipTest("pre-provisioned Playwright unavailable")
+        module = server._load_real_browser_module()
+        with local_fixture_server("kgg_ui_lab_therapist_surface_fixture.html") as url:
+            for policy, expected, controls in ((None, "therapist-plan", ["cockpit-entry", "menu-toggle"]), (module.BrowserPolicy.generic(), "unknown", [])):
+                with self.subTest(generic=policy is not None):
+                    kwargs = {"policy": policy} if policy is not None else {}
+                    browser = module.PersistentRealBrowser(
+                        url=url, viewport={"width": 1280, "height": 900, "device_scale_factor": 1},
+                        run_id="therapist-surface-hidden-" + ("generic" if policy else "kgg"), timeout_ms=5000,
+                        bootstrap=module.BrowserBootstrap(enabled=True, node_command=provisioned[0], playwright_module_path=provisioned[1], **kwargs),
+                    )
+                    try:
+                        observed = browser.observe()
+                        self.assertEqual(observed["state"], expected)
+                        self.assertEqual(sorted(item["label"] for item in observed.get("controls", [])), controls)
+                    finally:
+                        browser.close()
+
 if __name__ == "__main__":
     unittest.main()
