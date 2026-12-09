@@ -15,7 +15,8 @@ body.kggTherapyCockpitOpen #kggTherapyCockpitRoot{display:block}
 </style></head><body>
 <button id="tabletMenuBtn" type="button" aria-label="Menue" aria-expanded="false">=</button>
 <aside id="tabletSideMenu" aria-hidden="true"><button id="tabletMenuClose" type="button" aria-label="Menue schliessen">x</button></aside>
-<div id="planList">Synthetic plan</div>
+<div id="planList"></div>
+<button id="addSynthetic" type="button" style="position:fixed;left:300px;top:320px;width:120px;height:40px">Add</button>
 <div id="editorModal"><div class="editorSheet">Synthetic editor</div></div>
 <button id="kggTherapyCockpitButton" type="button">Cockpit</button>
 <button id="noopBtn" type="button" style="position:fixed;left:300px;top:400px;width:100px;height:40px">Noop</button>
@@ -34,6 +35,7 @@ $('kggTherapyCockpitRoot').onclick=e=>{const a=e.target.getAttribute('data-tc-ac
  if(a==='normal')document.body.classList.remove('kggTherapyCockpitOpen');
  if(a==='import-open')$('kggTherapyCockpitImportModal').hidden=false;
  if(a==='import-cancel')$('kggTherapyCockpitImportModal').hidden=true;};
+$('addSynthetic').onclick=()=>{const row=document.createElement('div');row.className='planCard';row.style.height='30px';row.style.background='#99c';row.style.margin='4px';$('planList').append(row);};
 const start=new URLSearchParams(location.search).get('start');
 if(start==='menu')menu(true);
 if(start==='cockpit'||start==='dialog')document.body.classList.add('kggTherapyCockpitOpen');

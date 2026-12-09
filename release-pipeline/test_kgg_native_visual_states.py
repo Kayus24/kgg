@@ -287,5 +287,107 @@ class NativeVisualStatesTests(unittest.TestCase):
                     finally:
                         browser.close()
 
+    def test_therapist_chain_reaches_cockpit_in_one_session_with_explicit_change(self):
+        provisioned = _runtime_available()
+        if not provisioned:
+            self.skipTest("pre-provisioned Playwright unavailable")
+        module = server._load_real_browser_module()
+        bootstrap = module.BrowserBootstrap(enabled=True, node_command=provisioned[0], playwright_module_path=provisioned[1])
+        runtime = server.Runtime(browser_bootstrap=bootstrap)
+        sid = "therapist-chain-cockpit"
+        steps = (
+            ({"operation": "click", "label": "add", "coordinates": {"x": 360, "y": 340}, "expected_state_after": "therapist-plan", "expected_change": {"dimension": "plan_items", "op": "increase"}}, "therapist-plan"),
+            ({"operation": "click", "label": "cockpit-entry", "expected_state_after": "therapist-cockpit"}, "therapist-cockpit"),
+            ({"operation": "click", "label": "cockpit-import-open", "expected_state_after": "therapist-dialog"}, "therapist-dialog"),
+            ({"operation": "click", "label": "cockpit-import-cancel", "expected_state_after": "therapist-cockpit"}, "therapist-cockpit"),
+            ({"operation": "click", "label": "cockpit-close", "expected_state_after": "therapist-plan"}, "therapist-plan"),
+        )
+        with local_fixture_server("kgg_ui_lab_therapist_surface_fixture.html") as url:
+            runtime.start(_session(url, session_id=sid, request_id=sid + "-start", capabilities=["browser", "capture", "visual_loop"],
+                                   viewport={"width": 1280, "height": 900, "device_scale_factor": 1}, device_profile="custom"))
+            try:
+                obs = runtime.observe_visual(_visual_request(session_id=sid, request_id=sid + "-obs", operation="observe_visual_state"))["observation"]
+                self.assertEqual(obs["dimensions"], {"plan_items": 0, "expanded": [], "focus": None})
+                for index, (decision, after) in enumerate(steps):
+                    with self.subTest(step=decision["label"]):
+                        response = runtime.execute_visual_action(
+                            _visual_request(session_id=sid, request_id=f"{sid}-act-{index}", operation="execute_visual_action"),
+                            dict(decision, observation_id=obs["id"]),
+                        )
+                        result = response["result"]
+                        self.assertEqual(result["status"], "PASS")
+                        self.assertEqual(result["state_after"], after)
+                        self.assertNotEqual(result["artifacts"][0]["sha256"], result["artifacts"][1]["sha256"])
+                        self.assertEqual(response["session_status"], "awaiting_followup")
+                        obs = response["next_observation"]
+                self.assertEqual(obs["dimensions"]["plan_items"], 1)
+            finally:
+                runtime._close_visual(sid)
+
+    def test_therapist_explicit_change_fails_closed(self):
+        noop = {"operation": "click", "label": "noop", "coordinates": {"x": 350, "y": 420}, "expected_state_after": "therapist-plan"}
+        add = {"operation": "click", "label": "add", "coordinates": {"x": 360, "y": 340}, "expected_state_after": "therapist-plan"}
+        cases = (
+            ("plan", dict(noop, expected_change={"dimension": "plan_items", "op": "increase"}), "visual_state_unchanged"),
+            ("plan", dict(add, expected_change={"dimension": "plan_items", "op": "decrease"}), "visual_state_unchanged"),
+            ("plan", dict(add, expected_change={"dimension": "focus", "op": "changed"}), "visual_state_unchanged"),
+            ("plan", dict(add, expected_state_after="therapist-menu", expected_change={"dimension": "plan_items", "op": "increase"}), "visual_decision_invalid"),
+            ("plan", dict(add, expected_change={"dimension": "expanded", "op": "increase"}), "visual_decision_invalid"),
+            ("plan", dict(add, expected_change={"dimension": "a11y_text", "op": "changed"}), "visual_decision_invalid"),
+        )
+        for start, decision, error in cases:
+            with self.subTest(change=decision["expected_change"], expected=decision["expected_state_after"]):
+                with self.assertRaisesRegex(Exception, error):
+                    self._therapist_transition(start, decision)
+
+    def test_therapist_chain_is_bounded_and_failure_records_diagnosis(self):
+        provisioned = _runtime_available()
+        if not provisioned:
+            self.skipTest("pre-provisioned Playwright unavailable")
+        module = server._load_real_browser_module()
+        bootstrap = module.BrowserBootstrap(enabled=True, node_command=provisioned[0], playwright_module_path=provisioned[1])
+        runtime = server.Runtime(browser_bootstrap=bootstrap)
+        sid = "therapist-chain-bound"
+        toggle = ({"operation": "click", "label": "menu-toggle", "expected_state_after": "therapist-menu"},
+                  {"operation": "click", "label": "menu-close", "expected_state_after": "therapist-plan"})
+        with local_fixture_server("kgg_ui_lab_therapist_surface_fixture.html") as url:
+            runtime.start(_session(url, session_id=sid, request_id=sid + "-start", capabilities=["browser", "capture", "visual_loop"],
+                                   viewport={"width": 1280, "height": 900, "device_scale_factor": 1}, device_profile="custom"))
+            try:
+                obs = runtime.observe_visual(_visual_request(session_id=sid, request_id=sid + "-obs", operation="observe_visual_state"))["observation"]
+                statuses = []
+                for index in range(server.MAX_VISUAL_CHAIN_STEPS):
+                    response = runtime.execute_visual_action(
+                        _visual_request(session_id=sid, request_id=f"{sid}-act-{index}", operation="execute_visual_action"),
+                        dict(toggle[index % 2], observation_id=obs["id"]),
+                    )
+                    statuses.append(response["session_status"])
+                    obs = response.get("next_observation")
+                self.assertEqual(statuses[:-1], ["awaiting_followup"] * (server.MAX_VISUAL_CHAIN_STEPS - 1))
+                self.assertEqual(statuses[-1], "completed")
+                self.assertIsNone(obs)
+                self.assertNotIn(sid, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid)
+            # A failed verification records one bounded diagnosis and does not retry.
+            sid2 = "therapist-chain-diagnosis"
+            runtime.start(_session(url, session_id=sid2, request_id=sid2 + "-start", capabilities=["browser", "capture", "visual_loop"],
+                                   viewport={"width": 1280, "height": 900, "device_scale_factor": 1}, device_profile="custom"))
+            try:
+                obs = runtime.observe_visual(_visual_request(session_id=sid2, request_id=sid2 + "-obs", operation="observe_visual_state"))["observation"]
+                with self.assertRaisesRegex(server.ServerError, "visual_expected_state_not_reached"):
+                    runtime.execute_visual_action(
+                        _visual_request(session_id=sid2, request_id=sid2 + "-act", operation="execute_visual_action"),
+                        {"operation": "click", "label": "menu-toggle", "expected_state_after": "therapist-cockpit", "observation_id": obs["id"]},
+                    )
+                diagnosis = runtime.evidence[sid2][-1]["diagnosis"]
+                self.assertEqual(diagnosis["actual_state"], "therapist-menu")
+                self.assertEqual(diagnosis["state_before"], "therapist-plan")
+                self.assertTrue(diagnosis["screenshot_changed"])
+                self.assertIn("menu-close", diagnosis["controls_after"])
+                self.assertNotIn("Synthetic", repr(diagnosis))
+            finally:
+                runtime._close_visual(sid2)
+
 if __name__ == "__main__":
     unittest.main()

@@ -174,6 +174,22 @@ async function stateSnapshot(page, policy) {
     if (config.evidence_namespace === "kgg-ui-lab") {
       const visible = element => !!element && element.getClientRects().length > 0 &&
         getComputedStyle(element).visibility !== "hidden";
+      // Bounded semantic dimensions for explicit same-state transitions: counts
+      // and fixed control labels only, never names, text or values.
+      const therapistDimensions = () => {
+        const labelOf = element => {
+          for (const [label, selector] of Object.entries(config.native_controls || {})) {
+            if (element.matches(selector)) return label;
+          }
+          const action = element.closest("#kggTherapyCockpitRoot") && element.getAttribute("data-tc-action");
+          return action && /^[a-z][a-z-]{0,40}$/.test(action) ? "cockpit-" + action : null;
+        };
+        const rows = [...document.querySelectorAll("#planList > .planCard")].filter(visible).length;
+        const expanded = [...document.querySelectorAll('[aria-expanded="true"]')]
+          .map(labelOf).filter(Boolean).sort().slice(0, 12);
+        const active = document.activeElement && document.activeElement !== document.body ? labelOf(document.activeElement) : null;
+        return { plan_items: Math.min(rows, 99), expanded: [...new Set(expanded)], focus: active || null };
+      };
       if (document.querySelector("#plan #list") && document.querySelector("#pad .padBox")) {
         const nativeState = visible(document.querySelector("#pad:not(.hide) .padBox")) ? "patient-numpad" :
           visible(document.querySelector("#plan #list .ex.kggOpen")) ? "patient-card-open" :
@@ -188,7 +204,8 @@ async function stateSnapshot(page, policy) {
         }
       }
       if (document.querySelector("#planList") && document.querySelector("#editorModal .editorSheet")) {
-        if (visible(document.querySelector("#editorModal.open .editorSheet"))) return { value: "therapist-editor" };
+        const therapistState = value => ({ value, dimensions: therapistDimensions() });
+        if (visible(document.querySelector("#editorModal.open .editorSheet"))) return therapistState("therapist-editor");
         // Precedence follows stacking: an open dialog covers menu and cockpit,
         // an open side menu covers the cockpit. Only fixed app-owned semantics
         // (aria-modal/role=dialog, aria-hidden/aria-expanded, app body flags)
@@ -200,17 +217,17 @@ async function stateSnapshot(page, policy) {
         };
         const dialogs = [...document.querySelectorAll('dialog[open],[role="dialog"],[role="alertdialog"],[aria-modal="true"]')]
           .filter(element => element.getAttribute("aria-hidden") !== "true" && !element.closest("#editorModal") && inViewport(element));
-        if (dialogs.length) return { value: "therapist-dialog" };
+        if (dialogs.length) return therapistState("therapist-dialog");
         const sideMenu = document.getElementById("tabletSideMenu");
         const phoneMenuButton = document.getElementById("kggPhoneAdminMenuBtn");
         if ((sideMenu && sideMenu.getAttribute("aria-hidden") === "false" && inViewport(sideMenu)) ||
             (phoneMenuButton && phoneMenuButton.getAttribute("aria-expanded") === "true" && inViewport(document.getElementById("kggPhoneAdminMenuPanel")))) {
-          return { value: "therapist-menu" };
+          return therapistState("therapist-menu");
         }
         if (document.body.classList.contains("kggTherapyCockpitOpen") && inViewport(document.getElementById("kggTherapyCockpitRoot"))) {
-          return { value: "therapist-cockpit" };
+          return therapistState("therapist-cockpit");
         }
-        if (visible(document.querySelector("#planList")) || visible(document.querySelector("#bankContent"))) return { value: "therapist-plan" };
+        if (visible(document.querySelector("#planList")) || visible(document.querySelector("#bankContent"))) return therapistState("therapist-plan");
       }
     }
     // Some supported synthetic patient previews expose a bounded language
@@ -223,9 +240,19 @@ async function stateSnapshot(page, policy) {
       return { kind: "bounded-language", value: `lang-${language}` };
     }
     return { kind: "unknown", value: "unknown" };
-  }, policy);
+  }, { ...policy, native_controls: NATIVE_THERAPIST_CONTROLS });
   const state = safeText(String(marker.value), "state");
-  return { state, ...(marker.language === "lang-de" || marker.language === "lang-en" ? { language: marker.language } : {}) };
+  const dimensions = safeDimensions(marker.dimensions);
+  return { state, ...(dimensions ? { dimensions } : {}), ...(marker.language === "lang-de" || marker.language === "lang-en" ? { language: marker.language } : {}) };
+}
+
+function safeDimensions(value) {
+  if (!value || typeof value !== "object") return null;
+  const label = item => typeof item === "string" && /^[a-z][a-z0-9._-]{0,63}$/.test(item);
+  if (!Number.isInteger(value.plan_items) || value.plan_items < 0 || value.plan_items > 99 ||
+      !Array.isArray(value.expanded) || value.expanded.length > 12 || !value.expanded.every(label) ||
+      !(value.focus === null || label(value.focus))) fail("state_dimensions_invalid");
+  return { plan_items: value.plan_items, expanded: [...value.expanded], focus: value.focus };
 }
 
 async function stateValue(page, policy) {
@@ -483,6 +510,7 @@ async function handle(request) {
     const observed = await screenshot(session.page, session.runId, session.screenshotNumber, session.policy);
     const controls = await discoverControls(session.page, session.policy);
     return { status: "PASS", error_class: "", state: observed.state, artifacts: [observed.artifact], controls,
+      ...(observed.dimensions ? { dimensions: observed.dimensions } : {}),
       ...(observed.language ? { language: observed.language } : {}) };
   }
   if (request.command === "act") {
