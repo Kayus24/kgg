@@ -77,7 +77,7 @@ concurrency:
 jobs:
   patient-gate:
     if: inputs.existing_pr == ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       patch_hash: ${{ steps.gate.outputs.patch_hash }}
       patient_version: ${{ steps.gate.outputs.patient_version }}
@@ -313,7 +313,7 @@ jobs:
   merge-patient-live:
     if: inputs.mode == 'publish_patient_live' && inputs.existing_pr == ''
     needs: patient-gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: patient-live
     env:
       GH_TOKEN: ${{ secrets.KGG_PATIENT_AUTOMATION_TOKEN }}
@@ -364,7 +364,7 @@ jobs:
   merge-existing-patient-live:
     name: Release exact accepted patient PR
     if: inputs.mode == 'publish_patient_live' && inputs.existing_pr != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: patient-live
     concurrency:

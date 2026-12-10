@@ -41,7 +41,7 @@ concurrency:
 jobs:
   patient-approval:
     if: inputs.channel == 'patient'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: patient-live
     permissions: {}
     steps:
@@ -50,7 +50,7 @@ jobs:
   control:
     needs: patient-approval
     if: ${{ always() && (needs.patient-approval.result == 'success' || (inputs.channel != 'patient' && needs.patient-approval.result == 'skipped')) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}

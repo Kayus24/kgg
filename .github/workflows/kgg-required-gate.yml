@@ -19,7 +19,7 @@ jobs:
   scope:
     if: github.base_ref == 'main'
     name: classify-scope
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       pipeline_only: ${{ steps.scope.outputs.pipeline_only }}
       ui_or_html: ${{ steps.scope.outputs.ui_or_html }}
@@ -107,7 +107,7 @@ jobs:
   core-gate:
     name: core-gate
     needs: scope
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -206,7 +206,7 @@ jobs:
     name: patient-browser
     needs: scope
     if: needs.scope.outputs.browser_required == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -316,7 +316,7 @@ jobs:
             "$GITHUB_WORKSPACE" --local-only
   pages-gate:
     if: github.base_ref == 'pages-live'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout trusted verifier from protected main
@@ -366,7 +366,7 @@ jobs:
     name: required-gate
     needs: [scope, core-gate, patient-browser, pages-gate]
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Require successful core and every applicable browser regression
