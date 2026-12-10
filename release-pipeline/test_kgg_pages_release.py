@@ -141,6 +141,29 @@ class PagesReleaseTests(unittest.TestCase):
             with self.assertRaises(pages.PagesError):
                 pages.resolve_rollback(r["live_sha"], "admin", "r0440", ["d"*40])
 
+    def test_human_approval_is_after_independent_verification_and_bound_to_patient_pr(self):
+        gate = (pages.ROOT / pages.GATE).read_text()
+        verify = gate.split("  pages-gate:", 1)[1].split("  pages-patient-approval:", 1)[0]
+        approval = gate.split("  pages-patient-approval:", 1)[1].split("  required-gate:", 1)[0]
+        final = gate.split("  required-gate:", 1)[1]
+        self.assertNotIn("environment:", verify)
+        self.assertIn("steps.verify.outputs.channel", verify)
+        self.assertIn("needs: pages-gate", approval)
+        self.assertIn("needs.pages-gate.result == 'success'", approval)
+        self.assertIn("needs.pages-gate.outputs.channel == 'patient'", approval)
+        self.assertIn("!github.event.pull_request.draft", approval)
+        self.assertIn("environment: patient-live", approval)
+        self.assertIn("contents: read", approval)
+        self.assertNotIn("contents: write", approval)
+        self.assertIn('pr["head"]["sha"] == os.environ["HEAD_SHA"]', approval)
+        self.assertIn('pr["base"]["sha"] == os.environ["BASE_SHA"]', approval)
+        self.assertIn('kgg_pages_release.py verify --head "$HEAD_SHA" --base "$BASE_SHA"', approval)
+        self.assertIn('[[ "$PATIENT_APPROVAL" == "success" ]]', final)
+        self.assertIn('admin|colleague)', final)
+        self.assertIn('[[ "$PATIENT_APPROVAL" == "skipped" ]]', final)
+        self.assertIn('pages-patient-approval', final)
+        self.assertIn('[[ "$CORE_RESULT" == "success" ]]', final)
+
     def test_workflows_stage_only_and_preserve_required_gate(self):
         stage = (pages.ROOT / "release-pipeline/kgg_pages_release_stage.sh").read_text()
         control = (pages.ROOT / ".github/workflows/release-control.yml").read_text()
@@ -150,7 +173,9 @@ class PagesReleaseTests(unittest.TestCase):
         self.assertIn('kgg_pages_release.py verify', stage)
         self.assertNotIn('gh pr merge', stage)
         self.assertNotIn('--admin', stage)
-        self.assertIn('environment: patient-live', control)
+        self.assertNotIn('environment:', control)
+        self.assertIn('group: kgg-release-prepare-${{ inputs.channel }}', control)
+        self.assertIn('environment: patient-live', gate)
         self.assertIn('PAGES_RESULT', gate)
         self.assertIn('[[ "$CORE_RESULT" == "success" ]]', gate)
         self.assertIn("ref: main", gate)

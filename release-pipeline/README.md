@@ -304,7 +304,9 @@ mergt oder entsperrt den Live-Branch automatisch.
   Live-SHA; nur vorhandener Patient-Runtime-Export (Original-Git-Bytes),
   kein Therapeuten-/APK-Update. Cache-Identitaet muss sich aendern, auch bei
   gleicher sichtbarer Versionsnummer. Bestehende Patient-Live-Umgebungsfreigabe
-  und lokaler Stale-Client-Test bleiben erforderlich.
+  und lokaler Stale-Client-Test bleiben erforderlich. Die persoenliche
+  Environment-Freigabe erfolgt erst nach der unabhaengigen technischen
+  Abnahme eines nicht mehr als Draft markierten Pages-PRs.
 - `stage_admin / admin`: exakter integrierter Main-SHA, Live-SHA und neuer
   unveraenderlicher Release-ID. Verwendet den bestehenden Release-Builder
   bzw. byte-identische bereits vorbereitete Main-Artefakte. Die Admin-HTML,
@@ -328,7 +330,11 @@ Der vorhandene `required-gate` fuer Main bleibt unveraendert verpflichtend.
 Auf einem Pages-PR wird aus geschuetztem Main ein unabhaengiger Verifier geladen:
 SHA-/Base-Bindung, genau ein Commit direkt auf der erwarteten Live-Basis,
 deterministische Reproduktion, exakte Git-Bytes, kein zusaetzlicher Pfad.
-Patienten-PRs wiederholen den lokalen Browser-Smoke. Das Rezept kopiert
+Patienten-PRs wiederholen den lokalen Browser-Smoke. Vorbereitung benoetigt
+keine Environment-Freigabe und ist je Kanal separat serialisiert. Erst nach
+erfolgreicher Pages-Pruefung eines Ready-Patienten-PRs wird patient-live
+angefordert; danach werden Head und Base nochmals geprueft. Ohne diese
+Freigabe besteht kein Required-Gate-PASS fuer den Patienten-Release. Das Rezept kopiert
 ausschliesslich die zwei notwendigen, exakt gepinnten Workflowdateien aus Main
 mit in den Live-Kandidaten, um den vorhandenen Required Gate zu verwenden.
 
