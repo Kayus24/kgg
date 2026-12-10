@@ -1,0 +1,10 @@
+{
+  "channel": "admin",
+  "live_sha": "b271cd29b889077bfac70ad100eae144514875d9",
+  "operation": "stage_admin",
+  "prepared_at": "2026-12-10T10:57:36Z",
+  "release_id": "r0440",
+  "schema": 1,
+  "source_sha": "be3c97955b89190982f39944b107c9543939f4a9",
+  "tool_sha": "be3c97955b89190982f39944b107c9543939f4a9"
+}

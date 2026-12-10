@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "releaseId": "r0440",
+  "versionName": "1.0.141-preview-version-status",
+  "notes": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
+  "createdAt": "2026-12-10T10:57:36Z",
+  "source": "kgg-update/index.html",
+  "profiles": {
+    "admin": {
+      "releaseId": "r0440",
+      "profile": "admin",
+      "versionName": "1.0.141-preview-version-status",
+      "url": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0440/admin.html",
+      "sha256": "e0de0094f88119979b0abd7c95cbc9e9c25c729202769c7eb7588c68803b56ca",
+      "notes": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern."
+    },
+    "colleague": {
+      "releaseId": "r0440",
+      "profile": "colleague",
+      "versionName": "1.0.141-preview-version-status",
+      "url": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0440/colleague.html",
+      "sha256": "a870f2c62af1c0e190b83b9421bf694f00c3c76a78868cb35a31178ce0bafe21",
+      "notes": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern."
+    }
+  }
+}
