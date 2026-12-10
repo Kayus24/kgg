@@ -295,7 +295,62 @@ Auf dem Release-Branch liegen temporaer:
 
 ## Freigabe und Rollback
 
-`release-control.yml` erstellt fuer Promotion und Rollback immer einen eigenen PR. Ein Rollback erhoeht den Rollout-Code, zeigt aber auf ein bereits geprueftes unveraenderliches Artefakt.
+Main ist Integrations- und Kandidatenstand, nicht Live. Die Pages-Quelle ist der
+separate Branch `pages-live`. `release-control.yml` bereitet nur einen
+kanalgebundenen Draft-PR auf diesem Branch vor; kein Workflow dieses Pfads
+mergt oder entsperrt den Live-Branch automatisch.
+
+- `stage_patient / patient`: exakter integrierter Main-SHA, exakter aktueller
+  Live-SHA; nur vorhandener Patient-Runtime-Export (Original-Git-Bytes),
+  kein Therapeuten-/APK-Update. Cache-Identitaet muss sich aendern, auch bei
+  gleicher sichtbarer Versionsnummer. Bestehende Patient-Live-Umgebungsfreigabe
+  und lokaler Stale-Client-Test bleiben erforderlich.
+- `stage_admin / admin`: exakter integrierter Main-SHA, Live-SHA und neuer
+  unveraenderlicher Release-ID. Verwendet den bestehenden Release-Builder
+  bzw. byte-identische bereits vorbereitete Main-Artefakte. Die Admin-HTML,
+  Direktlink-Version und beide Manifestprojektionen werden gemeinsam
+  vorbereitet. Der Kolleg:innen-Kanal und alle APK-Angaben bleiben unveraendert.
+  Release-IDs duerfen weder vorhandene Live-Artefakte ueberschreiben noch
+  kollidierende vorbereitete Main-Artefakte ersetzen.
+- `promote / colleague`: exakter bereits vorhandener Live-Release-ID; nur
+  Kolleg:innen-Manifestprojektion, kein Admin-, Patient- oder APK-Update.
+- `rollback`: exakter frueherer erfolgreich ausgelieferter Live-SHA und aktueller
+  Live-SHA, bei Therapeut:innen zusaetzlich die Release-ID. Nur der gewaehlte
+  Kanal; Therapeuten-Rollout-Code steigt auch beim Rollback. Patienten-Rollback
+  erhaelt alte Runtime-Assets und wird mit dem vorhandenen lokalen Update-Smoke
+  geprueft. Inkompatible alte Runtime-Vertraege werden blockiert. Historische
+  Releases bleiben unveraenderlich. Alte native Promote-/Rollback-Dispatcher
+  ohne SHA-Eingaben binden ihre immutable Release-ID an den aktuellen Live-Stand
+  bzw. einen nachgewiesen erfolgreichen historischen Pages-Build; bei fehlendem
+  Nachweis abbrechen und explizite SHAs verlangen.
+
+Der vorhandene `required-gate` fuer Main bleibt unveraendert verpflichtend.
+Auf einem Pages-PR wird aus geschuetztem Main ein unabhaengiger Verifier geladen:
+SHA-/Base-Bindung, genau ein Commit direkt auf der erwarteten Live-Basis,
+deterministische Reproduktion, exakte Git-Bytes, kein zusaetzlicher Pfad.
+Patienten-PRs wiederholen den lokalen Browser-Smoke. Das Rezept kopiert
+ausschliesslich die zwei notwendigen, exakt gepinnten Workflowdateien aus Main
+mit in den Live-Kandidaten, um den vorhandenen Required Gate zu verwenden.
+
+Die vorhandenen Patienten-GPT-Live-Aufrufe integrieren nach ihrer bisherigen
+Umgebungsfreigabe/CI-Pruefung in Main und bereiten dann einen Pages-Draft vor.
+Sie behaupten nicht mehr, der Main-Merge sei live. Main-Admin-Beta-PRs und
+Mobile-Inbox bleiben Kandidatenvorbereitung; danach den passenden
+Pages-Release-PR erzeugen.
+
+**Aktivierung und echtes Release sind getrennt:** Der bisherige Live-Branch
+bleibt bis zu ausdruecklich autorisierter Aktivierung gesperrt. Vor dem ersten
+Merge die Release-PR-Abnahme, bestehende Main-/Patientenschutzregeln,
+Branchschutz (erforderlicher Check, strikte Basis, keine Force-Pushes oder
+Loeschungen) und Owner-Freigabe verifizieren. Bei Bedarf GitHub-CI-Freigabe
+fuer automatisch erzeugte PRs erteilen, ohne Checks zu umgehen. Live-Merge
+ausschliesslich mit ausdruecklicher Freigabe des exakten Head-SHA ueber den
+regulaeren PR-Weg, kein Admin-Bypass. Ein menschlicher/regulaer autorisierter
+Merge muss den Pages-Build ausloesen; GitHub-Token-Pushes allein tun das nicht.
+Erst nach erfolgreichem Pages-Build fuer den exakten Merge-SHA und HTTP-Pruefung
+der ausgewaehlten Dateien/Manifest-Hashes, unveraenderter anderer Kanaele und
+bei Patienten einem echten Update-Smoke ist die Auslieferung PASS.
+Rollback nie per Force-Push oder Ruecksetzen von Main.
 
 ## Kosten und Geheimnisse
 

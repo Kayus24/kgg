@@ -68,6 +68,7 @@ permissions:
   contents: write
   pull-requests: write
   statuses: read
+  pages: read
 
 concurrency:
   group: kgg-patient-gpt-${{ inputs.request_id }}
@@ -76,7 +77,7 @@ concurrency:
 jobs:
   patient-gate:
     if: inputs.existing_pr == ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       patch_hash: ${{ steps.gate.outputs.patch_hash }}
       patient_version: ${{ steps.gate.outputs.patient_version }}
@@ -312,7 +313,7 @@ jobs:
   merge-patient-live:
     if: inputs.mode == 'publish_patient_live' && inputs.existing_pr == ''
     needs: patient-gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: patient-live
     env:
       GH_TOKEN: ${{ secrets.KGG_PATIENT_AUTOMATION_TOKEN }}
@@ -325,64 +326,46 @@ jobs:
 
       - name: Wait for required checks and merge accepted patient release
         shell: bash
+        env:
+          ACCEPTED_PR: ${{ needs.patient-gate.outputs.pr_url }}
         run: |
           set -euo pipefail
-          gh pr checks '${{ needs.patient-gate.outputs.pr_url }}' --required --watch --fail-fast
-          gh pr merge '${{ needs.patient-gate.outputs.pr_url }}' --squash
-          echo "Merged patient release: ${{ needs.patient-gate.outputs.pr_url }}" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Verify live patient version
-        shell: bash
-        run: |
-          set -euo pipefail
-          expected='${{ needs.patient-gate.outputs.patient_version }}'
-          for attempt in {1..12}; do
-            worker="$(curl --fail --silent --show-error \
-              "https://kayus24.github.io/kgg/service-worker.js?verify=${GITHUB_RUN_ID}-${attempt}" || true)"
-            if grep -Fq "const APP_VERSION = '${expected}';" <<<"$worker"; then
-              echo "Live patient version v${expected} verified." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "GitHub Pages did not expose patient version v${expected} in time." >&2
-          exit 1
-
-      - name: Verify live visible client version and stale-client update
+          head="$(gh pr view "$ACCEPTED_PR" --json headRefOid --jq .headRefOid)"
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+          gh pr checks "$ACCEPTED_PR" --required --watch --fail-fast
+          gh pr merge "$ACCEPTED_PR" --squash --match-head-commit "$head"
+          test "$(gh pr view "$ACCEPTED_PR" --json state --jq .state)" = MERGED
+      - name: Checkout protected main release tooling
         uses: actions/checkout@v4
         with:
-          path: live-base
           ref: main
-          fetch-depth: 1
-
+          path: release-tooling
+          fetch-depth: 0
+          token: ${{ secrets.KGG_PATIENT_AUTOMATION_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: live-base/release-pipeline/package-lock.json
-
-      - name: Install live client smoke dependencies
+          node-version: '24'
+      - name: Stage accepted patient release, never publish
+        working-directory: release-tooling
         shell: bash
+        env:
+          ACCEPTED_PR: ${{ needs.patient-gate.outputs.pr_url }}
         run: |
           set -euo pipefail
-          cd live-base/release-pipeline
-          npm ci
-          npx playwright install --with-deps chromium
-
-      - name: Run bounded live client version smoke
-        shell: bash
-        run: |
-          set -euo pipefail
-          node live-base/release-pipeline/kgg_patient_live_version_smoke.js \
-            '${{ needs.patient-gate.outputs.patient_version }}' \
-            'https://kayus24.github.io/kgg/' \
-            "$GITHUB_WORKSPACE/live-base"
+          source_sha="$(gh pr view "$ACCEPTED_PR" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq .mergeCommit.oid)"
+          live_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/pages-live" --jq .object.sha)"
+          npm ci --prefix release-pipeline --ignore-scripts
+          node release-pipeline/node_modules/playwright/cli.js install --with-deps chromium
+          bash release-pipeline/kgg_pages_release_stage.sh stage_patient patient "$source_sha" "$live_sha"
 
   merge-existing-patient-live:
     name: Release exact accepted patient PR
     if: inputs.mode == 'publish_patient_live' && inputs.existing_pr != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     environment: patient-live
     concurrency:
       group: kgg-patient-existing-release
@@ -444,18 +427,28 @@ jobs:
           gh pr checks "$EXISTING_PR" --repo "$GITHUB_REPOSITORY" --required
           gh pr merge "$EXISTING_PR" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$EXPECTED_HEAD"
           test "$(gh pr view "$EXISTING_PR" --repo "$GITHUB_REPOSITORY" --json state --jq .state)" = MERGED
-      - name: Verify deployed v94 client and old-client update
+      - name: Checkout protected main release tooling
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: release-tooling
+          fetch-depth: 0
+          token: ${{ secrets.KGG_PATIENT_AUTOMATION_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Stage accepted patient release, never publish
+        working-directory: release-tooling
         shell: bash
+        env:
+          ACCEPTED_PR: ${{ inputs.existing_pr }}
         run: |
           set -euo pipefail
-          ready=false
-          for attempt in {1..12}; do
-            if curl --fail --silent --show-error --max-time 10 "https://kayus24.github.io/kgg/service-worker.js?release=$GITHUB_RUN_ID-$attempt" | grep -Fq "const APP_VERSION = '$PATIENT_VERSION';"; then
-              ready=true
-              break
-            fi
-            sleep 10
-          done
-          test "$ready" = true
-          node release-pipeline/kgg_patient_live_version_smoke.js "$PATIENT_VERSION" 'https://kayus24.github.io/kgg/' "$GITHUB_WORKSPACE"
-          echo "Released PR #$EXISTING_PR at tested $EXPECTED_HEAD; verified v$PATIENT_VERSION" >> "$GITHUB_STEP_SUMMARY"
+          source_sha="$(gh pr view "$ACCEPTED_PR" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq .mergeCommit.oid)"
+          live_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/pages-live" --jq .object.sha)"
+          npm ci --prefix release-pipeline --ignore-scripts
+          node release-pipeline/node_modules/playwright/cli.js install --with-deps chromium
+          bash release-pipeline/kgg_pages_release_stage.sh stage_patient patient "$source_sha" "$live_sha"

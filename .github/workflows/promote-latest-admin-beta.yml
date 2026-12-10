@@ -83,4 +83,5 @@ jobs:
             echo "- PR: $url"
             echo "- Checks: von diesem GITHUB_TOKEN-Lauf weder gestartet noch als gruen bewertet"
             echo "- Naechster Schritt: extern auf Ready for review setzen, Required Gate abwarten und nur bei gruenen Checks mergen"
+            echo "- Main-Merge ist nur Kandidatenintegration; Live-Freigabe danach separat ueber release-control.yml auf pages-live vorbereiten."
           } >> "$GITHUB_STEP_SUMMARY"
