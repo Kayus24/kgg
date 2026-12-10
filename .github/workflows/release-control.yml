@@ -35,21 +35,11 @@ permissions:
   pages: read
 
 concurrency:
-  group: kgg-release-control
+  group: kgg-release-prepare-${{ inputs.channel }}
   cancel-in-progress: false
 
 jobs:
-  patient-approval:
-    if: inputs.channel == 'patient'
-    runs-on: ubuntu-24.04
-    environment: patient-live
-    permissions: {}
-    steps:
-      - run: echo 'Patient release preparation approved; final publication remains separate.'
-
   control:
-    needs: patient-approval
-    if: ${{ always() && (needs.patient-approval.result == 'success' || (inputs.channel != 'patient' && needs.patient-approval.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
