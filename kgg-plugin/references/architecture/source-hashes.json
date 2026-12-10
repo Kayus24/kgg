@@ -125,7 +125,7 @@
     },
     {
       "path": "kgg-plugin/mcp/server.py",
-      "sha256": "c60a7ed0f14bcd07f15a91e40d91bb110ff20cdc38b1cfad49bb879ac872d9b2"
+      "sha256": "159c5a6756c4c39b902c6840c3429181b42281f72f10bf44cb4ba48aeea58332"
     },
     {
       "path": "kgg-plugin/mcp/flow_store.py",
@@ -133,7 +133,7 @@
     },
     {
       "path": "kgg-plugin/mcp/real_browser.py",
-      "sha256": "da7984a19fce8cc97d0c31a70cd4a2706c788e5ff54e96f4437c7a9c2f131305"
+      "sha256": "d26cf25501a9027c053abf798308a212285feb0dde1719812bd9a4aaf3f1db6c"
     },
     {
       "path": "kgg-plugin/mcp/browser_host.js",
@@ -141,7 +141,7 @@
     },
     {
       "path": "kgg-plugin/mcp/browser_session_host.js",
-      "sha256": "22a26a4155c75bce347e9fc458f99f2712c07f43d087f14ed31c20538f960dd3"
+      "sha256": "6ec621168796827741596e879ef3851ebfcefbe9858500414e08e898f8f9f83a"
     },
     {
       "path": "release-pipeline/kgg_ui_lab_real_fixture.html",

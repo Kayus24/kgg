@@ -79,6 +79,9 @@ MIN_RECORDING_FRAME_INTERVAL_MS = 50
 MAX_RECORDING_FRAME_INTERVAL_MS = 2_000
 MAX_RECORDING_FRAMES = 128
 MAX_VISUAL_CHAIN_SCROLLS = 2
+# Verified therapist transitions may continue on the same page, bounded per session.
+MAX_VISUAL_CHAIN_STEPS = 8
+VISUAL_CHANGE_DIMENSIONS = {"plan_items": {"increase", "decrease", "changed"}, "expanded": {"changed"}, "focus": {"changed"}}
 
 
 def _app_url_allowed(value: Any, bootstrap: Any) -> bool:
@@ -494,9 +497,22 @@ def _compare_visual_images(current: Mapping[str, Any], reference: Mapping[str, A
     }
 
 
+def _dimension_changed(before: Any, after: Any, change: Mapping[str, str]) -> bool:
+    if not isinstance(before, Mapping) or not isinstance(after, Mapping):
+        return False
+    key = change["dimension"]
+    if key not in before or key not in after:
+        return False
+    if change["op"] == "increase":
+        return after[key] > before[key]
+    if change["op"] == "decrease":
+        return after[key] < before[key]
+    return after[key] != before[key]
+
+
 def _visual_decision(value: Any) -> dict[str, Any]:
     decision = _object(value, "decision")
-    allowed = {"operation", "label", "coordinates", "start", "end", "duration_ms", "text", "delta_y", "timeout_ms", "expected_state_after", "observation_id"}
+    allowed = {"operation", "label", "coordinates", "start", "end", "duration_ms", "text", "delta_y", "timeout_ms", "expected_state_after", "observation_id", "expected_change"}
     if set(decision) - allowed or not {"operation", "label", "expected_state_after", "observation_id"}.issubset(decision):
         _fail("visual_decision_invalid")
     operation = decision["operation"]
@@ -512,6 +528,13 @@ def _visual_decision(value: Any) -> dict[str, Any]:
     if not isinstance(observation_id, str) or not SHA256_RE.fullmatch(observation_id):
         _fail("visual_decision_invalid")
     normalized: dict[str, Any] = {"operation": operation, "label": label, "expected_state_after": expected, "observation_id": observation_id}
+    if "expected_change" in decision:
+        change = decision["expected_change"]
+        if (not isinstance(change, Mapping) or set(change) != {"dimension", "op"}
+                or change["dimension"] not in VISUAL_CHANGE_DIMENSIONS
+                or change["op"] not in VISUAL_CHANGE_DIMENSIONS.get(change["dimension"], ())):
+            _fail("visual_decision_invalid")
+        normalized["expected_change"] = {"dimension": change["dimension"], "op": change["op"]}
     if "coordinates" in decision:
         coordinates = _object(decision["coordinates"], "coordinates")
         if set(coordinates) != {"x", "y"} or not all(isinstance(coordinates[key], int) and not isinstance(coordinates[key], bool) and coordinates[key] >= 0 for key in ("x", "y")):
@@ -753,6 +776,13 @@ def tool_catalog() -> list[dict[str, Any]]:
             "delta_y": {"type": "integer", "minimum": -10000, "maximum": 10000},
             "timeout_ms": {"type": "integer", "minimum": 1, "maximum": 5000},
             "expected_state_after": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,199}$"},
+            "expected_change": {
+                "type": "object",
+                "description": "Only for a same-state action: the bounded semantic dimension that must change (plan_items increase/decrease/changed, expanded or focus changed). A changed screenshot alone never passes.",
+                "properties": {"dimension": {"type": "string", "enum": sorted(VISUAL_CHANGE_DIMENSIONS)}, "op": {"type": "string", "enum": ["changed", "decrease", "increase"]}},
+                "required": ["dimension", "op"],
+                "additionalProperties": False,
+            },
             "observation_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         },
         "required": ["operation", "label", "expected_state_after", "observation_id"],
@@ -910,6 +940,7 @@ class Runtime:
         if session is not None:
             session.pop("visual_chain_pending", None)
             session.pop("visual_chain_scrolls", None)
+            session.pop("visual_chain_steps", None)
         browser = self.visual_sessions.pop(session_id, None)
         if browser is not None:
             try:
@@ -942,6 +973,11 @@ class Runtime:
             if language not in ("lang-de", "lang-en") or state not in ("patient-plan", "patient-card-open", "patient-numpad"):
                 _fail("visual_observation_language_invalid")
             control_fingerprint += "|" + language
+        dimensions = observed.get("dimensions")
+        if dimensions is not None:
+            if not isinstance(dimensions, Mapping) or not state.startswith("therapist-"):
+                _fail("visual_observation_dimensions_invalid")
+            control_fingerprint += "|" + json.dumps(dimensions, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
         observation_id = hashlib.sha256(
             f"{session['session_id']}|{artifact['sha256']}|{state}|{control_fingerprint}".encode("utf-8")
         ).hexdigest()
@@ -954,6 +990,8 @@ class Runtime:
         }
         if language is not None:
             public_observation["language"] = language
+        if dimensions is not None:
+            public_observation["dimensions"] = deepcopy(dict(dimensions))
         stored_observation = {**public_observation, "image": dict(image), "viewport": deepcopy(session["viewport"])}
         session["visual_observation"] = stored_observation
         history = session.setdefault("visual_observations", {})
@@ -974,6 +1012,33 @@ class Runtime:
             evidence["flow_status"] = flow_status
         self.evidence.setdefault(session["session_id"], []).append(evidence)
         return {"observation": public_observation, "evidence": evidence, "image": dict(image)}
+
+    def _record_visual_diagnosis(self, session: Mapping[str, Any], request: Mapping[str, Any], code: str, observation: Mapping[str, Any], verified: Mapping[str, Any]) -> None:
+        # One bounded re-observation after a failed verification: states, fixed
+        # control labels and dimensions only. No retry is performed.
+        diagnosis: dict[str, Any] = {
+            "state_before": observation.get("state"),
+            "actual_state": str(verified.get("state", "unknown"))[:200],
+            "controls_after": [item["label"] for item in verified.get("controls", []) if isinstance(item, Mapping) and "label" in item][:24],
+        }
+        if observation.get("dimensions") is not None:
+            diagnosis["dimensions_before"] = deepcopy(observation["dimensions"])
+        if verified.get("dimensions") is not None:
+            diagnosis["dimensions_after"] = deepcopy(verified["dimensions"])
+        artifacts = verified.get("artifacts") or []
+        diagnosis["screenshot_changed"] = bool(artifacts) and artifacts[0].get("sha256") != observation["artifact"]["sha256"]
+        self.evidence.setdefault(session["session_id"], []).append({
+            "schema": "kgg-ui-lab/visual-evidence/v1",
+            "status": "FAIL",
+            "surface": "real_browser",
+            "operation": request["operation"],
+            "phase": "verify",
+            "request_id": request["request_id"],
+            "main_sha": session["app"]["main_sha"],
+            "error_class": code,
+            "diagnosis": diagnosis,
+            "artifacts": [],
+        })
 
     def _record_visual_failure(self, session: Mapping[str, Any], request: Mapping[str, Any], phase: str, code: str) -> None:
         # Retain only bounded diagnostics, never URLs, page contents or typed text.
@@ -1659,6 +1724,13 @@ class Runtime:
         if decision["observation_id"] != observation["id"]:
             _fail("visual_observation_stale")
         _validate_swipe_bounds(decision, session["viewport"])
+        expected_change = decision.get("expected_change")
+        if expected_change is not None and (
+            not str(observation["state"]).startswith("therapist-")
+            or decision["expected_state_after"] != observation["state"]
+            or decision["operation"] in ("back", "reload", "wait")
+        ):
+            _fail("visual_decision_invalid")
         # Bounded follow-up to a verified native patient card expansion:
         # either direct click/tap into patient-numpad, or up to MAX_VISUAL_CHAIN_SCROLLS
         # verified non-zero scroll steps (with real scrollTop + PNG delta) to bring
@@ -1688,8 +1760,9 @@ class Runtime:
             _fail("visual_session_not_initialized")
         real_browser = _load_real_browser_module()
         phase = "act"
+        verified = None
         try:
-            action_result = browser.act(decision)
+            action_result = browser.act({key: value for key, value in decision.items() if key != "expected_change"})
             action = action_result.get("action")
             if not isinstance(action, Mapping) or action.get("before_state") != observation["state"]:
                 _fail("visual_state_changed_before_action")
@@ -1736,7 +1809,10 @@ class Runtime:
                 if after_state != decision["expected_state_after"]:
                     _fail("visual_expected_state_not_reached")
                 if after_state == observation["state"] and decision["operation"] != "reload":
-                    _fail("visual_state_unchanged")
+                    if expected_change is None:
+                        _fail("visual_state_unchanged")
+                    if not _dimension_changed(observation.get("dimensions"), verified.get("dimensions"), expected_change):
+                        _fail("visual_state_unchanged")
             if decision["operation"] in {"back", "reload"} and action.get("navigation_completed") is not True:
                 _fail("visual_navigation_unconfirmed")
         except real_browser.RealBrowserError as exc:
@@ -1744,7 +1820,9 @@ class Runtime:
             session["status"] = "failed"
             self._record_visual_failure(session, checked, phase, exc.code)
             _fail(exc.code)
-        except ServerError:
+        except ServerError as exc:
+            if phase == "verify" and isinstance(verified, Mapping):
+                self._record_visual_diagnosis(session, checked, exc.code, observation, verified)
             self._close_visual(session["session_id"])
             session["status"] = "failed"
             raise
@@ -1755,13 +1833,20 @@ class Runtime:
             self._close_visual(session["session_id"])
             session["status"] = "failed"
             _fail("visual_verification_missing_screenshot")
-        continuation = (
+        patient_continuation = (
             (observation["state"] == "patient-plan"
              and after_state == "patient-card-open"
              and decision["operation"] in ("click", "tap"))
             or chain_scroll
         )
-        if (continuation or session.get("visual_chain_pending")) and after_artifact["sha256"] == before_artifact["sha256"]:
+        therapist_continuation = (
+            str(observation["state"]).startswith("therapist-")
+            and after_state.startswith("therapist-")
+            and decision["operation"] not in ("back", "reload")
+            and session.get("visual_chain_steps", 0) + 1 < MAX_VISUAL_CHAIN_STEPS
+        )
+        continuation = patient_continuation or therapist_continuation
+        if (continuation or session.get("visual_chain_pending") or expected_change is not None) and after_artifact["sha256"] == before_artifact["sha256"]:
             self._close_visual(session["session_id"])
             session["status"] = "failed"
             _fail("visual_state_unchanged")
@@ -1773,11 +1858,14 @@ class Runtime:
                 self._close_visual(session["session_id"])
                 session["status"] = "failed"
                 raise
-            session["visual_chain_pending"] = True
-            if chain_scroll:
-                session["visual_chain_scrolls"] = session.get("visual_chain_scrolls", 0) + 1
+            if patient_continuation:
+                session["visual_chain_pending"] = True
+                if chain_scroll:
+                    session["visual_chain_scrolls"] = session.get("visual_chain_scrolls", 0) + 1
+                else:
+                    session["visual_chain_scrolls"] = 0
             else:
-                session["visual_chain_scrolls"] = 0
+                session["visual_chain_steps"] = session.get("visual_chain_steps", 0) + 1
         else:
             self._close_visual(session["session_id"])
         flow_stale = bool(session.get("flow_stale"))
@@ -1796,6 +1884,10 @@ class Runtime:
             evidence.update(language_before=observation["language"], language_after=verified["language"], verified_dimension="language")
         if chain_scroll:
             evidence.update(scroll_y_before=action["scroll_y_before"], scroll_y_after=action["scroll_y_after"], verified_dimension="scroll")
+        if observation.get("dimensions") is not None and verified.get("dimensions") is not None:
+            evidence.update(dimensions_before=deepcopy(observation["dimensions"]), dimensions_after=deepcopy(verified["dimensions"]))
+        if expected_change is not None:
+            evidence["verified_dimension"] = expected_change["dimension"]
         if flow_stale:
             evidence["flow_status"] = "STALE_REQUIRES_REVIEW"
         if action.get("navigation_completed") is True:
@@ -1815,6 +1907,8 @@ class Runtime:
                 "state_after": after_state,
                 **({key: evidence[key] for key in ("language_before", "language_after", "verified_dimension")} if language_action else {}),
                 **({key: evidence[key] for key in ("scroll_y_before", "scroll_y_after", "verified_dimension")} if chain_scroll else {}),
+                **({key: evidence[key] for key in ("dimensions_before", "dimensions_after") if key in evidence}),
+                **({"verified_dimension": evidence["verified_dimension"]} if expected_change is not None else {}),
                 "artifacts": [before_artifact, after_artifact],
                 "flow_status": "STALE_REQUIRES_REVIEW" if flow_stale else "VISUAL_LOOP",
             },
