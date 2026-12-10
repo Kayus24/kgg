@@ -25,6 +25,8 @@ assert MOBILE_SPEC.loader
 MOBILE_SPEC.loader.exec_module(mobile_inbox)
 
 import kgg_custom_gpt_resource_audit as resource_audit
+# The canonical release-contract suite also executes the separated Pages tests.
+from test_kgg_pages_release import PagesReleaseTests
 
 
 class ReleasePipelineTests(unittest.TestCase):
@@ -204,7 +206,6 @@ class ReleasePipelineTests(unittest.TestCase):
         for relative in (
             ".github/workflows/mobile-inbox-release.yml",
             ".github/workflows/promote-latest-admin-beta.yml",
-            ".github/workflows/release-control.yml",
             ".github/workflows/release-pr.yml",
         ):
             workflow = pipeline.read_text(pipeline.ROOT / relative)

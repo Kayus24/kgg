@@ -25,12 +25,19 @@ class ExistingPatientRelease(unittest.TestCase):
         self.assertIn('--match-head-commit "$EXPECTED_HEAD"', self.job)
         self.assertEqual(self.job.count('--required'), 2)
 
-    def test_verification_is_bounded_and_checks_actual_client(self):
-        self.assertIn('timeout-minutes: 15', self.job)
-        self.assertIn('for attempt in {1..12}', self.job)
-        self.assertIn('--max-time 10', self.job)
-        self.assertIn('kgg_patient_live_version_smoke.js', self.job)
-        self.assertIn('test "$ready" = true', self.job)
+    def test_release_stages_exact_merged_source_without_publishing(self):
+        for job in (self.workflow.split("  merge-patient-live:", 1)[1].split(
+                "  merge-existing-patient-live:", 1)[0], self.job):
+            with self.subTest(job=job[:80]):
+                self.assertIn("environment: patient-live", job)
+                self.assertIn("mergeCommit", job)
+                self.assertIn("git/ref/heads/pages-live", job)
+                self.assertIn("kgg_pages_release_stage.sh stage_patient patient", job)
+                self.assertNotIn("Verify live patient version", job)
+                self.assertNotIn("git push origin HEAD:pages-live", job)
+        stage = (ROOT / "release-pipeline/kgg_pages_release_stage.sh").read_text(encoding="utf-8")
+        self.assertIn("kgg_patient_live_version_smoke.js", stage)
+        self.assertIn("--local-only", stage)
 
     def test_old_payload_route_remains_the_default(self):
         self.assertIn("  patient-gate:\n    if: inputs.existing_pr == ''", self.workflow)

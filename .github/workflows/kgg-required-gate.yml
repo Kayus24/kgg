@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - pages-live
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
 
 permissions:
@@ -16,6 +17,7 @@ concurrency:
 
 jobs:
   scope:
+    if: github.base_ref == 'main'
     name: classify-scope
     runs-on: ubuntu-latest
     outputs:
@@ -312,10 +314,57 @@ jobs:
           node release-pipeline/kgg_patient_live_version_smoke.js \
             "$patient_version" 'https://kayus24.github.io/kgg/' \
             "$GITHUB_WORKSPACE" --local-only
+  pages-gate:
+    if: github.base_ref == 'pages-live'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout trusted verifier from protected main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the exact same-repository release PR
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+          [[ "$HEAD_BRANCH" == pages-release/* && "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          git fetch --no-tags origin main:refs/remotes/origin/main pages-live:refs/remotes/origin/pages-live
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+          python release-pipeline/kgg_pages_release.py verify --head "$HEAD_SHA" --base "$BASE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/kgg-pages-pr" "$HEAD_SHA"
+          channel="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["channel"])' "$RUNNER_TEMP/kgg-pages-pr/pages-release.json")"
+          echo "PAGE_RELEASE_CHANNEL=$channel" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        if: env.PAGE_RELEASE_CHANNEL == 'patient'
+        with:
+          node-version: '24'
+      - name: Independently exercise patient runtime in isolated browser
+        if: env.PAGE_RELEASE_CHANNEL == 'patient'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix release-pipeline --ignore-scripts
+          node release-pipeline/node_modules/playwright/cli.js install --with-deps chromium
+          candidate="$RUNNER_TEMP/kgg-pages-pr"
+          version="$(node -p "require('fs').readFileSync(process.argv[1], 'utf8').match(/const APP_VERSION = '([0-9]+)';/)[1]" "$candidate/service-worker.js")"
+          node release-pipeline/kgg_patient_live_version_smoke.js "$version" 'https://kayus24.github.io/kgg/' "$candidate" --local-only
   required-gate:
     # Keep the existing branch-protection check name; never equate SKIPPED with PASS.
     name: required-gate
-    needs: [scope, core-gate, patient-browser]
+    needs: [scope, core-gate, patient-browser, pages-gate]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -323,12 +372,20 @@ jobs:
       - name: Require successful core and every applicable browser regression
         shell: bash
         env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          PAGES_RESULT: ${{ needs.pages-gate.result }}
           SCOPE_RESULT: ${{ needs.scope.result }}
           CORE_RESULT: ${{ needs.core-gate.result }}
           BROWSER_RESULT: ${{ needs.patient-browser.result }}
           BROWSER_REQUIRED: ${{ needs.scope.outputs.browser_required }}
         run: |
           set -euo pipefail
+          if [[ "$BASE_BRANCH" == "pages-live" ]]; then
+            [[ "$PAGES_RESULT" == "success" ]] || { echo "Pages release gate not successful: $PAGES_RESULT"; exit 1; }
+            echo "Scoped Pages release gate: PASS" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$BASE_BRANCH" == "main" && "$PAGES_RESULT" == "skipped" ]]
           [[ "$SCOPE_RESULT" == "success" ]] || { echo "Scope classification not successful: $SCOPE_RESULT"; exit 1; }
           [[ "$CORE_RESULT" == "success" ]] || { echo "Critical/core gate not successful: $CORE_RESULT"; exit 1; }
           if [[ "$BROWSER_REQUIRED" == "true" ]]; then

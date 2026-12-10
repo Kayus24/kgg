@@ -4,64 +4,80 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: 'Promotion or rollback'
+        description: Prepare a scoped Pages release PR (never auto-publish)
         required: true
         type: choice
-        options: [promote, rollback]
-      release_id:
-        description: 'Immutable release ID, for example r0390 or v389'
-        required: true
-        type: string
+        options: [stage_patient, stage_admin, promote, rollback]
       channel:
-        description: 'Rollback channel; promotion always targets colleague'
+        description: Exactly one release channel
         required: true
-        default: colleague
         type: choice
-        options: [admin, colleague]
+        options: [patient, admin, colleague]
+      release_id:
+        description: Immutable release ID for therapist channels; empty for patient
+        required: false
+        default: ''
+        type: string
+      source_sha:
+        description: Exact protected main source; current live for promote; historical live SHA for rollback
+        required: false
+        default: ''
+        type: string
+      live_sha:
+        description: Exact expected pages-live base SHA
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
   pull-requests: write
+  pages: read
 
 concurrency:
   group: kgg-release-control
   cancel-in-progress: false
 
 jobs:
-  control:
+  patient-approval:
+    if: inputs.channel == 'patient'
     runs-on: ubuntu-latest
+    environment: patient-live
+    permissions: {}
+    steps:
+      - run: echo 'Patient release preparation approved; final publication remains separate.'
+
+  control:
+    needs: patient-approval
+    if: ${{ always() && (needs.patient-approval.result == 'success' || (inputs.channel != 'patient' && needs.patient-approval.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
+      OPERATION: ${{ inputs.operation }}
+      CHANNEL: ${{ inputs.channel }}
+      RELEASE_ID: ${{ inputs.release_id }}
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      LIVE_SHA: ${{ inputs.live_sha }}
     steps:
+      - name: Require protected main workflow
+        run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Create release-control change
-        shell: bash
+      - uses: actions/setup-node@v4
+        if: inputs.channel == 'patient'
+        with:
+          node-version: '24'
+      - name: Prepare local-only patient smoke
+        if: inputs.channel == 'patient'
         run: |
-          set -euo pipefail
-          branch="release/${{ inputs.operation }}-${{ inputs.channel }}-${{ inputs.release_id }}-${{ github.run_id }}"
-          git switch -c "$branch"
-          if [[ '${{ inputs.operation }}' == 'promote' ]]; then
-            python release-pipeline/release_pipeline.py promote --release-id '${{ inputs.release_id }}'
-          else
-            python release-pipeline/release_pipeline.py rollback \
-              --channel '${{ inputs.channel }}' \
-              --release-id '${{ inputs.release_id }}'
-          fi
-          python -m unittest release-pipeline/test_release_pipeline.py
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add therapist-app/android_update_manifest.json therapist-app/kgg_update_manifest.json
-          git commit -m '${{ inputs.operation }} KGG ${{ inputs.release_id }} for ${{ inputs.channel }}'
-          git push -u origin "$branch"
-          url="$(gh pr create --base main --head "$branch" \
-            --title '[release] ${{ inputs.operation }} ${{ inputs.release_id }} (${{ inputs.channel }})' \
-            --body 'Automatisch erzeugter Release-Control-PR. Ausgeloest nach bestaetigter Aktion in Admin-App oder Codex/GPT. Keine direkte main-Aenderung.')"
-          gh pr merge "$url" --admin --squash
-          echo "PR: $url" >> "$GITHUB_STEP_SUMMARY"
+          npm ci --prefix release-pipeline --ignore-scripts
+          node release-pipeline/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Prepare and independently verify release PR
+        shell: bash
+        run: bash release-pipeline/kgg_pages_release_stage.sh "$OPERATION" "$CHANNEL" "$SOURCE_SHA" "$LIVE_SHA" "$RELEASE_ID"

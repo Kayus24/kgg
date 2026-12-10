@@ -9,20 +9,38 @@ permissions:
 jobs:
   status:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate and show channels
+      - name: Verify configured publication snapshot against served files
         shell: bash
         run: |
           set -euo pipefail
-          python -m unittest release-pipeline/test_release_pipeline.py
-          node release-pipeline/check_html_scripts.js kgg-update/index.html therapist-app/releases/web/*/*.html
+          git fetch --no-tags origin pages-live:refs/remotes/origin/pages-live
+          live="$(git rev-parse origin/pages-live)"
           {
-            echo '## KGG Release Channels'
-            echo '```json'
-            python release-pipeline/release_pipeline.py status
-            echo '```'
+            echo '## KGG Live Pages snapshot'
+            echo "Configured pages-live SHA: $live"
           } >> "$GITHUB_STEP_SUMMARY"
+          for path in service-worker.js manifest.json therapist-app/android_update_manifest.json therapist-app/kgg_update_manifest.json kgg-update/version.json; do
+            expected="$(git show "$live:$path" | sha256sum | cut -d' ' -f1)"
+            actual="$(curl --fail --silent --show-error --max-time 15 "https://kayus24.github.io/kgg/$path?check=$GITHUB_RUN_ID" | sha256sum | cut -d' ' -f1)"
+            test "$actual" = "$expected" || { echo "Live mismatch: $path"; exit 1; }
+          done
+          git show "$live:therapist-app/android_update_manifest.json" > "$RUNNER_TEMP/live-manifest.json"
+          python - "$RUNNER_TEMP/live-manifest.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json,sys
+          from pathlib import Path
+          manifest=json.loads(Path(sys.argv[1]).read_text())
+          print("Served channel manifests match the pinned Pages snapshot.")
+          print("```json")
+          print(json.dumps(manifest["channels"], indent=2))
+          print("```")
+          PY
