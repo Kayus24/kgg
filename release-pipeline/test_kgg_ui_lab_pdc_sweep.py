@@ -35,10 +35,12 @@ import assert from "node:assert/strict";
 const {bindPdcSweep} = await import(process.argv[1]);
 const session = "kgg-host", actor = "codex", jobId = "a".repeat(64);
 const worker = "C:/KGG Test/pdc_sweep.py";
-let host = "DESKTOP-69P6967", calls = [], wrong = false, badReceipt = false;
+let host = "DESKTOP-69P6967", calls = [], wrong = false, badReceipt = false, probes = 0;
 const client = {async callTool({name, arguments: args}) {
-  if (name === "host_status")
+  if (name === "host_status") {
+    probes++;
     return {structuredContent: {host_name: host, files_and_terminal_ready: true}};
+  }
   assert.equal(name, "call_submit");
   calls.push(args);
   const receipt = {request_id: badReceipt ? "other" : args.request_id,
@@ -65,8 +67,11 @@ assert.equal(calls.length, 0);
 wrong = false;
 assert.equal((await call(start)).job_id, jobId);
 assert.equal(calls[0].arguments.command, 'python -B "C:/KGG Test/pdc_sweep.py" work kgg-host codex 1 '+jobId);
+const beforeRead = probes;
 assert.equal((await call({operation:"get_session_status",attempt:1})).status, "running");
+await call({operation:"get_test_evidence",attempt:1});
 assert.equal((await call({operation:"stop",attempt:1})).status, "stop_requested");
+assert.equal(probes, beforeRead, "local stop and readback must not wait on PDC");
 assert.equal(calls.length, 1);
 badReceipt = true;
 await assert.rejects(call({operation:"resume",attempt:2}), /dispatch_unknown/);

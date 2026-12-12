@@ -1,6 +1,6 @@
 // Host-only binding. The session, preview and viewports are provisioned locally.
 // The MCP client supplies the existing private PDC tools, never a shell from chat.
-export async function pdcSweep({ pdc, local, session, actor, operation, attempt = 1, worker }) {
+function checkBinding(session, actor, attempt, worker) {
   if (typeof session !== "string" || !/^kgg-[a-z0-9-]{1,58}$/.test(session)
       || !["codex", "custom_gpt", "max", "system"].includes(actor)
       || !Number.isSafeInteger(attempt) || attempt < 1
@@ -8,10 +8,16 @@ export async function pdcSweep({ pdc, local, session, actor, operation, attempt 
       || !/^[A-Za-z]:[\\/][A-Za-z0-9_ .\\/-]+[\\/]pdc_sweep\.py$/.test(worker)) {
     throw Error("invalid_host_binding");
   }
+}
+
+const controls = ["get_session_status", "get_test_evidence", "stop"];
+
+export async function pdcSweep({ pdc, local, session, actor, operation, attempt = 1, worker }) {
+  checkBinding(session, actor, attempt, worker);
   const host = await pdc("host_status", {});
   if (host.host_name !== "DESKTOP-69P6967" || host.files_and_terminal_ready !== true)
     throw Error("host_unavailable");
-  if (["get_session_status", "get_test_evidence", "stop"].includes(operation))
+  if (controls.includes(operation))
     return local(operation, session, actor, attempt);
   if (operation !== (attempt === 1 ? "run_width_sweep" : "resume"))
     throw Error("invalid_operation");
@@ -43,12 +49,22 @@ export function bindPdcSweep({client, worker, actor, session, jobId, runFile = r
   if (typeof client?.callTool !== "function" || typeof jobId !== "string" || !/^[a-f0-9]{64}$/.test(jobId))
     throw Error("invalid_host_binding");
   async function pdc(name, args) {
+    let timer;
     try {
-      const reply = await client.callTool({name, arguments: args});
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("deadline")), 5000);
+      });
+      // The SDK enforces its own timeout. Bound non-SDK transports as well.
+      // Timing out a submission is never evidence that its worker was cancelled.
+      const reply = await Promise.race([
+        client.callTool({name, arguments: args}, undefined, {timeout: 5000}), deadline
+      ]);
       if (reply.isError) throw Error();
       return reply.structuredContent ?? JSON.parse(reply.content[0].text);
     } catch {
       throw Error(name === "call_submit" ? "dispatch_unknown" : "host_unavailable");
+    } finally {
+      clearTimeout(timer);
     }
   }
   async function local(op, sid, owner, n) {
@@ -63,6 +79,12 @@ export function bindPdcSweep({client, worker, actor, session, jobId, runFile = r
     if (!input || Object.keys(input).length !== 2 || !Object.hasOwn(input, "operation")
         || !Object.hasOwn(input, "attempt") || !Number.isSafeInteger(input.attempt))
       throw Error("invalid_request");
-    return pdcSweep({pdc, local, worker, actor, session, operation: input.operation, attempt: input.attempt});
+    const {operation, attempt} = input;
+    if (controls.includes(operation)) {
+      // The local CLI checks COMPUTERNAME and the pinned plan before accessing the job.
+      checkBinding(session, actor, attempt, worker);
+      return local(operation, session, actor, attempt);
+    }
+    return pdcSweep({pdc, local, worker, actor, session, operation, attempt});
   };
 }
