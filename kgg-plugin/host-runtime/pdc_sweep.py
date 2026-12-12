@@ -358,10 +358,11 @@ def main():
         "-" + app["preview_sha"] + "/"), "preview_binding_invalid")
     job = Job(root, plan["session"], plan["viewports"])
     require(args.actor == job.actor, "actor_mismatch")
+    if args.key is not None or args.operation == "work":
+        require(args.key == job.key, "job_mismatch")
     if args.operation == "prepare":
         result = job.prepare(args.actor, args.attempt)
     elif args.operation == "work":
-        require(args.key == job.key, "job_mismatch")
         job.work(args.attempt)
         result = job.read(args.actor)
     elif args.operation == "stop":

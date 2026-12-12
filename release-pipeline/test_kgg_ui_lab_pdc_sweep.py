@@ -29,6 +29,63 @@ class SweepTests(unittest.TestCase):
         self.job = host.Job(self.root, s, [s["viewport"], dict(s["viewport"], width=900)])
         self.actor = "codex"
 
+    def test_bound_host(self):
+        subprocess.run(["node", "--input-type=module", "-e", r"""
+import assert from "node:assert/strict";
+const {bindPdcSweep} = await import(process.argv[1]);
+const session = "kgg-host", actor = "codex", jobId = "a".repeat(64);
+const worker = "C:/KGG Test/pdc_sweep.py";
+let host = "DESKTOP-69P6967", calls = [], wrong = false, badReceipt = false;
+const client = {async callTool({name, arguments: args}) {
+  if (name === "host_status")
+    return {structuredContent: {host_name: host, files_and_terminal_ready: true}};
+  assert.equal(name, "call_submit");
+  calls.push(args);
+  const receipt = {request_id: badReceipt ? "other" : args.request_id,
+    status:"PENDING", tool_name:"dc_start_process", call_id:"pdc1:"+"b".repeat(32)+":"+"c".repeat(32)};
+  return {content: [{type:"text", text:JSON.stringify(receipt)}]};
+}};
+const runFile = async (exe, argv) => {
+  assert.equal(exe, "python");
+  const [, , op, , , n] = argv;
+  assert.deepEqual(argv, ["-B", worker, op, session, actor, n, jobId]);
+  return JSON.stringify({session_id:session, job_id:wrong ? "0".repeat(64) : jobId,
+    attempt:Number(n), status:op === "stop" ? "stop_requested" : "running"});
+};
+const call = bindPdcSweep({client, worker, actor, session, jobId, runFile});
+const start = {operation:"run_width_sweep", attempt:1};
+for (const override of [{worker}, {command:"x"}, {session}, {actor}, {jobId}, {attempt:0}])
+  await assert.rejects(call({...start, ...override}));
+host = "wrong";
+await assert.rejects(call(start), /host_unavailable/);
+host = "DESKTOP-69P6967";
+wrong = true;
+await assert.rejects(call(start), /binding_mismatch/);
+assert.equal(calls.length, 0);
+wrong = false;
+assert.equal((await call(start)).job_id, jobId);
+assert.equal(calls[0].arguments.command, 'python -B "C:/KGG Test/pdc_sweep.py" work kgg-host codex 1 '+jobId);
+assert.equal((await call({operation:"get_session_status",attempt:1})).status, "running");
+assert.equal((await call({operation:"stop",attempt:1})).status, "stop_requested");
+assert.equal(calls.length, 1);
+badReceipt = true;
+await assert.rejects(call({operation:"resume",attempt:2}), /dispatch_unknown/);
+assert.equal(calls.length, 2);
+""", PATH.with_suffix(".mjs").as_uri()], check=True, timeout=10)
+
+    def test_wrong_job_cannot_reserve_or_stop(self):
+        j = self.job
+        sid = "kgg-host"
+        plan = {"synthetic": True, "session": {"session_id": sid, "app": {"preview_sha": "abc",
+                "url": "https://kayus24.github.io/kgg-patient-preview/previews/pr-389-abc/"}},
+                "viewports": j.views, "pr": 389, "build": j.build}
+        with patch.dict(host.os.environ, COMPUTERNAME="DESKTOP-69P6967"), patch.object(host, "load", return_value=plan), \
+                patch.object(host, "Job", return_value=j):
+            for op in ("prepare", "stop", "get_session_status", "get_test_evidence", "work"):
+                with patch.object(sys, "argv", ["worker", op, sid, self.actor, "1", "0" * 64]):
+                    self.assertRaisesRegex(ValueError, "job_mismatch", host.main)
+        self.assertFalse(j.state.exists())
+
     def test_stop_resume(self):
         j = self.job
         seen = []

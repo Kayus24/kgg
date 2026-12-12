@@ -6,7 +6,15 @@ Der lokale Host bindet den vorhandenen KGG-stdio-Server an den privaten PDC-Disp
 
 Der vertrauenswürdige Host stellt unter `output/ui-lab-pdc/<session_id>/request.json` eine neue, nur für ihn beschreibbare Datei bereit. Das Verzeichnis muss für PDC und Host identisch aufgelöst werden. Es enthält keine Patientendaten oder Zugangsdaten. Die Felder sind `synthetic: true`, numerische `pr`, der lokal geprüfte `build` aus `pdc_sweep.fingerprint()`, die vorhandene KGG-`session` und die geordnete Liste `viewports`. Vor dem Dispatch Preview und SHA, Herkunft der Dateien, gültige Lease, Actor und Berechtigungen prüfen. Der Fingerabdruck erkennt Änderungen und ersetzt keine Autorisierung.
 
-`pdcSweep({pdc, local, worker, session, actor, operation, attempt})` aus `pdc_sweep.mjs` erhält die zwei vorhandenen Host-Zugriffe. Der Host setzt den absoluten, geprüften Pfad von `pdc_sweep.py` als `worker`. Der Chat liefert weder Dateipfade noch Befehle. `pdc(name, args)` liefert strukturierte Antworten von `host_status` und `call_submit`. `local(op, sid, actor, n)` ruft mit einer Argumentliste den gleichen Python-Interpreter mit `-B <worker> <op> <sid> <actor> <n>` auf und liest bei Exit 0 das JSON.
+Der Host berechnet beim Freigeben des Plans die Job-ID mit `pdc_sweep.digest([build, session, viewports])`. Er bindet diese ID, die Sitzungs-ID, den Actor, den geprüften absoluten Worker-Pfad und den verbundenen privaten MCP-Client einmalig. Nur die zurückgegebene Funktion darf Eingaben aus dem Chat empfangen.
+
+```js
+import {bindPdcSweep} from "./pdc_sweep.mjs";
+const invoke = bindPdcSweep({client, worker, session, actor, jobId});
+const receipt = await invoke({operation: "run_width_sweep", attempt: 1});
+```
+
+Der Adapter verwendet den vorhandenen `pdcSweep` und `client.callTool`. Node führt kurze lokale Prüfungen mit `execFile` aus. Ein vertrauenswürdiger Host mit eigenem Prozesszugriff kann `runFile(exe, argv)` bereitstellen, das nur bei Exit 0 den JSON-Text liefert. Die CLI prüft die gebundene Job-ID vor Reservierung, Lesen, Stopp und Ausführung. Ein abweichender oder unklarer PDC-Beleg ergibt `dispatch_unknown`. Über die feste Request-ID `kgg-<erste 40 Zeichen der Job-ID>-<Versuch>` und den Checkpoint abgleichen. Ein ChatGPT-Tool erfordert zusätzlich die Registrierung im freigegebenen Host.
 
 1. `run_width_sweep` mit Versuch 1 reserviert einmalig den Plan. PDC startet den Worker über `dc_start_process`. Job-ID, Request-ID und Call-ID aufbewahren. Den Turn beenden. Bei unklarer Annahme erst `get_tool_result` und Checkpoint prüfen. Kein erneuter Dispatch auf Verdacht.
 2. `get_session_status` und `get_test_evidence` mit derselben Sitzung lesen den geprüften Checkpoint. Ein erfolgreicher PDC-Aufruf bestätigt nur den Dispatch. Nur der letzte logische Sweep meldet ein Abschlussereignis. Die Aufnahmen prüfen keine visuelle Übereinstimmung.

@@ -1,8 +1,10 @@
 // Host-only binding. The session, preview and viewports are provisioned locally.
 // The MCP client supplies the existing private PDC tools, never a shell from chat.
 export async function pdcSweep({ pdc, local, session, actor, operation, attempt = 1, worker }) {
-  if (!/^kgg-[a-z0-9-]{1,58}$/.test(session) || !["codex", "custom_gpt", "max", "system"].includes(actor)
+  if (typeof session !== "string" || !/^kgg-[a-z0-9-]{1,58}$/.test(session)
+      || !["codex", "custom_gpt", "max", "system"].includes(actor)
       || !Number.isSafeInteger(attempt) || attempt < 1
+      || typeof worker !== "string" || worker.split(/[\\/]/).includes("..")
       || !/^[A-Za-z]:[\\/][A-Za-z0-9_ .\\/-]+[\\/]pdc_sweep\.py$/.test(worker)) {
     throw Error("invalid_host_binding");
   }
@@ -21,6 +23,46 @@ export async function pdcSweep({ pdc, local, session, actor, operation, attempt 
   const receipt = await pdc("call_submit", {
     request_id, tool_name: "dc_start_process", arguments: { command, timeout_ms: 500 }
   });
-  if (!receipt.call_id) throw Error("dispatch_unknown");
+  if (receipt?.request_id !== request_id || receipt.tool_name !== "dc_start_process"
+      || !["PENDING", "RUNNING", "COMPLETED"].includes(receipt.status)
+      || !/^pdc1:[a-f0-9]{32}:[a-f0-9]{32}$/.test(receipt.call_id))
+    throw Error("dispatch_unknown");
   return { ...plan, request_id, call_id: receipt.call_id };
+}
+
+async function runLocal(exe, argv) {
+  const {execFile} = await import("node:child_process");
+  return new Promise((resolve, reject) => {
+    execFile(exe, argv, {shell: false, windowsHide: true, timeout: 3000, maxBuffer: 262144},
+      (error, stdout) => error ? reject(Error("local_unconfirmed")) : resolve(stdout));
+  });
+}
+
+// Construct once in the trusted host. Expose only the returned function.
+export function bindPdcSweep({client, worker, actor, session, jobId, runFile = runLocal}) {
+  if (typeof client?.callTool !== "function" || typeof jobId !== "string" || !/^[a-f0-9]{64}$/.test(jobId))
+    throw Error("invalid_host_binding");
+  async function pdc(name, args) {
+    try {
+      const reply = await client.callTool({name, arguments: args});
+      if (reply.isError) throw Error();
+      return reply.structuredContent ?? JSON.parse(reply.content[0].text);
+    } catch {
+      throw Error(name === "call_submit" ? "dispatch_unknown" : "host_unavailable");
+    }
+  }
+  async function local(op, sid, owner, n) {
+    const argv = ["-B", worker, op, sid, owner, String(n), jobId];
+    const result = JSON.parse(await runFile("python", argv));
+    if (result?.job_id !== jobId || result.attempt !== n ||
+        (op === "stop" ? result.status !== "stop_requested" : result.session_id !== session))
+      throw Error("binding_mismatch");
+    return result;
+  }
+  return async input => {
+    if (!input || Object.keys(input).length !== 2 || !Object.hasOwn(input, "operation")
+        || !Object.hasOwn(input, "attempt") || !Number.isSafeInteger(input.attempt))
+      throw Error("invalid_request");
+    return pdcSweep({pdc, local, worker, actor, session, operation: input.operation, attempt: input.attempt});
+  };
 }
