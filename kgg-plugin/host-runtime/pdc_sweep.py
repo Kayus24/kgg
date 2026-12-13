@@ -68,24 +68,29 @@ def descendants(pid):
 
 
 def cleanup(proc):
+    # Share a single deadline between termination, pipe drain and exit checks.
+    # Leave headroom for the worker checkpoint and the dispatch shell.
+    until = time.monotonic() + 2.5
     before = descendants(proc.pid) if os.name == "nt" else set()
     bridge._terminate_process_tree(proc)
+    remaining = until - time.monotonic()
+    if remaining <= 0:
+        return False
     try:
-        proc.communicate(timeout=.4)
+        proc.communicate(timeout=remaining)
     except (OSError, subprocess.TimeoutExpired):
         return False
     if proc.poll() is None or before is None:
         return False
     # Windows can signal the root before descendants finish tearing down.
     # Observe the same identities for a bounded grace period, never kill twice.
-    until = time.monotonic() + .75
     while True:
         after = descendants(proc.pid) if os.name == "nt" else set()
         if after is None:
             return False
         before.update(after)
         if all(exited(pid) for pid in before):
-            return True
+            return time.monotonic() <= until
         if time.monotonic() >= until:
             return False
         time.sleep(.025)

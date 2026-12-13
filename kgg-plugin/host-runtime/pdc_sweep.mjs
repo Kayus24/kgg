@@ -88,3 +88,31 @@ export function bindPdcSweep({client, worker, actor, session, jobId, runFile = r
     return pdcSweep({pdc, local, worker, actor, session, operation, attempt});
   };
 }
+
+// Use the trusted host's McpServer and Zod. Never auto-register in a live catalog.
+// One bound synthetic plan per isolated server. No CLI, actor or path from MCP.
+export function registerPdcSweep(server, z, binding) {
+  const invoke = bindPdcSweep(binding);
+  checkBinding(binding.session, binding.actor, 1, binding.worker);
+  return server.registerTool("control_width_sweep", {
+    description: "Control the one pre-approved synthetic capture job. Start at attempt 1. " +
+      "Read status and evidence with the current attempt. Stop requests are asynchronous. " +
+      "Resume only after confirmed shutdown, with the next attempt. Never retry an uncertain dispatch.",
+    inputSchema: z.object({
+      operation: z.enum(["run_width_sweep", ...controls, "resume"]),
+      attempt: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
+    }).strict(),
+    annotations: {readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true}
+  }, async input => {
+    try {
+      const result = await invoke(input);
+      return {content: [{type: "text", text: JSON.stringify(result)}], structuredContent: result};
+    } catch (error) {
+      // Only fixed codes leave the host. A lost submit is not a failed job.
+      const codes = ["dispatch_unknown", "host_unavailable", "binding_mismatch",
+        "invalid_request", "invalid_operation", "local_unconfirmed"];
+      const code = codes.includes(error?.message) ? error.message : "control_unconfirmed";
+      return {isError: true, content: [{type: "text", text: code}]};
+    }
+  });
+}

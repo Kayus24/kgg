@@ -76,6 +76,32 @@ assert.equal(calls.length, 1);
 badReceipt = true;
 await assert.rejects(call({operation:"resume",attempt:2}), /dispatch_unknown/);
 assert.equal(calls.length, 2);
+// Test the registered callback separately from schema validation by the host SDK.
+const {registerPdcSweep} = await import(process.argv[1]);
+const server = {registerTool(name, config, invoke) {
+  assert.equal(name, "control_width_sweep");
+  assert.equal(config.annotations.readOnlyHint, false);
+  assert.equal(config.annotations.idempotentHint, false);
+  return invoke;
+}};
+const number = {int(){return this}, min(){return this}, max(){return this}};
+const schema = {number:()=>number, enum:values=>values, object:shape=>({strict(){
+  assert.deepEqual(shape.operation, ["run_width_sweep","get_session_status","get_test_evidence","stop","resume"]);
+  return shape;
+}})};
+const tool = registerPdcSweep(server, schema, {client,worker,actor,session,jobId,runFile});
+const rejected = await tool({...start, command:"forbidden"});
+assert.equal(rejected.isError, true);
+assert.equal(calls.length, 2);
+const status = await tool({operation:"get_session_status",attempt:1});
+assert.deepEqual(JSON.parse(status.content[0].text), status.structuredContent);
+assert.equal(status.structuredContent.job_id, jobId);
+assert.equal((await tool({operation:"resume",attempt:2})).content[0].text, "dispatch_unknown");
+const broken = registerPdcSweep(server, schema, {client,worker,actor,session,jobId,
+  runFile:async()=>{throw Error("private diagnostic")}});
+assert.deepEqual(await broken({operation:"stop",attempt:1}),
+  {isError:true,content:[{type:"text",text:"control_unconfirmed"}]});
+assert.equal(calls.length, 3);
 """, PATH.with_suffix(".mjs").as_uri()], check=True, timeout=10)
 
     def test_wrong_job_cannot_reserve_or_stop(self):
@@ -194,6 +220,24 @@ assert.equal(calls.length, 2);
                 patch.object(host, "exited", side_effect=[False, True]):
             self.assertTrue(host.cleanup(proc))
             terminate.assert_called_once_with(proc)
+            self.assertFalse(host.cleanup(proc))
+
+    def test_pipe_drain_after_root_exit_uses_remaining_cleanup_budget(self):
+        proc = Mock()
+        proc.poll.return_value = 1
+        def delayed_drain(*, timeout):
+            if timeout < .6:
+                raise subprocess.TimeoutExpired("synthetic", timeout)
+            return "", ""
+        proc.communicate.side_effect = delayed_drain
+        with patch.object(host.bridge, "_terminate_process_tree") as terminate, \
+                patch.object(host, "descendants", return_value=set()), \
+                patch.object(host.time, "monotonic", side_effect=[10, 11, 11.6]):
+            self.assertTrue(host.cleanup(proc))
+            terminate.assert_called_once_with(proc)
+            self.assertLessEqual(proc.communicate.call_args.kwargs["timeout"], 1.5)
+        proc.communicate.side_effect = subprocess.TimeoutExpired("blocked", 3)
+        with patch.object(host.bridge, "_terminate_process_tree"):
             self.assertFalse(host.cleanup(proc))
 
     def test_cleanup_uncertain_never_resumes(self):

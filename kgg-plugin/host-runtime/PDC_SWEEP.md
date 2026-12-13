@@ -26,6 +26,14 @@ Der gebundene Einstieg liest Status und Evidence und setzt den Stoppmarker lokal
 
 ## Gezielte Prüfung
 
+### Isolierter MCP-Testhost
+
+Ein separater Testhost kann mit seinem vorhandenen `McpServer` und Zod die Funktion `registerPdcSweep(server, z, {client, worker, session, actor, jobId})` vor dem Verbinden einmal aufrufen. Der Host prüft und bindet vorher genau einen synthetischen Plan wie oben beschrieben. Der private PDC-Client bleibt im Host. Die Registrierung ist explizit und verändert weder den Standardserver noch den aktiven Katalog.
+
+Mit `tools/list` das Werkzeug `control_width_sweep` prüfen. `tools/call` erhält ausschließlich `operation` und `attempt`. Für Versuch 1 mit `run_width_sweep` starten. Mit `get_session_status` und `get_test_evidence` den aktuellen Versuch lesen. Nach `stop` den Zustand `stopped` und das Ende des Prozessbaums einschließlich Shell unabhängig bestätigen. Erst dann `resume` mit Versuch 2 senden. Bei `dispatch_unknown` denselben Auftrag abgleichen. Eine erneute Zustellung ist unzulässig. Der SDK-Test prüft auch zusätzliche Felder, unbekannte Operationen und ungültige Versuchszahlen vor jedem Seiteneffekt.
+
+### Lokale Regression
+
 Im Worktree über PowerShell ausführen.
 
 ```powershell
