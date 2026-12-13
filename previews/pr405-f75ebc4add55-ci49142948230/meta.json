@@ -1,0 +1,21 @@
+{
+  "kind": "kgg_gpt_preview",
+  "sourceType": "verified-pr",
+  "requestId": "pr405-f75ebc4add55-ci49142948230",
+  "patchHash": "f33060bff7ebe2299aef2ceb1f7cc42d0c7857a1b8c80e4a6e15e8a5193b0e0e",
+  "sourceSha": "f75ebc4add55fab2aa88a522b6e9ffacbd7ca072",
+  "baseSha": "f75ebc4add55fab2aa88a522b6e9ffacbd7ca072",
+  "commitSha": "f75ebc4add55fab2aa88a522b6e9ffacbd7ca072",
+  "baseVersionCode": 142,
+  "rolloutCode": 1797184240,
+  "title": "Verified PR #405 test preview",
+  "summary": "Exact pinned PR HTML; source and GitHub CI independently verified; no new patch created.",
+  "versionName": "1.0.142-cockpit-photo-dialog",
+  "createdAt": "2026-12-13T17:50:40Z",
+  "url": "https://raw.githubusercontent.com/Kayus24/kgg/gpt-preview/previews/pr405-f75ebc4add55-ci49142948230/admin.html",
+  "sha256": "41237becc1bd4f7d58b5ac3b414ce67a6e6957f1fb2919dc2562f3745b964a18",
+  "sourcePr": 405,
+  "sourcePrUrl": "https://github.com/Kayus24/kgg/pull/405",
+  "verificationRunId": 49142948230,
+  "verificationRunUrl": "https://github.com/Kayus24/kgg/actions/runs/49142948230"
+}
