@@ -106,24 +106,27 @@
     "admin-qr-full-frame",
     "cockpit-drive-read-fallback",
     "cockpit-v2-verified-preview",
-    "kgg-v141-preview-version-status"
+    "kgg-v141-preview-version-status",
+    "cockpit-photo-dialog"
   ],
   "currentVersion": {
-    "versionCode": 141,
-    "versionName": "1.0.141-preview-version-status",
-    "lastPatchId": "kgg-v141-preview-version-status",
+    "versionCode": 142,
+    "versionName": "1.0.142-cockpit-photo-dialog",
+    "lastPatchId": "kgg-v142-cockpit-photo-dialog",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v141-preview-version-status",
+  "latestPatchId": "kgg-v142-cockpit-photo-dialog",
   "lastUpdateIntent": {
-    "id": "kgg-v141-preview-version-status",
-    "summary": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
+    "id": "kgg-v142-cockpit-photo-dialog",
+    "summary": "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation.",
     "touched": [
-      "Therapeuten-UI",
-      "HTML-Preview"
+      "Handy-Layout",
+      "Scan/OCR"
     ],
     "notTouched": [
       "PDF",
+      "QR/Patienten-App",
+      "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
