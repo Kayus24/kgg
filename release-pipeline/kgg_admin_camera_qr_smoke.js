@@ -148,7 +148,10 @@ function cameraInitScript(mode, detectorRaw) {
 }
 
 async function createPage(browser, mode, detectorRaw = "") {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const phone = mode === "cockpit";
+  const viewport = phone ? { width: 360, height: 640 } : { width: 390, height: 844 };
+  const context = await browser.newContext({ viewport, serviceWorkers: "block",
+    ...(phone ? { screen: viewport, isMobile: true, hasTouch: true } : {}) });
   activeContexts.add(context);
   let page = null;
   try {
@@ -283,29 +286,71 @@ async function runPermissionFallbackCase(browser) {
   }
 }
 
-async function runManualCaptureCase(browser) {
-  const { context, page } = await createPage(browser, "manual");
+async function runManualCaptureCase(browser, cockpit = false) {
+  const { context, page } = await createPage(browser, cockpit ? "cockpit" : "manual");
   try {
-    await page.evaluate(() => {
+    await page.evaluate((delayDetection) => {
       window.jsQR = () => null;
+      if (delayDetection) {
+        const test = window.__kggAdminCameraTest;
+        test.qrCalls = 0;
+        test.uploads = 0;
+        Object.defineProperty(window, "BarcodeDetector", { configurable: true, value: class {
+          async detect() {
+            await new Promise(resolve => { test.finishDetection = resolve; });
+            return [{ rawValue: "late-code" }];
+          }
+        } });
+        window.KGGScan.handleQrRaw = async () => { test.qrCalls++; return { type: "qr" }; };
+      }
       window.KGGScan.handleInput = async (input, kind) => {
+        if (delayDetection) window.__kggAdminCameraTest.uploads++;
         const files = Array.from(input.files || []);
         window.__kggAdminCameraTest.manualFiles = files.map((file) => ({ name: file.name, type: file.type, size: file.size, kind }));
         return {};
       };
-      window.KGGScan.pick("camera");
-    });
+    }, cockpit);
+    if (cockpit) {
+      await page.evaluate(() => {
+        const c = window.KGGTherapyCockpit;
+        c.importCode(c.encode({ planId: "synthetic-slot-0", name: "Synthetic 0",
+          exercises: c.registry.entries().slice(0, 2).map(e => ({ id: e.id, sets: 2 })) }));
+      });
+      const toggle = page.locator("#kggPhoneCockpitDock:not([hidden]) #kggTherapyCockpitButton");
+      if (await toggle.innerText() === "Cockpit") await toggle.tap();
+      await page.locator("body.kggTherapyCockpitOpen #kggPhoneCockpitCamera").tap();
+    } else {
+      await page.evaluate(() => { window.KGGScan.pick("camera"); });
+    }
     await page.waitForFunction((patchId) => {
       const video = document.querySelector(`#${patchId}-camera video`);
       return !!(video && video.videoWidth > 0 && video.videoHeight > 0);
     }, PATCH_ID, { timeout: 10000 });
-    await page.locator(".kggLiveQrShutter").click({ timeout: 10000 });
+    if (cockpit) {
+      const reachable = await page.locator(".kggLiveQrCamera button").evaluateAll(buttons =>
+        buttons.filter(b => {
+          const r = b.getBoundingClientRect();
+          return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }).length);
+      assert(reachable === 3, `live camera controls above phone cockpit: ${reachable}/3`);
+      await page.waitForFunction(() => !!window.__kggAdminCameraTest.finishDetection);
+      await page.locator(".kggLiveQrShutter").tap();
+      await page.evaluate(() => window.__kggAdminCameraTest.finishDetection());
+    } else {
+      await page.locator(".kggLiveQrShutter").click({ timeout: 10000 });
+    }
     await page.waitForFunction(() => window.__kggAdminCameraTest.manualFiles.length === 1, null, { timeout: 10000 });
     const result = await page.evaluate(() => ({ ...window.__kggAdminCameraTest }));
     assert(result.manualFiles[0].kind === "camera", "manual shutter did not use the camera input route");
     assert(result.manualFiles[0].type === "image/jpeg" && result.manualFiles[0].size > 0, "manual shutter did not create a JPEG file");
     assert(result.trackStops >= 1, "camera track was not stopped after manual capture");
-    return { id: "manual-paper-shutter", status: "pass", fileSize: result.manualFiles[0].size };
+    if (cockpit) {
+      assert(result.uploads === 1 && result.qrCalls === 0, "late detection must not replace the first shutter tap");
+      await page.locator(".kggLiveQrCamera").waitFor({ state: "hidden" });
+      assert(await page.evaluate(() => window.KGGTherapyCockpit.getState().slots.filter(Boolean).length === 1),
+        "manual capture lost the cockpit slot");
+    }
+    return { id: cockpit ? "cockpit-live-camera" : "manual-paper-shutter", status: "pass", fileSize: result.manualFiles[0].size };
   } finally {
     await closeContext(context, page, "manual context");
   }
@@ -341,6 +386,7 @@ async function main() {
     results.push(await runCase("local-jsqr-auto-transfer", () => runJsQrFallbackCase(activeBrowser)));
     results.push(await runCase("permission-system-camera-fallback", () => runPermissionFallbackCase(activeBrowser)));
     results.push(await runCase("manual-paper-shutter", () => runManualCaptureCase(activeBrowser)));
+    results.push(await runCase("cockpit-live-camera", () => runManualCaptureCase(activeBrowser, true)));
     process.stdout.write(`${JSON.stringify({ status: "pass", patchId: PATCH_ID, results }, null, 2)}\n`);
   } finally {
     for (const context of Array.from(activeContexts)) {

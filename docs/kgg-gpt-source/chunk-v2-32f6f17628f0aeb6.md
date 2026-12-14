@@ -121,7 +121,7 @@
   }
   async function scanLoop(current){
     if(!current.active||session!==current)return;
-    if(current.busy){current.timer=setTimeout(function(){scanLoop(current);},220);return;}
+    if(current.busy||current.capturing){current.timer=setTimeout(function(){scanLoop(current);},220);return;}
     if(Date.now()-current.startedAt>30000){
       setStatus('Noch kein KGG-QR erkannt. Naeher herangehen oder Systemkamera verwenden.');
       current.timer=setTimeout(function(){scanLoop(current);},600);
@@ -130,11 +130,15 @@
     current.busy=true;
     try{
       if(current.video.readyState>=2){
+        current.detecting=true;
         const hit=await detectFrame(current);
+        current.detecting=false;
+        if(!current.active||session!==current||current.capturing)return;
         if(hit.raw){
           setStatus('QR erkannt, Inhalt wird geprueft ...');
           const scan=getScan();
           const result=scan&&typeof scan.handleQrRaw==='function'?await scan.handleQrRaw(hit.raw,'live-camera:'+hit.decoder):null;
+          if(!current.active||session!==current)return;
           if(result&&result.type!=='invalidQr'){
             closeCamera();
             return;
@@ -144,8 +148,8 @@
           setStatus('Suche KGG-Plan-QR ...');
         }
       }
-    }catch(err){setStatus('Bild wird weiter geprueft ...');}
-    finally{current.busy=false;}
+    }catch(err){if(current.active&&session===current&&!current.capturing)setStatus('Bild wird weiter geprueft ...');}
+    finally{current.detecting=false;current.busy=false;}
     if(current.active&&session===current)current.timer=setTimeout(function(){scanLoop(current);},220);
   }
   function frameFile(video){
@@ -163,17 +167,25 @@
   }
   async function capturePaperPhoto(){
     const current=session;
-    if(!current||current.busy)return;
-    current.busy=true;
+    if(!current||current.capturing||(current.busy&&!current.detecting))return;
+    current.capturing=true;
     try{
       setStatus('Papierfoto wird verarbeitet ...');
       const file=await frameFile(current.video);
+      if(!current.active||session!==current)return;
       closeCamera();
       const scan=getScan();
       if(!scan||typeof scan.handleInput!=='function')throw new Error('Scan-Verarbeitung nicht bereit.');
       await scan.handleInput({files:[file],value:''},'camera');
     }catch(err){
-      if(session===current){current.busy=false;setStatus(err&&err.message||'Aufnahme fehlgeschlagen.');}
+      if(session===current){
+        current.capturing=false;
+        if(!current.busy){
+          clearTimeout(current.timer);
+          current.timer=setTimeout(function(){scanLoop(current);},220);
+        }
+        setStatus(err&&err.message||'Aufnahme fehlgeschlagen.');
+      }
     }
   }
   async function openCamera(originalPick){
@@ -200,7 +212,7 @@
         }
       });
       const video=root.querySelector('video');
-      const current={active:true,busy:false,stream:stream,video:video,detector:null,variant:0,startedAt:Date.now(),timer:0};
+      const current={active:true,busy:false,detecting:false,capturing:false,stream:stream,video:video,detector:null,variant:0,startedAt:Date.now(),timer:0};
       session=current;
       video.srcObject=stream;
       await video.play();

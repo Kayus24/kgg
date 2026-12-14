@@ -1,7 +1,7 @@
 {
-  "versionCode": 141,
-  "versionName": "1.0.141-preview-version-status",
-  "indexUrl": "index.html?v=141",
-  "sha256": "e0de0094f88119979b0abd7c95cbc9e9c25c729202769c7eb7588c68803b56ca",
-  "notes": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern."
+  "versionCode": 143,
+  "versionName": "1.0.143-cockpit-live-camera",
+  "indexUrl": "index.html?v=143",
+  "sha256": "0bd8696219aac9c4f1e4911e7fa0982f86b2b2920af16da23aa5ade5e672de74",
+  "notes": "v143: Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben."
 }

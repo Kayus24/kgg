@@ -1,0 +1,13 @@
+<!-- KGG PATCH START kgg-v142-cockpit-photo-dialog -->
+<!-- Fotodialog im Telefon-Cockpit -->
+<style id="kgg-v142-cockpit-photo-dialog">
+  @media (max-width: 759px) {
+    /* Keep the backdrop and dialog together above the cockpit and its dock. */
+    body.kggTherapyCockpitOpen #kggScanDecisionOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2147482600;
+    }
+  }
+</style>
+<!-- KGG PATCH END kgg-v142-cockpit-photo-dialog -->
