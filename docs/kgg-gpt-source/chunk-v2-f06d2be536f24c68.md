@@ -1,13 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<!--
-KGG INTERNAL SOURCE TRUTH — READ THIS FIRST
-
-Machine-readable app state, patch rules, and changelog are embedded near the top of this HTML.
-Before editing this app, any LLM/agent/human should read these blocks:
-1. <script type="application/json" id="kgg-source-truth">
+<script type="application/json" id="kgg-source-truth">
 {
   "schema": 1,
   "app": "KGG Plan",
@@ -116,18 +107,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-drive-read-fallback",
     "cockpit-v2-verified-preview",
     "kgg-v141-preview-version-status",
-    "cockpit-photo-dialog"
+    "cockpit-photo-dialog",
+    "cockpit-live-camera"
   ],
   "currentVersion": {
-    "versionCode": 142,
-    "versionName": "1.0.142-cockpit-photo-dialog",
-    "lastPatchId": "kgg-v142-cockpit-photo-dialog",
+    "versionCode": 143,
+    "versionName": "1.0.143-cockpit-live-camera",
+    "lastPatchId": "kgg-v143-cockpit-live-camera",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v142-cockpit-photo-dialog",
+  "latestPatchId": "kgg-v143-cockpit-live-camera",
   "lastUpdateIntent": {
-    "id": "kgg-v142-cockpit-photo-dialog",
-    "summary": "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation.",
+    "id": "kgg-v143-cockpit-live-camera",
+    "summary": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
     "touched": [
       "Handy-Layout",
       "Scan/OCR"
@@ -145,4 +137,3 @@ Before editing this app, any LLM/agent/human should read these blocks:
   }
 }
 </script>
-<!-- END kgg-source-truth -->
