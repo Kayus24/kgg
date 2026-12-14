@@ -1,7 +1,7 @@
 {
-  "versionCode": 142,
-  "versionName": "1.0.142-cockpit-photo-dialog",
-  "indexUrl": "index.html?v=142",
-  "sha256": "41237becc1bd4f7d58b5ac3b414ce67a6e6957f1fb2919dc2562f3745b964a18",
-  "notes": "v142: Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation."
+  "versionCode": 143,
+  "versionName": "1.0.143-cockpit-live-camera",
+  "indexUrl": "index.html?v=143",
+  "sha256": "0bd8696219aac9c4f1e4911e7fa0982f86b2b2920af16da23aa5ade5e672de74",
+  "notes": "v143: Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben."
 }

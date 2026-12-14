@@ -116,18 +116,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-drive-read-fallback",
     "cockpit-v2-verified-preview",
     "kgg-v141-preview-version-status",
-    "cockpit-photo-dialog"
+    "cockpit-photo-dialog",
+    "cockpit-live-camera"
   ],
   "currentVersion": {
-    "versionCode": 142,
-    "versionName": "1.0.142-cockpit-photo-dialog",
-    "lastPatchId": "kgg-v142-cockpit-photo-dialog",
+    "versionCode": 143,
+    "versionName": "1.0.143-cockpit-live-camera",
+    "lastPatchId": "kgg-v143-cockpit-live-camera",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v142-cockpit-photo-dialog",
+  "latestPatchId": "kgg-v143-cockpit-live-camera",
   "lastUpdateIntent": {
-    "id": "kgg-v142-cockpit-photo-dialog",
-    "summary": "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation.",
+    "id": "kgg-v143-cockpit-live-camera",
+    "summary": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
     "touched": [
       "Handy-Layout",
       "Scan/OCR"
@@ -255,18 +256,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-drive-read-fallback",
     "cockpit-v2-verified-preview",
     "kgg-v141-preview-version-status",
-    "cockpit-photo-dialog"
+    "cockpit-photo-dialog",
+    "cockpit-live-camera"
   ],
   "currentVersion": {
-    "versionCode": 142,
-    "versionName": "1.0.142-cockpit-photo-dialog",
-    "lastPatchId": "kgg-v142-cockpit-photo-dialog",
+    "versionCode": 143,
+    "versionName": "1.0.143-cockpit-live-camera",
+    "lastPatchId": "kgg-v143-cockpit-live-camera",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v142-cockpit-photo-dialog",
+  "latestPatchId": "kgg-v143-cockpit-live-camera",
   "lastUpdateIntent": {
-    "id": "kgg-v142-cockpit-photo-dialog",
-    "summary": "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation.",
+    "id": "kgg-v143-cockpit-live-camera",
+    "summary": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
     "touched": [
       "Handy-Layout",
       "Scan/OCR"
@@ -289,8 +291,40 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 142,
+  "latestVersionCode": 143,
   "entries": [
+    {
+      "versionCode": 143,
+      "versionName": "1.0.143-cockpit-live-camera",
+      "patchId": "kgg-v143-cockpit-live-camera",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Livekamera im Telefon-Cockpit",
+      "reason": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
+      "whatChanged": [
+        "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
+        "Ein Tipp während der laufenden QR-Erkennung löst ein Papierfoto aus. Ein später QR-Treffer ersetzt es nicht. Abbrechen verwirft die laufende Aufnahme."
+      ],
+      "touchedAreas": [
+        "Handy-Layout",
+        "Scan/OCR"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Lokale Fehlerkorrektur THER-COCK-006 nach Nutzerfreigabe zur Fortsetzung und Emulatorprüfung am 13.12.2026. Am 14.12.2026 ergänzt um den getesteten Auslöser-Fix für dieselbe Kamera."
+    },
     {
       "versionCode": 142,
       "versionName": "1.0.142-cockpit-photo-dialog",
@@ -732,41 +766,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "Max beauftragt am 2026-10-26 Cockpit-Aktivierungslink nach Patienten-QR und Vorrang eigener Eintraege bei erneutem Scan; nur lokale reversible Umsetzung, kein Release."
-    },
-    {
-      "versionCode": 128,
-      "versionName": "1.0.128-button-touch-responsiveness",
-      "patchId": "kgg-v128-button-touch-responsiveness",
-      "status": "implemented",
-      "type": "module-patch",
-      "title": "Direkte Touchreaktion fuer Buttons",
-      "reason": "Buttons deklarieren touch-action:manipulation gegen verzoegerte Touch-Clicks; spezifische Scroll- und Ziehgesten sowie bestehende Handler bleiben erhalten.",
-      "whatChanged": [
-        "Die vorhandene globale button-Regel ergaenzt ausschliesslich touch-action:manipulation. Spezifischere none-/pan-Regeln, Click-/Tastaturhandler, Viewport und Layout bleiben unveraendert."
-      ],
-      "touchedAreas": [
-        "UI"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "Physische A/B/A-Kontrolle auf dem isolierten v127-Kandidaten: 9/9 Close-Proben; touchend-bis-click in B 1.8-2.0 ms statt 137-210.1 ms in den A-Phasen. Pflichtpruefungen des v128-Artefakts noch ausstehend.",
-        "certification": "pending"
-      },
-      "approvalNote": "Max 23.10.2026: am physischen Tablet weiter pruefen und verbessern. Enger, kausal kontrollierter CSS-Eingriff; kein Handler-, Viewport-, Layout-, Native-, Merge- oder Releasewechsel."
     }
   ],
-  "latestVersionName": "1.0.142-cockpit-photo-dialog",
+  "latestVersionName": "1.0.143-cockpit-live-camera",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -999,6 +1001,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "227eea354f2ce5378e411d7453c6306eb64aff700b5244ee9d0521b01e361c36",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v142-cockpit-photo-dialog"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v143.json",
+      "snapshotVersionCode": 143,
+      "entryCount": 84,
+      "entriesSha256": "48f3a7f6557918ceb8c49a03833965468e2fadb275c54e93644c011882c673bc",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v143-cockpit-live-camera"
     }
   ]
 }
@@ -1116,7 +1126,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v142-cockpit-photo-dialog",
+  "lastUpdatedByPatchId": "kgg-v143-cockpit-live-camera",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1251,7 +1261,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v142 Fotodialog im Telefon-Cockpit</title>
+  <title>KGG Update v143 Livekamera im Telefon-Cockpit</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17175,11 +17185,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v142_cockpit_photo_dialog';
+  const VERSION='KGG_GITHUB_UPDATE_v143_cockpit_live_camera';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v142","buildTime":"2026-12-13T10:51:58Z","buildCode":"module-v142-cockpit-photo-dialog","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v143","buildTime":"2026-12-13T20:05:52Z","buildCode":"module-v143-cockpit-live-camera","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -28142,7 +28152,7 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
   }
   async function scanLoop(current){
     if(!current.active||session!==current)return;
-    if(current.busy){current.timer=setTimeout(function(){scanLoop(current);},220);return;}
+    if(current.busy||current.capturing){current.timer=setTimeout(function(){scanLoop(current);},220);return;}
     if(Date.now()-current.startedAt>30000){
       setStatus('Noch kein KGG-QR erkannt. Naeher herangehen oder Systemkamera verwenden.');
       current.timer=setTimeout(function(){scanLoop(current);},600);
@@ -28151,11 +28161,15 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
     current.busy=true;
     try{
       if(current.video.readyState>=2){
+        current.detecting=true;
         const hit=await detectFrame(current);
+        current.detecting=false;
+        if(!current.active||session!==current||current.capturing)return;
         if(hit.raw){
           setStatus('QR erkannt, Inhalt wird geprueft ...');
           const scan=getScan();
           const result=scan&&typeof scan.handleQrRaw==='function'?await scan.handleQrRaw(hit.raw,'live-camera:'+hit.decoder):null;
+          if(!current.active||session!==current)return;
           if(result&&result.type!=='invalidQr'){
             closeCamera();
             return;
@@ -28165,8 +28179,8 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
           setStatus('Suche KGG-Plan-QR ...');
         }
       }
-    }catch(err){setStatus('Bild wird weiter geprueft ...');}
-    finally{current.busy=false;}
+    }catch(err){if(current.active&&session===current&&!current.capturing)setStatus('Bild wird weiter geprueft ...');}
+    finally{current.detecting=false;current.busy=false;}
     if(current.active&&session===current)current.timer=setTimeout(function(){scanLoop(current);},220);
   }
   function frameFile(video){
@@ -28184,17 +28198,25 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
   }
   async function capturePaperPhoto(){
     const current=session;
-    if(!current||current.busy)return;
-    current.busy=true;
+    if(!current||current.capturing||(current.busy&&!current.detecting))return;
+    current.capturing=true;
     try{
       setStatus('Papierfoto wird verarbeitet ...');
       const file=await frameFile(current.video);
+      if(!current.active||session!==current)return;
       closeCamera();
       const scan=getScan();
       if(!scan||typeof scan.handleInput!=='function')throw new Error('Scan-Verarbeitung nicht bereit.');
       await scan.handleInput({files:[file],value:''},'camera');
     }catch(err){
-      if(session===current){current.busy=false;setStatus(err&&err.message||'Aufnahme fehlgeschlagen.');}
+      if(session===current){
+        current.capturing=false;
+        if(!current.busy){
+          clearTimeout(current.timer);
+          current.timer=setTimeout(function(){scanLoop(current);},220);
+        }
+        setStatus(err&&err.message||'Aufnahme fehlgeschlagen.');
+      }
     }
   }
   async function openCamera(originalPick){
@@ -28221,7 +28243,7 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
         }
       });
       const video=root.querySelector('video');
-      const current={active:true,busy:false,stream:stream,video:video,detector:null,variant:0,startedAt:Date.now(),timer:0};
+      const current={active:true,busy:false,detecting:false,capturing:false,stream:stream,video:video,detector:null,variant:0,startedAt:Date.now(),timer:0};
       session=current;
       video.srcObject=stream;
       await video.play();
@@ -32419,6 +32441,16 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
   }
 </style>
 <!-- KGG PATCH END kgg-v142-cockpit-photo-dialog -->
+<!-- KGG PATCH START kgg-v143-cockpit-live-camera -->
+<!-- Livekamera im Telefon-Cockpit -->
+<style id="kgg-v143-cockpit-live-camera">
+  @media (max-width: 759px) {
+    body.kggTherapyCockpitOpen .kggLiveQrCamera {
+      z-index: 2147482600;
+    }
+  }
+</style>
+<!-- KGG PATCH END kgg-v143-cockpit-live-camera -->
 
 </body>
 </html>

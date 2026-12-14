@@ -88,7 +88,8 @@
     "kgg-v138-cockpit-drive-read-fallback",
     "kgg-v140-cockpit-v2-verified-preview",
     "kgg-v141-preview-version-status",
-    "kgg-v142-cockpit-photo-dialog"
+    "kgg-v142-cockpit-photo-dialog",
+    "kgg-v143-cockpit-live-camera"
   ],
   "parts": [
     "base-head.html",
@@ -194,6 +195,7 @@
     "patches/v140-cockpit-v2-verified-preview.html",
     "patches/v141-preview-version-status.html",
     "patches/v142-cockpit-photo-dialog.html",
+    "patches/v143-cockpit-live-camera.html",
     "footer.html"
   ]
 }
