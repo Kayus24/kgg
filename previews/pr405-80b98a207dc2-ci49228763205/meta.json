@@ -1,0 +1,21 @@
+{
+  "kind": "kgg_gpt_preview",
+  "sourceType": "verified-pr",
+  "requestId": "pr405-80b98a207dc2-ci49228763205",
+  "patchHash": "e825ff357da026e3195118dd9d926d78e4e4c22aceb8fd20a89e4e809b48ddb7",
+  "sourceSha": "80b98a207dc2d0d52a16a615de4f2486bb67357b",
+  "baseSha": "80b98a207dc2d0d52a16a615de4f2486bb67357b",
+  "commitSha": "80b98a207dc2d0d52a16a615de4f2486bb67357b",
+  "baseVersionCode": 143,
+  "rolloutCode": 1797230409,
+  "title": "Verified PR #405 test preview",
+  "summary": "Exact pinned PR HTML; source and GitHub CI independently verified; no new patch created.",
+  "versionName": "1.0.143-cockpit-live-camera",
+  "createdAt": "2026-12-14T06:40:09Z",
+  "url": "https://raw.githubusercontent.com/Kayus24/kgg/gpt-preview/previews/pr405-80b98a207dc2-ci49228763205/admin.html",
+  "sha256": "0bd8696219aac9c4f1e4911e7fa0982f86b2b2920af16da23aa5ade5e672de74",
+  "sourcePr": 405,
+  "sourcePrUrl": "https://github.com/Kayus24/kgg/pull/405",
+  "verificationRunId": 49228763205,
+  "verificationRunUrl": "https://github.com/Kayus24/kgg/actions/runs/49228763205"
+}
