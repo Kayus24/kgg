@@ -1,0 +1,24 @@
+{
+  "kind": "kgg_gpt_preview",
+  "sourceType": "local-tested-candidate",
+  "requestId": "oppo-camera-v144-20261215-af8e5e6c",
+  "patchHash": "3598de9182f78a56b4ad3764779f7be441cbb37b9d7d5faf025dbb6d86d8902e",
+  "sourceSha": "8fa9ba24c94a382d48f747ffd95125e6867acbfd",
+  "baseSha": "8fa9ba24c94a382d48f747ffd95125e6867acbfd",
+  "commitSha": "8fa9ba24c94a382d48f747ffd95125e6867acbfd",
+  "baseVersionCode": 144,
+  "rolloutCode": 1797331712,
+  "title": "Exact tested HTML candidate",
+  "summary": "Unchanged locally tested candidate HTML; preview only.",
+  "versionName": "1.0.144-oppo-camera-lab",
+  "createdAt": "2026-12-15T10:48:32Z",
+  "url": "https://raw.githubusercontent.com/Kayus24/kgg/gpt-preview/previews/oppo-camera-v144-20261215-af8e5e6c/admin.html",
+  "sha256": "af8e5e6c03f93c20cc8271af3db520fa16fcc7719a983ef322dcc15cd900a8c3",
+  "candidateTreeSha256": "3598de9182f78a56b4ad3764779f7be441cbb37b9d7d5faf025dbb6d86d8902e",
+  "tests": [
+    "critical",
+    "ui-stability-regression",
+    "cockpit-browser"
+  ],
+  "syntheticOnly": true
+}
