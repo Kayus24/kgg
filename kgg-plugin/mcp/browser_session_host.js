@@ -174,6 +174,22 @@ async function stateSnapshot(page, policy) {
     if (config.evidence_namespace === "kgg-ui-lab") {
       const visible = element => !!element && element.getClientRects().length > 0 &&
         getComputedStyle(element).visibility !== "hidden";
+      // Bounded semantic dimensions for explicit same-state transitions: counts
+      // and fixed control labels only, never names, text or values.
+      const therapistDimensions = () => {
+        const labelOf = element => {
+          for (const [label, selector] of Object.entries(config.native_controls || {})) {
+            if (element.matches(selector)) return label;
+          }
+          const action = element.closest("#kggTherapyCockpitRoot") && element.getAttribute("data-tc-action");
+          return action && /^[a-z][a-z-]{0,40}$/.test(action) ? "cockpit-" + action : null;
+        };
+        const rows = [...document.querySelectorAll("#planList > .planCard")].filter(visible).length;
+        const expanded = [...document.querySelectorAll('[aria-expanded="true"]')]
+          .map(labelOf).filter(Boolean).sort().slice(0, 12);
+        const active = document.activeElement && document.activeElement !== document.body ? labelOf(document.activeElement) : null;
+        return { plan_items: Math.min(rows, 99), expanded: [...new Set(expanded)], focus: active || null };
+      };
       if (document.querySelector("#plan #list") && document.querySelector("#pad .padBox")) {
         const nativeState = visible(document.querySelector("#pad:not(.hide) .padBox")) ? "patient-numpad" :
           visible(document.querySelector("#plan #list .ex.kggOpen")) ? "patient-card-open" :
@@ -188,8 +204,30 @@ async function stateSnapshot(page, policy) {
         }
       }
       if (document.querySelector("#planList") && document.querySelector("#editorModal .editorSheet")) {
-        if (visible(document.querySelector("#editorModal.open .editorSheet"))) return { value: "therapist-editor" };
-        if (visible(document.querySelector("#planList")) || visible(document.querySelector("#bankContent"))) return { value: "therapist-plan" };
+        const therapistState = value => ({ value, dimensions: therapistDimensions() });
+        if (visible(document.querySelector("#editorModal.open .editorSheet"))) return therapistState("therapist-editor");
+        // Precedence follows stacking: an open dialog covers menu and cockpit,
+        // an open side menu covers the cockpit. Only fixed app-owned semantics
+        // (aria-modal/role=dialog, aria-hidden/aria-expanded, app body flags)
+        // are read, never text or values.
+        const inViewport = element => {
+          if (!visible(element)) return false;
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.bottom > 0 && rect.left < innerWidth && rect.top < innerHeight;
+        };
+        const dialogs = [...document.querySelectorAll('dialog[open],[role="dialog"],[role="alertdialog"],[aria-modal="true"]')]
+          .filter(element => element.getAttribute("aria-hidden") !== "true" && !element.closest("#editorModal") && inViewport(element));
+        if (dialogs.length) return therapistState("therapist-dialog");
+        const sideMenu = document.getElementById("tabletSideMenu");
+        const phoneMenuButton = document.getElementById("kggPhoneAdminMenuBtn");
+        if ((sideMenu && sideMenu.getAttribute("aria-hidden") === "false" && inViewport(sideMenu)) ||
+            (phoneMenuButton && phoneMenuButton.getAttribute("aria-expanded") === "true" && inViewport(document.getElementById("kggPhoneAdminMenuPanel")))) {
+          return therapistState("therapist-menu");
+        }
+        if (document.body.classList.contains("kggTherapyCockpitOpen") && inViewport(document.getElementById("kggTherapyCockpitRoot"))) {
+          return therapistState("therapist-cockpit");
+        }
+        if (visible(document.querySelector("#planList")) || visible(document.querySelector("#bankContent"))) return therapistState("therapist-plan");
       }
     }
     // Some supported synthetic patient previews expose a bounded language
@@ -202,28 +240,78 @@ async function stateSnapshot(page, policy) {
       return { kind: "bounded-language", value: `lang-${language}` };
     }
     return { kind: "unknown", value: "unknown" };
-  }, policy);
+  }, { ...policy, native_controls: NATIVE_THERAPIST_CONTROLS });
   const state = safeText(String(marker.value), "state");
-  return { state, ...(marker.language === "lang-de" || marker.language === "lang-en" ? { language: marker.language } : {}) };
+  const dimensions = safeDimensions(marker.dimensions);
+  return { state, ...(dimensions ? { dimensions } : {}), ...(marker.language === "lang-de" || marker.language === "lang-en" ? { language: marker.language } : {}) };
+}
+
+function safeDimensions(value) {
+  if (!value || typeof value !== "object") return null;
+  const label = item => typeof item === "string" && /^[a-z][a-z0-9._-]{0,63}$/.test(item);
+  if (!Number.isInteger(value.plan_items) || value.plan_items < 0 || value.plan_items > 99 ||
+      !Array.isArray(value.expanded) || value.expanded.length > 12 || !value.expanded.every(label) ||
+      !(value.focus === null || label(value.focus))) fail("state_dimensions_invalid");
+  return { plan_items: value.plan_items, expanded: [...value.expanded], focus: value.focus };
 }
 
 async function stateValue(page, policy) {
   return (await stateSnapshot(page, policy)).state;
 }
 
+// Native KGG therapist pages carry no data-kgg-action markers. A bounded table
+// maps fixed, app-owned element IDs to stable action labels so menu and cockpit
+// controls are discoverable and clickable by label. Never DOM text or values.
+const NATIVE_THERAPIST_CONTROLS = Object.freeze({
+  "menu-toggle": "#tabletMenuBtn",
+  "menu-close": "#tabletMenuClose",
+  "phone-admin-menu": "#kggPhoneAdminMenuBtn",
+  "cockpit-entry": "#kggTherapyCockpitButton",
+  "cockpit-close": '#kggTherapyCockpitRoot [data-tc-action="normal"]',
+});
+
+// Cockpit buttons already carry app-owned data-tc-action IDs; expose them as
+// "cockpit-<action>" instead of listing each one here.
+const COCKPIT_ACTION_RE = /^cockpit-([a-z][a-z-]{0,40})$/;
+
+function nativeControlSelector(label, policy) {
+  if (policy.evidence_namespace !== "kgg-ui-lab") return null;
+  if (Object.prototype.hasOwnProperty.call(NATIVE_THERAPIST_CONTROLS, label)) return NATIVE_THERAPIST_CONTROLS[label];
+  const cockpit = COCKPIT_ACTION_RE.exec(label);
+  return cockpit && cockpit[1] !== "normal" ? '#kggTherapyCockpitRoot [data-tc-action="' + cockpit[1] + '"]' : null;
+}
+
 // Expose only stable app-owned action IDs, never DOM text or patient values.
 async function discoverControls(page, policy) {
   assertSafePage();
-  return page.evaluate(config => {
+  return page.evaluate(([config, nativeControls]) => {
     const candidates = [...document.querySelectorAll("[" + config.action_attribute + "]")];
     const language = config.language_toggle_id ? document.getElementById(config.language_toggle_id) : null;
     if (language && !candidates.includes(language)) candidates.push(language);
+    const nativeLabels = new Map();
+    const therapist = config.evidence_namespace === "kgg-ui-lab" &&
+      document.querySelector("#planList") && document.querySelector("#editorModal .editorSheet");
+    if (therapist) {
+      for (const [label, selector] of Object.entries(nativeControls)) {
+        for (const element of document.querySelectorAll(selector)) {
+          if (element.hasAttribute(config.action_attribute)) continue;
+          nativeLabels.set(element, label);
+          if (!candidates.includes(element)) candidates.push(element);
+        }
+      }
+      for (const element of document.querySelectorAll("#kggTherapyCockpitRoot [data-tc-action]")) {
+        const action = element.getAttribute("data-tc-action");
+        if (nativeLabels.has(element) || action === "normal" || !/^[a-z][a-z-]{0,40}$/.test(action || "")) continue;
+        nativeLabels.set(element, "cockpit-" + action);
+        if (!candidates.includes(element)) candidates.push(element);
+      }
+    }
     // Never declare a label unique when later DOM candidates were not checked.
     if (candidates.length > 80) return [];
     const counts = new Map();
     for (const element of candidates) {
       if (!element.matches('button,input[type="button"],input[type="submit"],[role="button"]')) continue;
-      const label = element === language ? "language-toggle" : element.getAttribute(config.action_attribute);
+      const label = element === language ? "language-toggle" : (nativeLabels.get(element) || element.getAttribute(config.action_attribute));
       if (!/^[a-z][a-z0-9._-]{0,63}$/.test(label || "")) continue;
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
@@ -242,7 +330,7 @@ async function discoverControls(page, policy) {
       .map(([label]) => ({ role: "button", label }))
       .sort((a, b) => a.label.localeCompare(b.label))
       .slice(0, 24);
-  }, policy);
+  }, [policy, NATIVE_THERAPIST_CONTROLS]);
 }
 
 async function locateAction(page, label, policy) {
@@ -251,7 +339,8 @@ async function locateAction(page, label, policy) {
   const marker = "[" + policy.action_attribute + '="' + label + '"]';
   const toggle = label === "language-toggle" && policy.language_toggle_id ?
     ',[id="' + policy.language_toggle_id + '"]' : "";
-  let target = page.locator(marker + toggle);
+  const native = nativeControlSelector(label, policy);
+  let target = page.locator(marker + toggle + (native ? "," + native : ""));
   if (!(await target.count())) target = page.getByRole("button", { name: label, exact: true });
   const count = await target.count();
   if (!count) fail("action_target_not_found");
@@ -421,6 +510,7 @@ async function handle(request) {
     const observed = await screenshot(session.page, session.runId, session.screenshotNumber, session.policy);
     const controls = await discoverControls(session.page, session.policy);
     return { status: "PASS", error_class: "", state: observed.state, artifacts: [observed.artifact], controls,
+      ...(observed.dimensions ? { dimensions: observed.dimensions } : {}),
       ...(observed.language ? { language: observed.language } : {}) };
   }
   if (request.command === "act") {
