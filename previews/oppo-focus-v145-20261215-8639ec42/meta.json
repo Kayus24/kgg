@@ -1,0 +1,24 @@
+{
+  "kind": "kgg_gpt_preview",
+  "sourceType": "local-tested-candidate",
+  "requestId": "oppo-focus-v145-20261215-8639ec42",
+  "patchHash": "c9f7f9dfc34e7cac9ac44630bce64fd9fce11ef86776f9823555f7dd92783ff4",
+  "sourceSha": "8fa9ba24c94a382d48f747ffd95125e6867acbfd",
+  "baseSha": "8fa9ba24c94a382d48f747ffd95125e6867acbfd",
+  "commitSha": "8fa9ba24c94a382d48f747ffd95125e6867acbfd",
+  "baseVersionCode": 145,
+  "rolloutCode": 1797357130,
+  "title": "Exact tested HTML candidate",
+  "summary": "Unchanged locally tested candidate HTML; preview only.",
+  "versionName": "1.0.145-oppo-camera-focus-auto",
+  "createdAt": "2026-12-15T17:52:10Z",
+  "url": "https://raw.githubusercontent.com/Kayus24/kgg/gpt-preview/previews/oppo-focus-v145-20261215-8639ec42/admin.html",
+  "sha256": "8639ec42cbc78a7092a9dc75646432c18f401e1cc079d9c55fb5af7e19921260",
+  "candidateTreeSha256": "c9f7f9dfc34e7cac9ac44630bce64fd9fce11ef86776f9823555f7dd92783ff4",
+  "tests": [
+    "critical",
+    "ui-stability-regression",
+    "cockpit-browser"
+  ],
+  "syntheticOnly": true
+}
