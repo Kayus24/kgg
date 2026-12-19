@@ -1,0 +1,85 @@
+name: Publish approved KGG Pages release
+
+on:
+  workflow_run:
+    workflows: ["KGG Required Gate"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Exact open pages-live release PR number
+        required: true
+        type: string
+      expected_head_sha:
+        description: Exact PR head commit SHA (40 hex chars)
+        required: true
+        type: string
+      expected_base_sha:
+        description: Exact pages-live base commit SHA (40 hex chars)
+        required: true
+        type: string
+      verified_run_id:
+        description: Exact completed KGG Required Gate workflow run ID with owner approval
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+  pages: read
+
+concurrency:
+  group: kgg-pages-publish-approved
+  cancel-in-progress: false
+
+jobs:
+  publish-approved:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'pages-release/'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.KGG_PATIENT_AUTOMATION_TOKEN }}
+      GITHUB_ACTIONS_TOKEN: ${{ github.token }}
+      EVENT_NAME: ${{ github.event_name }}
+      WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+      INPUT_PR_NUMBER: ${{ inputs.pr_number }}
+      INPUT_HEAD_SHA: ${{ inputs.expected_head_sha }}
+      INPUT_BASE_SHA: ${{ inputs.expected_base_sha }}
+      INPUT_VERIFIED_RUN_ID: ${{ inputs.verified_run_id }}
+    steps:
+      - name: Require protected main workflow and automation token
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test -n "$GH_TOKEN"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify owner approval, merge via branch protection and confirm Pages build
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            result="$(python release-pipeline/kgg_pages_publish_approved.py --mode workflow-run --run-id "$WORKFLOW_RUN_ID")"
+          else
+            result="$(python release-pipeline/kgg_pages_publish_approved.py \
+              --mode dispatch \
+              --pr "$INPUT_PR_NUMBER" \
+              --expected-head-sha "$INPUT_HEAD_SHA" \
+              --expected-base-sha "$INPUT_BASE_SHA" \
+              --verified-run-id "$INPUT_VERIFIED_RUN_ID")"
+          fi
+          echo "$result"
+          printf 'Approved Pages publish result:\n```json\n%s\n```\n' "$result" >> "$GITHUB_STEP_SUMMARY"

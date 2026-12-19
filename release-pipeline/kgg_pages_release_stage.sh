@@ -57,5 +57,5 @@ python release-pipeline/kgg_pages_release.py verify --head "$head" --base "$live
 git -C "$candidate" push origin "HEAD:refs/heads/$branch"
 url="$(gh pr create --draft --repo "$GITHUB_REPOSITORY" --base pages-live --head "$branch" \
   --title "[pages-release] $operation $channel" \
-  --body "Pinned source: $source_sha. Pinned live base: $live_sha. Candidate: $head. Require successful required-gate, explicit owner approval, and separately authorized activation of the locked publication branch. This PR is not a publication.")"
+  --body "Pinned source: $source_sha. Pinned live base: $live_sha. Candidate: $head. Require successful required-gate (including explicit owner approval in environment patient-live). Once approved and required-gate is green, kgg-pages-publish-approved automatically merges through branch protection and verifies the live Pages build.")"
 printf 'Staged release PR: %s\nStatus: STAGED_NOT_PUBLISHED\n' "$url" >> "$GITHUB_STEP_SUMMARY"

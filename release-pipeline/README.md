@@ -344,19 +344,21 @@ Sie behaupten nicht mehr, der Main-Merge sei live. Main-Admin-Beta-PRs und
 Mobile-Inbox bleiben Kandidatenvorbereitung; danach den passenden
 Pages-Release-PR erzeugen.
 
-**Aktivierung und echtes Release sind getrennt:** Der bisherige Live-Branch
-bleibt bis zu ausdruecklich autorisierter Aktivierung gesperrt. Vor dem ersten
-Merge die Release-PR-Abnahme, bestehende Main-/Patientenschutzregeln,
-Branchschutz (erforderlicher Check, strikte Basis, keine Force-Pushes oder
-Loeschungen) und Owner-Freigabe verifizieren. Bei Bedarf GitHub-CI-Freigabe
-fuer automatisch erzeugte PRs erteilen, ohne Checks zu umgehen. Live-Merge
-ausschliesslich mit ausdruecklicher Freigabe des exakten Head-SHA ueber den
-regulaeren PR-Weg, kein Admin-Bypass. Ein menschlicher/regulaer autorisierter
-Merge muss den Pages-Build ausloesen; GitHub-Token-Pushes allein tun das nicht.
-Erst nach erfolgreichem Pages-Build fuer den exakten Merge-SHA und HTTP-Pruefung
-der ausgewaehlten Dateien/Manifest-Hashes, unveraenderter anderer Kanaele und
-bei Patienten einem echten Update-Smoke ist die Auslieferung PASS.
-Rollback nie per Force-Push oder Ruecksetzen von Main.
+**Freigabe und automatisches Live-Schalten nach Owner-Approval:** Jeder Pages-PR
+(`patient`, `admin` und `colleague`) durchlaeuft zuerst `pages-gate` und danach
+die ausdrueckliche Owner-Freigabe (`Kayus24`) in der GitHub-Umgebung
+`patient-live` (`pages-patient-approval` bzw. `pages-therapist-approval`). Erst
+danach wird `required-gate` gruen. Sobald `KGG Required Gate` fuer einen
+`pages-release/*`-PR gruen abgeschlossen ist, prueft
+`.github/workflows/kgg-pages-publish-approved.yml` auf geschuetztem `main`
+erneut fail-closed den exakten Head-/Base-SHA, den echten GitHub-Approval-Nachweis
+von `Kayus24` und `kgg_pages_release.py verify`, fuehrt den regulaeren
+Squash-Merge ohne `--admin`-Bypass mit `KGG_PATIENT_AUTOMATION_TOKEN` aus (damit
+der echte GitHub-Pages-Build automatisch startet) und verifiziert anschliessend
+den fertigen Pages-Build fuer den exakten Merge-SHA. Voraussetzung ist, dass der
+Branchschutz auf `pages-live` weiterhin `required-gate`, strikte Basis,
+`enforce_admins` und PR-Pflicht erzwingt, aber `lock_branch` einmalig auf `false`
+steht. Rollback nie per Force-Push oder Ruecksetzen von Main.
 
 ## Kosten und Geheimnisse
 
