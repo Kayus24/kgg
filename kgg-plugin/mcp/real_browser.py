@@ -379,6 +379,22 @@ def run_real_flow(
     return response
 
 
+_DIMENSION_LABEL_RE = re.compile(r"[a-z][a-z0-9._-]{0,63}")
+
+
+def _validate_dimensions(value: Any, state: str) -> dict[str, Any]:
+    """Bounded therapist dimensions: a count and fixed control labels only."""
+    if not state.startswith("therapist-") or not isinstance(value, Mapping) or set(value) != {"plan_items", "expanded", "focus"}:
+        raise RealBrowserError("real_browser_dimensions_invalid")
+    items, expanded, focus = value["plan_items"], value["expanded"], value["focus"]
+    if (not isinstance(items, int) or isinstance(items, bool) or not 0 <= items <= 99
+            or not isinstance(expanded, list) or len(expanded) > 12
+            or not all(isinstance(item, str) and _DIMENSION_LABEL_RE.fullmatch(item) for item in expanded)
+            or not (focus is None or (isinstance(focus, str) and _DIMENSION_LABEL_RE.fullmatch(focus)))):
+        raise RealBrowserError("real_browser_dimensions_invalid")
+    return {"plan_items": items, "expanded": sorted(set(expanded)), "focus": focus}
+
+
 def _validate_session_response(value: Any) -> dict[str, Any]:
     if not isinstance(value, Mapping):
         raise RealBrowserError("real_browser_session_response_invalid")
@@ -417,6 +433,8 @@ def _validate_session_response(value: Any) -> dict[str, Any]:
             raise RealBrowserError("real_browser_controls_invalid")
         seen.add(label)
     result["controls"] = [dict(item) for item in controls]
+    if "dimensions" in value:
+        result["dimensions"] = _validate_dimensions(value["dimensions"], result["state"])
     if "language" in value:
         if value["language"] not in ("lang-de", "lang-en") or result["state"] not in ("patient-plan", "patient-card-open", "patient-numpad"):
             raise RealBrowserError("real_browser_session_response_invalid")
