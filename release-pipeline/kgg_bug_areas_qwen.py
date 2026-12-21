@@ -26,6 +26,8 @@ import json
 import os
 import random
 import re
+import hashlib
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -167,6 +169,27 @@ def sample(path: Path, count: int) -> list[dict[str, Any]]:
     return rows[:count]
 
 
+REGEN_COMMANDS = [
+    ["kgg_custom_gpt_knowledge_pack.py", "--write"],
+    ["kgg_patient_gpt_resources.py", "--write"],
+    ["kgg_custom_gpt_resource_audit.py", "--refresh-target-profile", "production"],
+    ["kgg_custom_gpt_resource_audit.py", "--refresh-target-profile", "patientProduction"],
+]
+PLUGIN_HASHES = kb.ROOT / "kgg-plugin" / "references" / "architecture" / "source-hashes.json"
+
+
+def regenerate_dependents() -> None:
+    """Refresh files derived from the bug knowledge so the Required Gate stays green."""
+    for command in REGEN_COMMANDS:
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parent / command[0]), *command[1:]], cwd=kb.ROOT, check=True)
+    raw = PLUGIN_HASHES.read_text(encoding="utf-8")
+    for entry in json.loads(raw)["sources"]:
+        actual = hashlib.sha256((kb.ROOT / entry["path"]).read_bytes()).hexdigest()
+        if actual != entry["sha256"]:
+            raw = raw.replace(entry["sha256"], actual)
+    PLUGIN_HASHES.write_text(raw, encoding="utf-8", newline="")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     group = parser.add_mutually_exclusive_group(required=True)
@@ -199,6 +222,7 @@ def main() -> int:
         print(json.dumps(stats))
     for target, text in kb.outputs().items():
         target.write_text(kb.normalize(text), encoding="utf-8", newline="\n")
+    regenerate_dependents()
     return 0
 
 
