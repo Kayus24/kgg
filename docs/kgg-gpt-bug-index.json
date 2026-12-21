@@ -43,6 +43,9 @@
         "sync",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "",
       "do_not_touch": "- Keine Aenderung an HTML/CSS/JS-App-Logik. - Keine Layout-Aenderung. - Keine Aenderung an PDF, QR, Parser, Scan/OCR, Storage oder Uebungsdatenbank. - Keine API-Keys oder Secrets ergaenzt.",
       "fix_pattern": "",
@@ -72,6 +75,9 @@
       "areas": [
         "general"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "",
       "do_not_touch": "",
       "fix_pattern": "",
@@ -98,6 +104,10 @@
         "scan-camera",
         "sync",
         "tablet-layout"
+      ],
+      "areas_suggested": [
+        "drag-reorder",
+        "phone-layout"
       ],
       "cause": "Die Phone-Scroll-Stabilisierung setzte bei Touch-/Pointer-Bewegungen `body.is-scrolling`. In der Phone-CSS-Schicht wurden dabei Animationen und Transforms zu breit deaktiviert. Dadurch wurde auch `.planCard` getroffen. Problematisch war insbesondere: Die Swipe-Logik arbeitet aber aktiv mit: Dadurch bekam die Karte zwar Pointer-Events, die sichtbare Bewegung",
       "do_not_touch": "- PDF - QR - Patient-App - Scan - Parser - Plan-State - Storage - Tablet-Layout - Uebungsdatenbank-Logik",
@@ -155,6 +165,9 @@
         "scan-camera",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "phone-layout"
+      ],
       "cause": "",
       "do_not_touch": "- PDF - QR - Patienten-App - Scan - Parser - Android Wrapper - Tablet-Layout - Plan-State - Storage",
       "fix_pattern": "",
@@ -206,6 +219,9 @@
         "sync",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "scan-camera"
+      ],
       "cause": "Der bestehende Datei-Pfad `scanQrFromImageFile(file)` laedt Bilder nur ueber `URL.createObjectURL(file)` in ein `Image`-Element und scannt anschliessend eine 1800px-Canvas-Version mit wenigen Crops/Filtern. Auf Android/WebView und bei Bildern aus der Galerie kann das fehlschlagen durch: - EXIF-/Orientierungsprobleme, - sehr grosse Fotos, bei denen der QR bei",
       "do_not_touch": "",
       "fix_pattern": "- `scanImageCanvasFromFile()` wird robuster: - zuerst `createImageBitmap(file, { imageOrientation: \"from-image\" })` - danach ObjectURL-Fallback - danach DataURL/FileReader-Fallback - `scanQrFromImageFile()` wird robuster: - direkter `BarcodeDetector`-Versuch auf `ImageBitmap` - mehrere Canvas-Groessen: 2200, 3200, 1600 - mehr Crops: Ecken, Baender, Drittelbe",
@@ -250,6 +266,9 @@
         "pdf",
         "qr-patient",
         "scan-camera",
+        "tablet-layout"
+      ],
+      "areas_suggested": [
         "tablet-layout"
       ],
       "cause": "Der Rollback im Repository war korrekt, aber die installierte App hatte lokal bereits `versionCode 10` / `1.0.9-restore-lkg-qr-gallery-decode` gesehen. Der zurueckgesetzte Manifest-Stand hatte wieder `versionCode 9`. Dadurch nahm die App den Rollback nicht als neues Update an oder blieb durch Service-Worker/WebView-Cache auf der kaputten Datei. Kurz: Bei PWA",
@@ -306,6 +325,9 @@
         "qr-patient",
         "scan-camera",
         "tablet-layout"
+      ],
+      "areas_suggested": [
+        "general"
       ],
       "cause": "Das alte v1-Write-Gate erlaubte nur Operationen mit: - `path: \"kgg-update/index.html\"` - `old_text` - `new_text` Alias-Felder wie `file`, `filename` oder `target` werden nicht akzeptiert. Das aktuelle v2-Gate akzeptiert gar keine `operations`, `path`, `file`, `old_text` oder `new_text` mehr. Der GPT liefert nur `patch_content` und Metadaten; das Gate erzeugt",
       "do_not_touch": "- App-Feature-Code - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android/APK - GitHub Manifest - Handy-Layout",
@@ -365,6 +387,10 @@
         "sync",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "general",
+        "tablet-layout"
+      ],
       "cause": "Das Write-Gate blockt geschuetzte Tokens auch dann, wenn sie nur in einem Patch-Kommentar innerhalb `new_text` stehen. Ein weiterer Fehler ist, Run-Status, fehlgeschlagenen Step und Artefakte nicht in dieser Reihenfolge zu pruefen. `tabletLayoutFreeTools` ist das alte Skalierungs-Control. `tabletLayoutResizeHandle` ist der Splitter/Handle. Der sichtbare Grif",
       "do_not_touch": "- App-Feature-Code - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android/APK, ausser Max fragt explizit danach - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android/APK - GitHub Manifest - Handy-Layout",
       "fix_pattern": "Der GPT muss vor jeder Erfolgsaussage den GitHub-Run lesen. Bei rotem Run muss er den fehlgeschlagenen Step und die konkrete Gate-Meldung nennen. Schutzbereich-Hinweise gehoeren in Antwort oder PR-Handoff, nicht in Patch-`old_text` oder Patch-`new_text`. Der GPT muss diese Logik getrennt halten: Plus/Minus veraendert `--kgg-tablet-ui-scale`. Drag links/recht",
@@ -414,6 +440,9 @@
         "scan-camera",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "Der kompakte Marker war nur in PR #110 vorhanden. Der produktive `workflow_dispatch` lief weiterhin aus dem Default-Branch `main`, dessen `inject_preview_banner()` noch ein `position:sticky`-Element mit der kompletten Request-Beschreibung erzeugte. Ein gruener Branch-Test beweist nicht, dass ein Fix bereits fuer produktive GPT-Actions aktiv ist.",
       "do_not_touch": "- Admin- und Kolleg:innen-HTML - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android- und Admin-Manifest",
       "fix_pattern": "- Der produktive Marker ist ein kleines, fixed positioniertes Overlay und nimmt nicht am App-Layout teil. - Die eingeklappte Kennung zeigt nur `TEST` plus Hash-Kurzform. - Details mit Titel, Request-ID und vollem Hash werden nur auf Anforderung eingeblendet. - Das Gate entfernt eigene alte Marker vor jeder Injektion, statt vorhandene Marker ungeprueft zu ueb",
@@ -455,6 +484,10 @@
         "qr-patient",
         "scan-camera"
       ],
+      "areas_suggested": [
+        "qr-patient",
+        "scan-camera"
+      ],
       "cause": "Der HTML-Patch nutzte `getUserMedia`, doch der Android-WebView leitete `PermissionRequest.RESOURCE_VIDEO_CAPTURE` nicht an die Seite weiter. Der Catch-Pfad oeffnete still die alte Datei-/Systemkamera. Mocks bewiesen nur JavaScript-Logik, nicht den nativen WebView-Vertrag.",
       "do_not_touch": "Kein Mikrofonzugriff, kein erzwungener Zoom, keine echten Patientendaten oder echten QR-Payloads in Tests, Memory oder Agent-Koordination.",
       "fix_pattern": "WebView-Kameraberechtigung nur fuer lokal verifizierte HTML und ausschliesslich Video freigeben. Einen versionierten nativen Capability-Vertrag anbieten. Die Admin-Kamera nutzt denselben BarcodeDetector-plus-lokalen-jsQR-Fallback wie der Patientenscanner und uebergibt QR-Rohtext direkt an den Admin-Parser.",
@@ -485,6 +518,11 @@
         "parser-textblocks",
         "pdf",
         "phone-layout",
+        "qr-patient",
+        "scan-camera"
+      ],
+      "areas_suggested": [
+        "general",
         "qr-patient",
         "scan-camera"
       ],
@@ -530,6 +568,10 @@
         "qr-patient",
         "scan-camera"
       ],
+      "areas_suggested": [
+        "qr-patient",
+        "sync"
+      ],
       "cause": "Die Root-`index.html` lud nur ein Teilmodul direkt. Die vollstaendige Modulliste existierte nur in `service-worker.js`. Beim ersten Aufruf war noch kein Service-Worker-Controller aktiv. Dadurch konnte die Test-App oder die echte Patienten-PWA eine unvollstaendige Ansicht anzeigen, bis ein Reload oder eine weitere Navigation erfolgte.",
       "do_not_touch": "",
       "fix_pattern": "- Die Root-`index.html` laedt alle benoetigten Patienten-Module direkt und genau einmal. - `service-worker.js` liefert diese HTML-Datei unveraendert aus; er ist Cache/Offline-Schicht und keine Laufzeit-Abhaengigkeit fuer den ersten Aufruf. - Der PWA-Vertrag prueft die direkten Modul-Tags und die Cache-Liste. - Ein Browser-Smoke startet die Root-PWA mit block",
@@ -559,6 +601,9 @@
         "qr-patient",
         "scan-camera",
         "sync"
+      ],
+      "areas_suggested": [
+        "general"
       ],
       "cause": "ChatGPT-Antwortzuege und GitHub-Workflows haben getrennte Lebenszyklen. Die Action-Reads koennen nur waehrend eines aktiven Antwortzugs ausgefuehrt werden. Editor-Instructions, Knowledge-Dateien und OpenAPI-Actions werden ausserhalb des Repositorys manuell verwaltet und koennen deshalb vom lokalen Vertrag abweichen.",
       "do_not_touch": "- App-Feature-Code, PDF, QR-/Patienten-App-Vertrag, Scan/OCR, Parser, Plan-State, Medien/Upload, Android/APK, Manifest und Geheimnisse. - Keine Patientendaten, echte Plan-/QR-Payloads, Chats, Tokens oder Rohdaten im Bug-Debug-Log, in der Koordination oder im Project Memory speichern.",
@@ -617,6 +662,9 @@
         "sync",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "",
       "do_not_touch": "",
       "fix_pattern": "",
@@ -671,6 +719,9 @@
         "qr-patient",
         "sync"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "",
       "do_not_touch": "",
       "fix_pattern": "",
@@ -701,6 +752,9 @@
         "qr-patient",
         "sync"
       ],
+      "areas_suggested": [
+        "sync"
+      ],
       "cause": "",
       "do_not_touch": "",
       "fix_pattern": "",
@@ -725,6 +779,9 @@
     },
     {
       "areas": [
+        "pdf"
+      ],
+      "areas_suggested": [
         "pdf"
       ],
       "cause": "",
@@ -753,6 +810,10 @@
     {
       "areas": [
         "phone-layout",
+        "qr-patient",
+        "scan-camera"
+      ],
+      "areas_suggested": [
         "qr-patient",
         "scan-camera"
       ],
@@ -787,6 +848,10 @@
         "scan-camera",
         "sync",
         "tablet-layout"
+      ],
+      "areas_suggested": [
+        "general",
+        "qr-patient"
       ],
       "cause": "",
       "do_not_touch": "",
@@ -835,6 +900,9 @@
         "sync",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "",
       "do_not_touch": "Keine Patientendaten, keine Secrets, kein Preview-/Dispatch-/Memory-Write und keine automatische Aenderung von Ticket- oder GPT-Live-Status ohne belegten Nachweis.",
       "fix_pattern": "",
@@ -879,6 +947,9 @@
         "debug",
         "qr-patient"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "PR #201 trug bewusst das Label `kgg-no-release`. Dieses Label erlaubt einen Source-/Preview-Stand, ohne einen neuen Admin-Beta-Release vorzubereiten. Das Label ist keine Release-Freigabe. Dadurch waren Source und Test-Harness aktuell, waehrend das unveraenderliche Admin-Beta-Artefakt bei `r0426` blieb. Ein erster Inbox-Kandidat fuer `r0427` wurde als PR #203",
       "do_not_touch": "",
       "fix_pattern": "",
@@ -920,6 +991,9 @@
         "qr-patient",
         "sync",
         "tablet-layout"
+      ],
+      "areas_suggested": [
+        "general"
       ],
       "cause": "Es waren mehrere Effekte beteiligt: 1. **DOM-Neuaufbau im openPad-Pfad** Beim Feldwechsel wurde unnoetig UI neu aufgebaut bzw. paint-relevant veraendert. 2. **Asynchroner Media-DOM-Ersatz** Der Media-Renderer ersetzte Bild-/Media-Knoten nachtraeglich und konnte zusaetzliche Paints ausloesen. 3. **Paint-relevante Active-State-Markierung** Die aktive kg/Wdh-Ma",
       "do_not_touch": "",
@@ -964,6 +1038,10 @@
         "scan-camera",
         "sync",
         "tablet-layout"
+      ],
+      "areas_suggested": [
+        "parser-textblocks",
+        "qr-patient"
       ],
       "cause": "Vorhandene Plan-Slot-, Plan-Link-, Scanner- und Einheiten-Tests sowie die aktive Quelle geprueft. Die bestehende `transferPreview`-Logik sammelte pro passender Uebung/Satz/Seite/Einheit die letzten gespeicherten Werte und schrieb sie beim Ersetzen als Tag-1-Werte in den neuen Plan. Wiederverwendet werden die vorhandenen Importwege und die bereits im Projekt",
       "do_not_touch": "",
@@ -1021,6 +1099,10 @@
         "sync",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "qr-patient",
+        "scan-camera"
+      ],
       "cause": "",
       "do_not_touch": "",
       "fix_pattern": "",
@@ -1072,6 +1154,9 @@
         "debug",
         "qr-patient"
       ],
+      "areas_suggested": [
+        "debug"
+      ],
       "cause": "",
       "do_not_touch": "",
       "fix_pattern": "",
@@ -1093,6 +1178,11 @@
     },
     {
       "areas": [
+        "drag-reorder",
+        "phone-layout",
+        "tablet-layout"
+      ],
+      "areas_suggested": [
         "drag-reorder",
         "phone-layout",
         "tablet-layout"
@@ -1122,6 +1212,9 @@
         "scan-camera",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "qr-patient"
+      ],
       "cause": "",
       "do_not_touch": "Therapeuten-App-Layout, PDF, Parser und Scan nur aendern, wenn explizit noetig. ---",
       "fix_pattern": "",
@@ -1143,6 +1236,10 @@
     },
     {
       "areas": [
+        "phone-layout",
+        "tablet-layout"
+      ],
+      "areas_suggested": [
         "phone-layout",
         "tablet-layout"
       ],
@@ -1173,6 +1270,9 @@
       "areas": [
         "debug"
       ],
+      "areas_suggested": [
+        "debug"
+      ],
       "cause": "",
       "do_not_touch": "Haupt-App bleibt im Diagnose-Test moeglichst unveraendert. ---",
       "fix_pattern": "Diagnose-Frame-Pfad korrigiert und geladenen App-Pfad im Diagnose-JSON mitgefuehrt.",
@@ -1200,6 +1300,10 @@
         "qr-patient",
         "scan-camera",
         "tablet-layout"
+      ],
+      "areas_suggested": [
+        "modal",
+        "phone-layout"
       ],
       "cause": "Die versteckende/positionierende Modal-Regel ist zu eng scoped: Diese Regel greift nur, wenn `body.tabletLayoutCustom` aktiv ist. Im Handy-Layout fehlt diese Klasse bzw. der Tablet-Kontext. `aria-hidden=\"true\"` versteckt visuell nichts. Dadurch kann der Modal-Block im Handy-Layout als normaler Seiteninhalt sichtbar werden.",
       "do_not_touch": "- QR-Core - API-Key-Transfer-Logik - PDF-Core - Parser - Scan-Core - Patient-App-Payload - Plan-State - `.scanHub` / obere Scanbox, da das ein separater UI-Flow-Punkt ist",
@@ -1256,6 +1360,9 @@
         "scan-camera",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "general"
+      ],
       "cause": "",
       "do_not_touch": "- PDF - QR - Patient-App - Scan - Parser - Plan-State - Storage - Tablet-Layout",
       "fix_pattern": "",
@@ -1307,6 +1414,11 @@
         "scan-camera",
         "tablet-layout"
       ],
+      "areas_suggested": [
+        "parser-textblocks",
+        "qr-patient",
+        "scan-camera"
+      ],
       "cause": "",
       "do_not_touch": "PDF, QR-Erzeugung, Patienten-App, Scan-Kamera, Parser, Android-Wrapper, Tablet-Layout, Plan-State, Storage.",
       "fix_pattern": "",
@@ -1339,6 +1451,9 @@
         "parser-textblocks",
         "qr-patient",
         "sync"
+      ],
+      "areas_suggested": [
+        "general"
       ],
       "cause": "",
       "do_not_touch": "",

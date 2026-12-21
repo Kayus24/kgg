@@ -14,7 +14,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### 2026-06-18 Phone-Gesten-Fix + mini07 Identitaets-Fix + Auto-Update-Handoff
 
 - Source: `docs/bug-debug/2026-06-18-phone-gesture-identity-autoupdate.md`
-- Areas: debug, drag-reorder, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, sync, tablet-layout
+- Areas: drag-reorder, phone-layout
 - Lesson: Im Handy-Layout waren die Gesten der Uebungskarten im aktuellen Plan fehlerhaft: - Swipe links/rechts lief nicht sichtbar oder sprang zurueck. - Die Swipe-Animation wurde durch Phone-Scroll-CSS ueberschrieben. - Drag/Reorder per Griff `` war optisch unzuverlaessig. - Tablet war nicht betroffen. Zusaetzlich war nach dem Funktionsfix die interne Build-Identita
 - Caution: - PDF - QR - Patient-App - Scan - Parser - Plan-State - Storage - Tablet-Layout - Uebungsdatenbank-Logik
 - Tests: - [ ] Handy-Viewport 390844 oder 400844 testen. - [ ] `matchMedia('(max-width:759px)').matches === true`. - [ ] Mindestens zwei Uebungen in den Plan legen. - [ ] Karte links/rechts swipen: Karte muss sichtbar mitlaufen. - [ ] Ueber Loeschschwelle swipen: Karte muss entfernt werden. - [ ] Griff `` halten und Karte verschieben. - [ ] Tablet-Viewport ab 760 px
@@ -22,7 +22,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Buglog Phone Admin-Datei Banner ausblenden
 
 - Source: `docs/bug-debug/2026-06-19-phone-admin-banner-hide.md`
-- Areas: debug, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, tablet-layout
+- Areas: phone-layout
 - Lesson: Im Handy-Layout ist eine gelbe interne Admin-/Testbox sichtbar: Diese Box gehoert nicht in den normalen Handy-Flow.
 - Caution: - PDF - QR - Patienten-App - Scan - Parser - Android Wrapper - Tablet-Layout - Plan-State - Storage
 - Tests: 1. Clean State: `localStorage.clear(); sessionStorage.clear(); location.reload();` 2. Handy-Viewport: 390 x 844. 3. Pruefen: - `window.innerWidth <= 759` - `matchMedia('(max-width:759px)').matches === true` - Gelbe `ADMIN-DATEI`-Box nicht sichtbar. 4. Tablet-Viewport: 820 x 1180. 5. Pruefen: - `window.innerWidth >= 760` - Tablet-Layout unveraendert.
@@ -30,7 +30,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### PATCHLOG v007 QR-Scan aus Fotodatenbank reparieren
 
 - Source: `docs/bug-debug/2026-06-19-qr-photo-upload-decode.md`
-- Areas: debug, parser-textblocks, pdf, qr-patient, scan-camera, sync, tablet-layout
+- Areas: scan-camera
 - Lesson: Der QR-Scan ueber die Kamera funktioniert, aber QR-Codes aus hochgeladenen Bildern/Fotos aus der Fotodatenbank werden nicht zuverlaessig erkannt. Der bestehende Datei-Pfad `scanQrFromImageFile(file)` laedt Bilder nur ueber `URL.createObjectURL(file)` in ein `Image`-Element und scannt anschliessend eine 1800px-Canvas-Version mit wenigen Crops/Filtern. Auf And
 - Caution: Keep patch scoped to the requested area.
 - Tests: 1. App oeffnen. 2. QR-Scan ueber Kamera testen. 3. Foto-/Datei-Upload oeffnen. 4. Ein gespeichertes QR-Bild aus der Galerie auswaehlen. 5. Erwartung: App erkennt den QR und verarbeitet ihn wie beim Kamera-Scan. 6. Negativtest: normales Papierplan-Foto ohne QR soll weiterhin in den Papierplan-/OCR-Pfad gehen.
@@ -38,7 +38,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### 2026-06-20 v011 Tablet-Layout nach Rollback weiter kaputt wegen versionCode/Cache
 
 - Source: `docs/bug-debug/2026-06-20-v011-tablet-layout-cache-rollback.md`
-- Areas: debug, parser-textblocks, pdf, qr-patient, scan-camera, tablet-layout
+- Areas: tablet-layout
 - Lesson: Nach dem v011-Update war das Tablet-Layout sichtbar kaputt. Der direkte Rollback auf den Stand vor v011 stellte `kgg-update/index.html` und `kgg-update/version.json` zwar im Repository wieder her, die installierte App zeigte aber weiter den kaputten v011-Stand. Sichtbar in der App: - Toast: `KGG Update: aktuell (1.0.9-restore-lkg-qr-gallery-decode)` - Tablet
 - Caution: - PDF - QR-Erzeugung - Patienten-App - Scan-Kamera - Parser - Android-Wrapper - Tablet-Layout - Plan-State - Storage
 - Tests: - [x] Tablet-App komplett schliessen. - [x] App neu oeffnen. - [x] App laedt nicht mehr den kaputten v011-Stand. - [x] Tablet-Layout funktioniert wieder laut Max-Screenshot/Rueckmeldung. - [x] Max hat bestaetigt: `Hat geklappt`. - [ ] Galerie-QR separat neu testen, wenn ein neuer QR-Fix vorbereitet wird. - [ ] Kamera-Scan separat neu testen, wenn ein neuer Q
@@ -46,7 +46,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Custom GPT Payload Schema: alter v1-Pfad statt modularer v2-Payload
 
 - Source: `docs/bug-debug/2026-07-03-custom-gpt-payload-schema-path.md`
-- Areas: debug, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, tablet-layout
+- Areas: general
 - Lesson: Ein Custom-GPT-Preview-Dispatch kann formal plausibel aussehen, aber im Write-Gate scheitern, wenn er ein altes v1-Operationsschema verwendet. Historischer Run: `28665968004` scheiterte im Step `Apply guarded GPT payload` mit `ERROR: v1 only allows kgg-update/index.html`. Seit der modularen Quelle ist auch `path: "kgg-update/index.html"` falsch, weil `index.
 - Caution: - App-Feature-Code - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android/APK - GitHub Manifest - Handy-Layout
 - Tests: - `release-pipeline/kgg_gpt_payload_preflight.py --self-test` blockt einen Payload mit `file`. - GPT-Eval `payload-schema-path` blockt alte `operations` gegen `kgg-update/index.html`. - GPT-Eval `modular-payload` verlangt `patch_content` mit `__KGG_PATCH_ID__`. - Der GPT darf bei rotem Run nicht nur `meta.json 404` melden, sondern muss den fehlgeschlagenen S
@@ -54,7 +54,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Custom GPT Preview-Gate Lessons
 
 - Source: `docs/bug-debug/2026-07-03-custom-gpt-preview-gate-lessons.md`
-- Areas: debug, drag-reorder, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, sync, tablet-layout
+- Areas: general, tablet-layout
 - Lesson: Der Custom GPT kann bei Preview-/Beta-Anfragen plausibel antworten, obwohl der GitHub-Run bereits fehlgeschlagen ist. Ein konkreter Fehler war: Die Antwort deutete einen fehlenden Preview-Manifest-Eintrag als "noch nicht veroeffentlicht", obwohl `Apply guarded GPT payload` rot war. Beim Tablet-Layout vermischt der GPT leicht zwei Bedienkonzepte: das alte Sca
 - Caution: - App-Feature-Code - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android/APK, ausser Max fragt explizit danach - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android/APK - GitHub Manifest - Handy-Layout
 - Tests: - Payload mit geschuetztem Token im Patch-Kommentar wird im Preflight geblockt. - GPT-Eval `failed-preview-run` verlangt den echten roten Step. - GPT-Eval `protected-token-payload` verlangt Stop vor Dispatch. - UI-Stability-Probe `tablet-splitter-scale-drag` prueft die konkrete Bedienlogik. - GPT-Eval `tablet-splitter` muss die richtigen Klassen, Variablen u
@@ -62,7 +62,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### 2026-07-29 - Preview-Marker und Default-Branch-Drift
 
 - Source: `docs/bug-debug/2026-07-29-preview-marker-default-branch-drift.md`
-- Areas: debug, modal, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, tablet-layout
+- Areas: general
 - Lesson: Die KGG Test-App zeigte erneut einen schwarzen, vollhohen Balken mit kompletter Preview-Beschreibung. Der Balken verschob die eigentliche App und schnitt Bedienelemente am linken Rand an, obwohl ein kompakter Marker bereits auf einem offenen Arbeitsbranch implementiert und getestet war.
 - Caution: - Admin- und Kolleg:innen-HTML - PDF - QR/Patienten-App - Scan/OCR - Parser - Plan-State - Medien/Upload - Android- und Admin-Manifest
 - Tests: - Ein altes Sticky-Banner wird ersetzt und nicht dupliziert. - Der eingeklappte Marker ist hoechstens 92 x 24 CSS-Pixel gross. - App-Geometrie und horizontaler Overflow bleiben mit und ohne Marker identisch. - Menue, Scanner und Dock bleiben bei geschlossenem Marker anklickbar. - Details oeffnen und schliessen per Toggle, Aussenklick und Escape. - Viewports:
@@ -70,7 +70,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### WebView-Kamera und Cross-App-QR brauchen reale Vertragsbelege
 
 - Source: `docs/bug-debug/2026-08-01-webview-camera-cross-app-qr.md`
-- Areas: parser-textblocks, phone-layout, qr-patient, scan-camera
+- Areas: qr-patient, scan-camera
 - Lesson: Eine gruen gebaute HTML-Preview behauptete automatische QR-Uebernahme, auf dem Android-Geraet erschien aber weiter die alte stark gezoomte Systemkamera.
 - Caution: Kein Mikrofonzugriff, kein erzwungener Zoom, keine echten Patientendaten oder echten QR-Payloads in Tests, Memory oder Agent-Koordination.
 - Tests: Pflicht sind Critical, UI-Stability, Admin `camera-qr`, Patient `patient-scan`, Android-Wrapper-Vertrag und Preview-APK-Build. Browser-Smoke prueft Auto-QR, jsQR-Fallback, Permission-Fallback, manuelles Foto und Track-Cleanup getrennt. Ein Emulator ersetzt den abschliessenden Handytest nicht.
@@ -78,7 +78,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Patient-Kamera wirkt gezoomt und GPT stoppt an Koordinations-404
 
 - Source: `docs/bug-debug/2026-08-02-patient-camera-crop-coordination-404.md`
-- Areas: debug, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera
+- Areas: general, qr-patient, scan-camera
 - Lesson: Der mobile Live-Scanner der Patient:innen-App zeigt nur einen Ausschnitt des Kamerabilds und wirkt dadurch stark gezoomt. Der Update-GPT diagnostiziert die Ursache, startet aber keinen Patient-Preview-Write, weil der private Koordinationsindex HTTP 404 liefert.
 - Caution: - QR-/KGGH2-/KGGD1-Vertrag - Parser und Plan-State - Patientenspeicher und Trainingswerte - Admin-App, PDF und Android-Wrapper
 - Tests: - Breiter Stream `1280x720` und hoher Stream `720x1280` bleiben im mobilen Kamerarahmen vollstaendig sichtbar. - `getComputedStyle(video).objectFit` ist `contain`. - Kein horizontaler Overflow; Schliessen und Fallbacks bleiben bedienbar. - QR-Erkennung, Track-Cleanup, Plan und Trainingswerte bleiben unveraendert. - Koordinationsindex liefert keinen 404 und e
@@ -86,7 +86,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Patient First-Load Modules
 
 - Source: `docs/bug-debug/2026-08-02-patient-preview-first-load-modules.md`
-- Areas: qr-patient, scan-camera
+- Areas: qr-patient, sync
 - Lesson: Ein Patient-Preview-Run konnte vollstaendig gruen sein, obwohl die erste im Browser oder in der Test-App geoeffnete `index.html` den Scanner und weitere Patient-Module noch nicht geladen hatte. Das gleiche Risiko bestand fuer den echten ersten QR-Aufruf: Die Dateien waren im Artefakt vorhanden, wurden aber erst durch `service-worker.js` in einen spaeteren, b
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -94,7 +94,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### 2026-08-13 - Custom-GPT Antwortzug-Reaktivierung und Editor-/Action-Drift
 
 - Source: `docs/bug-debug/2026-08-13-custom-gpt-answer-turn-editor-drift.md`
-- Areas: debug, modal, parser-textblocks, pdf, qr-patient, scan-camera, sync
+- Areas: general
 - Lesson: Ein KGG Custom GPT kann nach dem Ende seines ChatGPT-Antwortzugs nicht selbst einen neuen Antwortzug starten. Ein laufender GitHub-Workflow kann zwar weiter arbeiten, aber Run-, Job- und Artifact-Status werden danach nicht von selbst erneut gelesen. Wenn Codex den GPT erneut aktiviert, kann ohne klare Uebergabe ein doppelter Preview-Dispatch, eine falsche Fo
 - Caution: - App-Feature-Code, PDF, QR-/Patienten-App-Vertrag, Scan/OCR, Parser, Plan-State, Medien/Upload, Android/APK, Manifest und Geheimnisse. - Keine Patientendaten, echte Plan-/QR-Payloads, Chats, Tokens oder Rohdaten im Bug-Debug-Log, in der Koordination oder im Project Memory speichern.
 - Tests: - `python release-pipeline/kgg_bug_knowledge.py --check` ist gruen. - `python release-pipeline/kgg_custom_gpt_knowledge_pack.py --check` ist gruen. - `python release-pipeline/kgg_patient_gpt_resources.py --check` ist gruen. - Der Resource-Audit akzeptiert nur passende Hashes; nach einer kanonischen Knowledge-Aenderung bleibt ein Profil bis zur echten Editor-
@@ -102,7 +102,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### KGG Ticket-Queue Reihe 1 Testuebergabe
 
 - Source: `docs/bug-debug/2026-08-20-ticket-queue-row1-handoff.md`
-- Areas: modal, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, sync, tablet-layout
+- Areas: general
 - Lesson: Stand: 2026-08-20<br> Zweck: Uebergabe der noch offenen Nachweise an Custom GPT + Max.<br> Wichtig: Diese Datei aendert keinen Ticketstatus und schliesst kein Ticket. - KGG-Main: `5d0f9395e6d493f84731fd8980d363c305531553`. - Admin-Main: v070 (`1.0.70-tablet-package-save`). - Patient-Main/PWA: v77. - Automatische lokale Smokes der Reihe 1: gruen. - Admin-live
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -110,7 +110,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Kurze Startprompts fuer neue Codex-Chats
 
 - Source: `docs/bug-debug/2026-08-21-codex-chat-start-prompts.md`
-- Areas: debug, pdf, qr-patient, sync
+- Areas: general
 - Lesson: Weiter mit KGG. Lies `C:\src\kgg\docs\bug-debug\2026-08-21-codex-continuation-pdf.md`. Pruefe die lokale PR-Vorbereitung fuer Ticket 012. Keine Pushes, Merges oder Releases ohne ausdrueckliche Freigabe. Weiter mit KGG. Lies `C:\src\kgg\docs\bug-debug\2026-08-21-codex-continuation-gpt-sync.md`. Arbeite zunaechst read-only; kein Preview, kein Dispatch und kein
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -118,7 +118,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Codex-Fortsetzung Custom-GPT-Synchronisierung
 
 - Source: `docs/bug-debug/2026-08-21-codex-continuation-gpt-sync.md`
-- Areas: qr-patient, sync
+- Areas: sync
 - Lesson: Stand: 2026-08-21 - Admin-GPT: `g-6a45fba0f3408191ac1fb2c987a2e960`, privat, vier kanonische Knowledge-Dateien und beide Actions sichtbar. - Lokaler Produktionsaudit: `TARGET_PASS`; Snapshot steht bewusst auf `target-pending-live-editor-sync`, weil die Operations-Knowledge-Datei nach der letzten Aenderung extern erneut hochgeladen/verifiziert werden muss. -
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -134,7 +134,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Codex-Fortsetzung QR / Device-Variance / Ticket 032
 
 - Source: `docs/bug-debug/2026-08-21-codex-continuation-qr-device.md`
-- Areas: phone-layout, qr-patient, scan-camera
+- Areas: qr-patient, scan-camera
 - Lesson: Stand: 2026-08-21 - Admin-Kamera-Smoke gruen: BarcodeDetector, jsQR-Fallback, Berechtigungsfallback und manuelles Foto. - Patient-Scanner-Suite laeuft mit Multi-Plan-Erhalt, Track-Cleanup und vielen synthetischen Perspektiv-/Distanz-/Rotations-/Lichtfaellen. - Extreme Klein-/Dunkel-, Trapez-, Asymmetrie- und starke Yaw/Pitch-Faelle melden weiterhin `WARN` bz
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -142,7 +142,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### KGG Realgeraete-Abnahme Ticket-Session 1
 
 - Source: `docs/bug-debug/2026-08-21-real-device-acceptance-handoff.md`
-- Areas: drag-reorder, modal, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, sync, tablet-layout
+- Areas: general, qr-patient
 - Lesson: **Status:** `pending-real-device` **Erstellt:** 2026-08-21 **Lokaler Stand:** `codex/ticket-session-1` / `d898b423ee324a8f8f4f4115a8dd015e2ed34afc` **Bereich:** Admin-/Patient-App, QR, PWA, Tablet, Planverwaltung Diese Uebergabe enthaelt nur Tests, die lokale Browser-, Parser- und PDF-Pruefungen nicht vollstaendig ersetzen koennen. Es werden keine Patientend
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -150,7 +150,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### 2026-08-22 KGG Ticket-Backlog und Live-Test-Merkliste
 
 - Source: `docs/bug-debug/2026-08-22-ticket-backlog-and-live-tests.md`
-- Areas: modal, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, sync, tablet-layout
+- Areas: general
 - Lesson: Diese Datei ist die dauerhafte Uebergabe fuer noch offene Live-/Realgeraet-Tests und bekannte Ticketbloecke. Sie enthaelt nur synthetische Testfaelle und keine Patientendaten. - Kanonischer Remote-Stand: `origin/main` / `ad6433a`. - Therapeut:innen-Quelle: v071, `1.0.71-pdf-global-exercise-numbering`. - Veroeffentlichtes Therapeut:innen-Web: r0426 / v1.0.65.
 - Caution: Keine Patientendaten, keine Secrets, kein Preview-/Dispatch-/Memory-Write und keine automatische Aenderung von Ticket- oder GPT-Live-Status ohne belegten Nachweis.
 - Tests: Statuswerte: `pending-real-device`, `blocked-remote-access`, `scope-open`, `passed` oder `failed`. Ein Test wird erst nach dokumentiertem Geraet, Browser, Version, Beobachtung und anonymisiertem Screenshot als `passed` markiert. | Prioritaet | Test/Ticket | Geraet/Kanal | Abnahme | |---|---|---|---| | P0 | RD-001 / Ticket 001 | Admin-Browser | Sieben Uebunge
@@ -158,7 +158,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### KGG-Ticket: Source-Merge wird nicht automatisch in der Admin-Beta sichtbar
 
 - Source: `docs/bug-debug/2026-09-09-admin-beta-release-promotion-gap.md`
-- Areas: debug, qr-patient
+- Areas: general
 - Lesson: Ein erfolgreich nach `main` gemergter Admin-/Cockpit-Patch wird nicht automatisch in der installierten Admin-Beta-App sichtbar. Die normale Admin-Beta-App laedt ein unveraenderliches Web-Artefakt aus dem kanonischen Update-Manifest. Ein Merge in `main` aktualisiert dieses Artefakt nicht automatisch. Im betroffenen Fall ist der Cockpit-Startlink in `kgg-updat
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -166,7 +166,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Patienten-App: kg/Wdh-Flackern beim Feldwechsel Ursache und Loesung
 
 - Source: `docs/bug-debug/2026-10-08-patient-numpad-flicker-proxy-compositor.md`
-- Areas: debug, modal, parser-textblocks, phone-layout, qr-patient, sync, tablet-layout
+- Areas: general
 - Lesson: Auf einem echten Oppo/Android-Chrome trat beim Wechsel zwischen kg und Wdh ein sehr kurzes, aber klar sichtbares Flackern des Hauptbildschirms auf. Das NumPad blieb optisch stehen, waehrend der darunterliegende Dokumentinhalt fuer ungefaehr einen Frame sprang bzw. neu gepaintet wurde. Einige fruehe Fixversuche reduzierten das Problem, beseitigten es aber nic
 - Caution: Keep patch scoped to the requested area.
 - Tests: Vor dem Merge wurden unter anderem geprueft: - kg Wdh im selben Satz: 0 Layout / 0 Paint - Wechsel in einen anderen Satz bei offenem NumPad - kein closePad beim direkten Touch-Wechsel - 25 kg 12 Wdh OK - letzter Satz mit ausreichendem Abstand zum NumPad - stabile Media-Nodes - physischer Oppo-Test Der Nutzer bestaetigte auf dem echten Oppo, dass das Flackern
@@ -174,7 +174,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Planimport und Werte der letzten Trainingseinheit
 
 - Source: `docs/bug-debug/2026-10-14-patient-import-session-values.md`
-- Areas: debug, modal, parser-textblocks, qr-patient, scan-camera, sync, tablet-layout
+- Areas: parser-textblocks, qr-patient
 - Lesson: Auftrag: Bei Aktualisieren/Ergaenzen und Plan ersetzen pruefen, ob die letzte Trainingseinheit automatisch als neue Trainingseingabe uebernommen wird. Basis: `origin/main` `f59bc55e6e22e1b04061557c710069f6cf8f0b21`, Patienten-App v90. Branch: `fix/patient-import-session-values-20261014`, Kandidat v92. Verantwortlicher Schreibbereich: Patienten-Scanner, notwe
 - Caution: Keep patch scoped to the requested area.
 - Tests: Die unveraenderten Geraeteprofile oeffneten den gedrosselten Scanner mit einem bereits gestarteten grauen Canvas-Stream. Erst nach den UI-Wartebedingungen wurde das QR-Bild eingespeist. Dadurch pruefte jsQR zunaechst graue/cached Frames, waehrend die Geraetefrist bereits lief. Instrumentiert beobachtet: mehrere leere Decoderaufrufe; unter CPU-Drosselung kann
@@ -182,7 +182,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Patienten-QR: Scantext und Cockpit-Link ohne Auto-Oeffnung
 
 - Source: `docs/bug-debug/2026-10-27-cockpit-qr-link-workflow.md`
-- Areas: debug, modal, phone-layout, qr-patient, scan-camera, sync, tablet-layout
+- Areas: qr-patient, scan-camera
 - Lesson: Ausgang: `main` `96a82f08ca674ec3195c20ec3d16bb45f9965b16`, Admin-Web r0437 / Quelle v129. Bei QR-Scans wird das Cockpit bislang durch `importPatientPlan()` aktiviert und eine separate Cockpit-Link-Ausgabe angezeigt. Der urspruengliche Scantext wird verdeckt. - Scan verarbeitet QR-Daten weiterhin im bisherigen Job/Inbox-Workflow. - `importPatientPlan(payload
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -190,7 +190,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Debug JSON Seite
 
 - Source: `docs/bug-debug/README.md`
-- Areas: debug, qr-patient
+- Areas: debug
 - Lesson: Bei PWA-/Storage-/Service-Worker-Problemen braucht es eine einfache Diagnoseausgabe.
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.
@@ -206,7 +206,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Patient-App iOS/PWA startet leere Basis-App
 
 - Source: `docs/bug-debug/README.md`
-- Areas: parser-textblocks, pdf, qr-patient, scan-camera, tablet-layout
+- Areas: qr-patient
 - Lesson: Home-Screen-Installation oder Favoriten oeffnen teilweise nur die leere Basis-App. Konkreter Patient:innenplan kann beim Start fehlen oder alte Versionen werden zuerst geoeffnet.
 - Caution: Therapeuten-App-Layout, PDF, Parser und Scan nur aendern, wenn explizit noetig. ---
 - Tests: Run the risk-matched KGG battery.
@@ -230,7 +230,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Bugfix-Doku: Mobile Share-Modal faellt in den normalen Handy-Flow
 
 - Source: `docs/bugfixes/mobile-share-modal-css-regression.md`
-- Areas: modal, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, tablet-layout
+- Areas: modal, phone-layout
 - Lesson: Im Handy-Layout (< 760 px) werden die Elemente des Dialogs Therapeuten-App weitergeben sichtbar im normalen Seitenfluss angezeigt: - Ueberschrift Therapeuten-App weitergeben - Hinweis Waehle, was der QR-Code enthalten soll. - Auswahlbuttons Nur App, App + API-Key, Nur API-Key Diese Elemente gehoeren nicht in den normalen Handy-Flow. Sie sollen nur erscheinen
 - Caution: - QR-Core - API-Key-Transfer-Logik - PDF-Core - Parser - Scan-Core - Patient-App-Payload - Plan-State - `.scanHub` / obere Scanbox, da das ein separater UI-Flow-Punkt ist
 - Tests: 1. Viewport 390 x 844 px oeffnen. 2. Pruefen: Therapeuten-App weitergeben und die drei Optionen sind nicht im normalen Handy-Flow sichtbar. 3. Viewport 390 x 844 px: `document.getElementById('kggTherapistShareModal').getBoundingClientRect().height` soll im geschlossenen Zustand 0 oder das Element `display:none` haben. 4. Modal gezielt oeffnen: `openKggTherap
@@ -238,7 +238,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### 2026-06-18 v003a Plan UI Stability Handoff
 
 - Source: `docs/release-handoffs/2026-06-18-v003a-plan-ui-stability.md`
-- Areas: debug, drag-reorder, parser-textblocks, pdf, phone-layout, qr-patient, scan-camera, tablet-layout
+- Areas: general
 - Lesson: Nicht die originale `KGG_GitHub_Update_v003_plan_ui_stability.zip` deployen. Grund: Die originale v003 enthaelt zwar den funktionalen Plan-UI-Stability-Patch, traegt intern aber alte Build-Identitaet: - `<title>` zeigt noch `mini03` - `VERSION` zeigt noch `v399` - `KGG_BUILD_INFO.release` zeigt noch `v399` Das wuerde den vorherigen mini07-Identitaets-Fix zur
 - Caution: - PDF - QR - Patient-App - Scan - Parser - Plan-State - Storage - Tablet-Layout
 - Tests: Phone: - Viewport 390844 oder 400844. - Mindestens zwei Uebungen in den Plan legen. - Uebungskarte antippen: Nur Karte/Planbereich darf reagieren, darunterliegende UI darf nicht nach unten creepen. - Uebung per Griff `` verschieben: Nur Karten im Plan sollen sich bewegen. - Vertikal scrollen: Plan-Karten duerfen nicht flackern. - Swipe links/rechts muss weit
@@ -246,7 +246,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### Release Handoff v007 QR Photo Upload Decode
 
 - Source: `docs/release-handoffs/2026-06-19-v007-qr-photo-upload-decode.md`
-- Areas: debug, parser-textblocks, pdf, qr-patient, scan-camera, tablet-layout
+- Areas: parser-textblocks, qr-patient, scan-camera
 - Lesson: Bereit als GitHub-Update-Patchscript. Keine grosse HTML-Datei muss ueber den Connector hochgeladen werden. Wenn andere Dateien geaendert werden: stoppen. PDF, QR-Erzeugung, Patienten-App, Scan-Kamera, Parser, Android-Wrapper, Tablet-Layout, Plan-State, Storage.
 - Caution: PDF, QR-Erzeugung, Patienten-App, Scan-Kamera, Parser, Android-Wrapper, Tablet-Layout, Plan-State, Storage.
 - Tests: Run the risk-matched KGG battery.
@@ -254,7 +254,7 @@ Generated from the KGG bug/debug history. Load this before proposing or dispatch
 ### KGG Therapie-Cockpit v083 nativer Deep-Link-Handoff
 
 - Source: `docs/release-handoffs/2026-09-09-v083-therapy-cockpit-native-deeplink.md`
-- Areas: debug, parser-textblocks, qr-patient, sync
+- Areas: general
 - Lesson: - Main-Basis fuer diesen aktuellen Lauf: `ef625b87f321b0e8f4cec4980c99a42fa58da0d8` (urspruenglicher Startstand: `58ede321b2896522a660a0c184d7a83ea817e6e4`) - Arbeitsbranch: `codex/therapy-cockpit-v2` - Web-Patches: `kgg-v082-therapy-cockpit`, `kgg-v083-therapy-cockpit-id-guard` - Web-Quelle: `kgg-update/src/patches/v082-therapy-cockpit.html` - ID-Guard: `kg
 - Caution: Keep patch scoped to the requested area.
 - Tests: Run the risk-matched KGG battery.

@@ -37,7 +37,7 @@
     },
     {
       "path": "docs/kgg-custom-gpt-knowledge-safety.md",
-      "sha256": "7772186e720bf2335223a7591853a1c3a1806ad22f2a25c7681c2fa0a5515da8"
+      "sha256": "28f58cfdfe8795200fdd187f38787704aa44f23f835de5d7153d2effb704ed3e"
     },
     {
       "path": "release-pipeline/kgg_ui_lab_contract.py",
@@ -177,7 +177,7 @@
     },
     {
       "path": "docs/kgg-custom-gpt-resource-manifest.json",
-      "sha256": "e643f27502e7c48d8f54127f8f0c82bf42f3f6f69addfcda4330e4c3e848f349"
+      "sha256": "b8f615c95b2ea2a6acbc8727c6b76c4a9e927af4c8d98241da5534feed05ec14"
     },
     {
       "path": "release-pipeline/test_kgg_admin_editor_sync_action_surface.py",
