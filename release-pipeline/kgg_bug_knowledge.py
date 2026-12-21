@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -15,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX_PATH = ROOT / "docs" / "kgg-gpt-bug-index.json"
 LESSONS_PATH = ROOT / "docs" / "kgg-gpt-bug-lessons.md"
 PATTERNS_PATH = ROOT / "docs" / "kgg-gpt-patch-patterns.md"
+# Optional area suggestions from the local Qwen model (written on Kayus' PC by
+# kgg_bug_areas_qwen.py). The keyword areas stay the fallback: a suggestion is
+# only used while the switch is on and the record text is unchanged.
+SUGGESTED_AREAS_PATH = ROOT / "docs" / "kgg-gpt-bug-areas-suggested.json"
 
 SOURCE_DIRS = [
     ROOT / "docs" / "bug-debug",
@@ -237,6 +242,38 @@ def classify(text: str) -> list[str]:
     return sorted(set(areas)) or ["general"]
 
 
+def record_text_hash(record: dict[str, Any]) -> str:
+    text = "\n".join([record.get("title", ""), record.get("symptom", ""), record.get("cause", "")])
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def load_suggestions(path: Path = SUGGESTED_AREAS_PATH) -> dict[str, Any]:
+    if not path.exists():
+        return {"enabled": False, "records": {}}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("records", {}), dict):
+        raise RuntimeError(f"{path.relative_to(ROOT)} is malformed.")
+    return data
+
+
+def apply_suggestions(records: list[dict[str, Any]], suggestions: dict[str, Any]) -> None:
+    """Add Qwen area suggestions; keyword areas stay as fallback and are never removed."""
+    if not suggestions.get("enabled"):
+        return
+    known = set(AREA_KEYWORDS) | {"general"}
+    for record in records:
+        entry = suggestions.get("records", {}).get(record["id"])
+        if not isinstance(entry, dict) or entry.get("hash") != record_text_hash(record):
+            continue
+        areas = sorted({area for area in entry.get("areas", []) if area in known})
+        if areas:
+            record["areas_suggested"] = areas
+
+
+def effective_areas(record: dict[str, Any]) -> list[str]:
+    return record.get("areas_suggested") or record.get("areas", [])
+
+
 def summarize_record(path: Path, title: str, body: str) -> dict[str, Any]:
     section_map = sections(body)
     body_text = ascii_clean(body)
@@ -273,7 +310,9 @@ def build_records() -> list[dict[str, Any]]:
             record = summarize_record(path, title, body)
             if record["symptom"] or record["fix_pattern"] or record["do_not_touch"]:
                 records.append(record)
-    return sorted(records, key=lambda item: (item["source_path"], item["title"]))
+    records = sorted(records, key=lambda item: (item["source_path"], item["title"]))
+    apply_suggestions(records, load_suggestions())
+    return records
 
 
 def render_index(records: list[dict[str, Any]]) -> str:
@@ -312,7 +351,7 @@ def render_lessons(records: list[dict[str, Any]]) -> str:
         summary = record.get("symptom") or record.get("fix_pattern") or "See source."
         caution = record.get("do_not_touch") or record.get("risks") or "Keep patch scoped to the requested area."
         tests = record.get("tests") or "Run the risk-matched KGG battery."
-        areas = ", ".join(record.get("areas", []))
+        areas = ", ".join(effective_areas(record))
         lines.extend(
             [
                 f"### {record['title']}",
@@ -359,7 +398,7 @@ def render_patterns(records: list[dict[str, Any]]) -> str:
         "sync": "Run sync regression when sync, bank, package or peer behavior is touched.",
         "debug": "Debug output must stay internal and never become patient-facing output.",
     }
-    seen_areas = sorted({area for record in records for area in record.get("areas", [])})
+    seen_areas = sorted({area for record in records for area in effective_areas(record)})
     lines.extend(["## Area Test Hints", ""])
     for area in seen_areas:
         hint = area_tests.get(area, "Use the risk-matched KGG test battery and keep unrelated features unchanged.")

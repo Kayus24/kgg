@@ -1,0 +1,253 @@
+{
+  "enabled": true,
+  "model": "Qwen3.6-35B-A3B",
+  "records": {
+    "docs-bug-debug-2026-06-18-phone-gesture-identity-autoupdate-md-2026-06-18-phone-gesten-fix-mini07-identitaets-fix-auto-update-handoff": {
+      "hash": "0ee7974b833259ab",
+      "areas": [
+        "drag-reorder",
+        "phone-layout"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-06-19-phone-admin-banner-hide-md-buglog-phone-admin-datei-banner-ausblenden": {
+      "hash": "292ec2879840bbf0",
+      "areas": [
+        "phone-layout"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-06-19-qr-photo-upload-decode-md-patchlog-v007-qr-scan-aus-fotodatenbank-reparieren": {
+      "hash": "d85a05c06486195a",
+      "areas": [
+        "scan-camera"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-06-20-v011-tablet-layout-cache-rollback-md-2026-06-20-v011-tablet-layout-nach-rollback-weiter-kaputt-wegen-versioncode-cache": {
+      "hash": "ab6f2045fda1f7bc",
+      "areas": [
+        "tablet-layout"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-07-03-custom-gpt-payload-schema-path-md-custom-gpt-payload-schema-alter-v1-pfad-statt-modularer-v2-payload": {
+      "hash": "7fe201c0766297b3",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-07-03-custom-gpt-preview-gate-lessons-md-custom-gpt-preview-gate-lessons": {
+      "hash": "86f2c0d961fc4de5",
+      "areas": [
+        "general",
+        "tablet-layout"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-07-29-preview-marker-default-branch-drift-md-2026-07-29-preview-marker-und-default-branch-drift": {
+      "hash": "0aa8a7d9791da258",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-01-webview-camera-cross-app-qr-md-webview-kamera-und-cross-app-qr-brauchen-reale-vertragsbelege": {
+      "hash": "c38ee8222881afdf",
+      "areas": [
+        "qr-patient",
+        "scan-camera"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-02-patient-camera-crop-coordination-404-md-patient-kamera-wirkt-gezoomt-und-gpt-stoppt-an-koordinations-404": {
+      "hash": "66d1ae92d8eaa04c",
+      "areas": [
+        "general",
+        "qr-patient",
+        "scan-camera"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-02-patient-preview-first-load-modules-md-patient-first-load-modules": {
+      "hash": "1c2e2b28599ed408",
+      "areas": [
+        "qr-patient",
+        "sync"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-13-custom-gpt-answer-turn-editor-drift-md-2026-08-13-custom-gpt-antwortzug-reaktivierung-und-editor-action-drift": {
+      "hash": "5d1919805e8c1829",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-20-ticket-queue-row1-handoff-md-kgg-ticket-queue-reihe-1-testuebergabe": {
+      "hash": "3ec188ee6a61e5c1",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-21-codex-chat-start-prompts-md-kurze-startprompts-fuer-neue-codex-chats": {
+      "hash": "ec5e7abdf222c6b9",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-21-codex-continuation-gpt-sync-md-codex-fortsetzung-custom-gpt-synchronisierung": {
+      "hash": "44178401f18dc15b",
+      "areas": [
+        "sync"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-21-codex-continuation-pdf-md-codex-fortsetzung-pdf-ticket-012": {
+      "hash": "935974acb45dce88",
+      "areas": [
+        "pdf"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-21-codex-continuation-qr-device-md-codex-fortsetzung-qr-device-variance-ticket-032": {
+      "hash": "a509cae9dfe84402",
+      "areas": [
+        "qr-patient",
+        "scan-camera"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-21-real-device-acceptance-handoff-md-kgg-realgeraete-abnahme-ticket-session-1": {
+      "hash": "3fe361b7e7a6a45b",
+      "areas": [
+        "general",
+        "qr-patient"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-08-22-ticket-backlog-and-live-tests-md-2026-08-22-kgg-ticket-backlog-und-live-test-merkliste": {
+      "hash": "f2f2eac897de4ca8",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-09-09-admin-beta-release-promotion-gap-md-kgg-ticket-source-merge-wird-nicht-automatisch-in-der-admin-beta-sichtbar": {
+      "hash": "2e8f409d446c99dc",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-10-08-patient-numpad-flicker-proxy-compositor-md-patienten-app-kg-wdh-flackern-beim-feldwechsel-ursache-und-loesung": {
+      "hash": "b10373024fee8632",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-10-14-patient-import-session-values-md-planimport-und-werte-der-letzten-trainingseinheit": {
+      "hash": "e0c7da17b4ddf8c6",
+      "areas": [
+        "parser-textblocks",
+        "qr-patient"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-2026-10-27-cockpit-qr-link-workflow-md-patienten-qr-scantext-und-cockpit-link-ohne-auto-oeffnung": {
+      "hash": "a7826d0d2ef3c034",
+      "areas": [
+        "qr-patient",
+        "scan-camera"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-readme-md-debug-json-seite": {
+      "hash": "7ceb9aeb20354731",
+      "areas": [
+        "debug"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-readme-md-drag-drop-reorder-hitbox": {
+      "hash": "13c11fa9ca839625",
+      "areas": [
+        "drag-reorder",
+        "phone-layout",
+        "tablet-layout"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-readme-md-patient-app-ios-pwa-startet-leere-basis-app": {
+      "hash": "46061a6979a77198",
+      "areas": [
+        "qr-patient"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-readme-md-tablet-handy-layout-grenze-759-760-px": {
+      "hash": "a53c28ea20f3c0ac",
+      "areas": [
+        "phone-layout",
+        "tablet-layout"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bug-debug-readme-md-v389-textfeld-jitter-diagnostik": {
+      "hash": "8c1f2241a715c15d",
+      "areas": [
+        "debug"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-bugfixes-mobile-share-modal-css-regression-md-bugfix-doku-mobile-share-modal-faellt-in-den-normalen-handy-flow": {
+      "hash": "e4b3fcf6ad38354d",
+      "areas": [
+        "modal",
+        "phone-layout"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-changelog-therapist-app-md-therapeuten-app-changelog": {
+      "hash": "5c93236f0a8d007d",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-release-handoffs-2026-06-18-v003a-plan-ui-stability-md-2026-06-18-v003a-plan-ui-stability-handoff": {
+      "hash": "e0f1238177a4fe9d",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-release-handoffs-2026-06-19-v007-qr-photo-upload-decode-md-release-handoff-v007-qr-photo-upload-decode": {
+      "hash": "e6131e91b746756f",
+      "areas": [
+        "parser-textblocks",
+        "qr-patient",
+        "scan-camera"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-release-handoffs-2026-09-09-v083-therapy-cockpit-native-deeplink-md-kgg-therapie-cockpit-v083-nativer-deep-link-handoff": {
+      "hash": "fc2dbdf3386854f8",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    },
+    "docs-versionslog-md-versionslog": {
+      "hash": "edcfbd8df3b9ca77",
+      "areas": [
+        "general"
+      ],
+      "date": "2026-12-21"
+    }
+  }
+}
