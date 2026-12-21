@@ -42,6 +42,13 @@ class SuggestionTests(unittest.TestCase):
     def test_parse_areas(self):
         self.assertEqual(q.parse_areas('x {"bereiche": ["pdf", "nope", "debug", "sync", "modal"]}'), ["pdf", "debug", "sync"])
         self.assertEqual(q.parse_areas("kaputt"), [])
+        self.assertEqual(q.parse_areas('{"bereiche": null}'), [])
+        self.assertEqual(q.parse_areas('{"bereiche": [["pdf"]]}'), [])
+        self.assertEqual(q.parse_areas('["pdf"]'), [])
+
+    def test_slow_or_failing_model_call_returns_empty(self):
+        self.assertEqual(q.ask_with_timeout(lambda p: __import__("time").sleep(2) or "x", "p", 0.1), "")
+        self.assertEqual(q.ask_with_timeout(lambda p: 1 / 0, "p", 1), "")
 
     def test_update_asks_only_new_or_changed_records(self):
         recs = [record(), record(id="r2", title="Neu")]

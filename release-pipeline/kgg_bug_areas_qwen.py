@@ -19,6 +19,7 @@ The helper module must provide qwen_fragen(prompt) -> str and may provide stop_s
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime as dt
 import importlib.util
 import json
@@ -73,10 +74,24 @@ def prompt_for(record: dict[str, Any]) -> str:
 def parse_areas(answer: str) -> list[str]:
     match = re.search(r"\{.*\}", answer or "", re.S)
     try:
-        areas = json.loads(match.group(0))["bereiche"] if match else []
-    except (ValueError, KeyError, TypeError):
+        areas = json.loads(match.group(0)).get("bereiche") if match else []
+    except (ValueError, AttributeError):
         areas = []
-    return [area for area in areas if area in AREA_HINTS][:3]
+    if not isinstance(areas, list):
+        return []
+    return [area for area in areas if isinstance(area, str) and area in AREA_HINTS][:3]
+
+
+def ask_with_timeout(ask: Callable[[str], str], prompt: str, seconds: float) -> str:
+    """Return "" when the model call fails or exceeds the limit (record falls back to keywords)."""
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(ask, prompt)
+    try:
+        return future.result(timeout=seconds) or ""
+    except Exception:  # timeout or helper error
+        return ""
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
 
 def raw_records() -> list[dict[str, Any]]:
@@ -119,7 +134,8 @@ def update(path: Path, ask: Callable[[str], str], model: str, today: str, budget
             stats["skipped_budget"] += 1
             continue
         stats["asked"] += 1
-        areas = parse_areas(ask(prompt_for(record)))
+        limit = min(MAX_SECONDS_PER_RECORD, max(1.0, budget - (time.monotonic() - started)))
+        areas = parse_areas(ask_with_timeout(ask, prompt_for(record), limit))
         if not areas:
             stats["failed"] += 1
             data["records"].pop(record["id"], None)
