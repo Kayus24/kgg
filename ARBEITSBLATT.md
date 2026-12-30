@@ -55,3 +55,13 @@
 ## Gegenprüfung
 
 Claude Code hat in den Leseaufträgen `kgg-review-20261228-02`, `03`, `04`, `05`, `07`, `08`, `09` und `10` die Proben geprüft. Eingearbeitet sind unter anderem der gespeicherte Plan vor und nach Abschluss, Messwerte statt bloßer Vorgaben im Vergleich, verspätete Aktivierung, getrennte Bildspeicher, Sperren, Konflikte und das Schreibjournal. Weitere Befunde führten zum Abgleich des Google-Skripts, zur Bindung der Berichte an ihre Eingaben und zu ergänzenden Prüfungen der Medien und Offline-Dateien im Gerätepaket. Anfragen am Nutzungslimit zählen nicht als Nachweis.
+
+## Claude-Korrekturen 30.12.2026 (Branch `claude/kgg-vier-korrekturen-20261230`)
+
+Freigabe Max/Kayus am 30.12. („Ja zu den Korrekturvorschlägen“). Eigener Arbeitsbaum `C:\src\kgg-worktrees\kgg-20261230-claude-fixes`, Basis = Codex-Stand dieses Blatts (Commit `9c1b61fb`). Der Codex-Arbeitsbaum blieb unverändert. Nur lokal, kein Push und kein Release.
+
+- **Erster Offline-Neustart** · `patient-set-k2-inline-editor.js?v=patient-k2-inline-field-v1` in `APP_ASSETS` und in die Netz-zuerst-Liste des Service Workers aufgenommen. `kgg_patient_offline_compare.cjs firstRestart` vorher rot, jetzt in Chromium und WebKit grün.
+- **PAT-LANG-001** · Die kompakte Einheitenanzeige (`patient-set-compact-view.js`) übersetzt jetzt Stufe/level und Stufe/Watt. `kgg_patient_language_compare.cjs labels` in beiden Browsern grün.
+- **PAT-UNIT-006** · Lange Einheit rutscht nur dann unter die Zahl, wenn sie die Zahl sonst überdecken würde (Messung pro Feld, ResizeObserver). Bei „Theraband-Stufe“ passiert das auch bei 390 px, weil der alte Aufbau dort ebenfalls 5 px überlappte. Übliche Einheiten wie kg/Wdh bleiben unverändert. `widthCheck` prüft jetzt horizontale oder vertikale Trennung, neuer Test `widthNormal` prüft den unveränderten Normalfall. Beide Browser grün.
+- **Drehung Cockpit** · `v092-cockpit-live-edit` misst die Telefon-Entscheidung nach einem Resize nach 160 und 480 ms erneut und hört zusätzlich auf matchMedia und visualViewport. `kgg_cockpit_two_scroll_smoke.cjs` jetzt in Chromium und WebKit grün. Cockpit bleibt v156, neue SHA-256 `1b8a5665753dfc2c`.
+- **Offen** · Test auf einem echten iPad/iPhone. WebKit unter Windows ist nicht Safari. Versionsnummern wurden nicht erhöht.
