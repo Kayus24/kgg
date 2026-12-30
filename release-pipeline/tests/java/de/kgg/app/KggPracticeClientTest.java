@@ -95,21 +95,27 @@ public final class KggPracticeClientTest {
                 .put("scopes", new JSONArray().put("exerciseBank")).put("exportedAt", "2026-12-30T12:00:00.000Z").put("roomId", room).put("privacy", privacy)
                 .put("origin", new JSONObject().put("deviceId", "tablet-a").put("therapistId", "tablet-a").put("displayName", "x").put("roomId", room))
                 .put("exerciseBank", new JSONArray().put(new JSONObject().put("id", "ex1").put("name", "Rückenübung")))
-                .put("packages", new JSONArray()).put("tombstones", new JSONObject().put("exerciseBank", new JSONArray()));
+                .put("packages", new JSONArray()).put("tombstones", new JSONObject().put("exerciseBank", new JSONArray().put(
+                        new JSONObject().put("id", "ex2").put("deleted", true).put("updatedAt", "1970-01-01T00:00:00.000Z"))));
+        String entry = id + ".tablet-a";
         check(drive(anna, "driveList", "", "").getJSONArray("documents").length() == 0, "folder not empty");
-        refuses("not_found", anna, "driveRead", "tablet-a", "");
+        refuses("not_found", anna, "driveRead", entry, "");
         drive(anna, "driveWrite", "tablet-a", document.toString());
         refuses("invalid_payload", anna, "driveWrite", "tablet-b", document.toString());
         refuses("invalid_payload", anna, "driveWrite", "tablet-a", new JSONObject(document.toString()).put("patients", new JSONArray()).toString());
         JSONObject listed = drive(admin, "driveList", "", "").getJSONArray("documents").getJSONObject(0);
-        check("tablet-a".equals(listed.getString("id")) && listed.getString("sha256").length() == 64, "unexpected list " + listed);
-        JSONObject shared = drive(admin, "driveRead", "tablet-a", "").getJSONObject("document");
+        check(entry.equals(listed.getString("id")) && !listed.getBoolean("mayDelete") && listed.getString("sha256").length() == 64, "unexpected list " + listed);
+        JSONObject shared = drive(admin, "driveRead", entry, "").getJSONObject("document");
+        check(shared.getJSONObject("tombstones").getJSONArray("exerciseBank").length() == 0, "deletion without permission reaches others");
+        call(admin, 200, "POST", "/v1/admin/accounts/" + id + "/delete-right", new JSONObject().put("allowed", true));
+        call(admin, 200, "GET", "/v1/me", null);
+        check(drive(admin, "driveRead", entry, "").getJSONObject("document").getJSONObject("tombstones").getJSONArray("exerciseBank").length() == 1, "permitted deletion lost");
         check("Rückenübung".equals(shared.getJSONArray("exerciseBank").getJSONObject(0).getString("name")), "umlauts lost");
         document.getJSONArray("exerciseBank").getJSONObject(0).put("name", "Beinübung");
         post(google + "/test/end-keys"); // Google ended the key early: the app fetches a new one by itself.
         drive(anna, "driveWrite", "tablet-a", document.toString());
         check(drive(anna, "driveList", "", "").getJSONArray("documents").length() == 1, "update made a second file");
-        check(drive(admin, "driveRead", "tablet-a", "").toString().contains("Beinübung"), "update lost");
+        check(drive(admin, "driveRead", entry, "").toString().contains("Beinübung"), "update lost");
 
         anna.configure(address, fingerprint);
         check(anna.status().getBoolean("signedIn"), "same computer must keep the login");

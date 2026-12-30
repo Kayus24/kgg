@@ -54,6 +54,10 @@ async function device(browser,html,viewport,java){
   return {page,context,side,traffic,errors,load,click,says,shot,
     scan:link=>page.evaluate(raw=>window.KGGScan.handleQrRaw(raw,'test'),link),
     sync:()=>page.evaluate(()=>window.KGGPractice.sync()),
+    remove:name=>page.evaluate(label=>{
+      const sync=window.KGGNativeExerciseSync,doc=sync.build(),{id}=doc.exerciseBank.find(item=>item.name===label);
+      return sync.mergeTransport({...doc,origin:{...doc.origin,deviceId:'test-remove'},exerciseBank:[],mediaBlobs:[],tombstones:{exerciseBank:[{id,deleted:true,updatedAt:'1970-01-01T00:00:00.000Z'}]}},{allowUnfollowed:true});
+    },name),
     names:()=>page.evaluate(()=>window.KGGNativeExerciseSync.build().exerciseBank.map(item=>item.name)),
     add:name=>page.evaluate(label=>window.KGGSharedBank.merge({exercises:[{id:'test-'+label.length,name:label,sets:3,unit:'Wdh.',weightUnit:'kg',updatedAt:new Date().toISOString()}]}),name)};
 }
@@ -114,8 +118,10 @@ async function main(){
     await setup.waitForSelector('#qr svg');
     if(shots)await setup.screenshot({path:path.join(shots,'0a-drive-verbinden.png')});
     await setup.setInputFiles('[name=client]',{name:'client.json',mimeType:'application/json',buffer:Buffer.from('{"installed":{"client_id":"test.apps.googleusercontent.com","client_secret":"test-secret"}}')});
-    await setup.click('text=Datei übernehmen');await setup.click('text=Mit Google anmelden');
-    await setup.getByText('Google Drive ist verbunden').waitFor();await setup.waitForSelector('#qr svg');
+    await setup.click('text=Datei übernehmen');
+    await setup.setInputFiles('[name=client]',{name:'reader.json',mimeType:'application/json',buffer:Buffer.from(await (await fetch(GOOGLE+'/test/reader.json')).text())});
+    await setup.click('text=Datei übernehmen');await setup.click('a:text("Mit Google anmelden")');
+    await setup.getByText('praxis@example.com').waitFor();await setup.click('text=Löschsperre prüfen');await setup.getByText('Alles in Ordnung').waitFor();if(shots)await setup.screenshot({path:path.join(shots,'0b-drive-geprueft.png')});await setup.waitForSelector('#qr svg');
     const link=(await setup.locator('#link option').evaluateAll(items=>items.map(item=>item.value))).find(value=>value.includes('#a='+address+':'))
       ||(await setup.locator('#link').inputValue()).replace(/#a=[^&]+/,'#a='+address+':8787');
     if(shots)await setup.screenshot({path:path.join(shots,'0-qr-am-computer.png')});
@@ -169,6 +175,16 @@ async function main(){
     await anna.sync();await admin.sync();
     assert(![...anna.traffic,...admin.traffic].some(item=>/driveRead|driveWrite/.test(item)),'unchanged libraries must not be sent again: '+[...anna.traffic,...admin.traffic]);
 
+    // Deleting: at first only on the own device, for everyone once Kayus allows it.
+    await anna.remove('Praxis Testübung Admin');await anna.sync();await admin.sync();
+    assert(!(await anna.names()).includes('Praxis Testübung Admin'),'colleague can clean up the own device');
+    assert((await admin.names()).includes('Praxis Testübung Admin'),'a deletion without permission must stay on the own device');
+    await admin.click('Löschen für alle: gesperrt');await admin.says('Anna darf Übungen jetzt für alle löschen.');await admin.shot('9-loeschrecht');
+    await admin.sync();
+    assert(!(await admin.names()).includes('Praxis Testübung Admin'),'a permitted deletion must reach the others');
+    await admin.click('Löschen für alle: erlaubt');await admin.says('Anna kann Übungen nur noch auf dem eigenen Gerät löschen.');
+    await admin.add('Praxis Testübung Admin Zwei');await admin.sync();await anna.sync();
+
     await admin.click('Zugriff beenden');await admin.click('Wirklich beenden?');await admin.says('Anna hat keinen Zugriff mehr.');
     await admin.add('Nach dem Entzug!');await admin.sync();
     await anna.sync();await anna.says('Dein Zugriff wurde beendet.');
@@ -181,10 +197,11 @@ async function main(){
     assert((await anna.names()).includes('Nach dem Entzug!'),'login and access must survive a restart');
     server.kill();await new Promise(done=>server.once('exit',done));
     await inGoogle();await anna.add('Ohne Praxis-Computer geteilt');await anna.sync();
-    assert((await inGoogle()).some(item=>item.startsWith('PUT ')),'exercises must go straight to Drive while the key is valid');
+    const direct=await inGoogle();
+    assert(direct.some(item=>item.startsWith('GET /drive/v3/files'))&&!direct.some(item=>!item.startsWith('GET ')),'without the practice computer the phone can read but not write: '+direct);
     assert(!JSON.stringify(await anna.page.evaluate(()=>({...localStorage}))).includes('test-key-'),'the Drive key must stay out of web storage');
     await anna.page.locator('#kggPracticeOpen').scrollIntoViewIfNeeded({timeout:3000});await anna.shot('8-knopf-handy');await anna.page.locator('#kggPracticeOpen').click({timeout:4000});await anna.says('Der Praxis-Computer ist nicht erreichbar.');await anna.shot('7-nicht-erreichbar');
-    assert((await anna.names()).includes('Praxis Testübung Admin'),'loaded exercises must stay usable outside the practice');
+    assert((await anna.names()).includes('Praxis Testübung Admin Zwei'),'loaded exercises must stay usable outside the practice');
     server=spawn(program,['-data',path.join(work,'data'),'-test-google',GOOGLE],{stdio:'ignore'});await anna.page.waitForTimeout(800);
     await anna.sync();await anna.says('Übungen zuletzt abgeglichen');await admin.sync();
     assert((await admin.names()).includes('Ohne Praxis-Computer geteilt'),'admin must receive it from Drive');

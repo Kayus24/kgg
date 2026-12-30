@@ -291,13 +291,15 @@ func (f *fixture) connectGoogle() *fakegoogle.Google {
 	if err := f.server.drive.useTestGoogle(server.URL); err != nil {
 		f.t.Fatal(err)
 	}
-	var form bytes.Buffer
-	writer := multipart.NewWriter(&form)
-	part, _ := writer.CreateFormFile("client", "client.json")
-	part.Write([]byte(testClient))
-	writer.Close()
-	if got := f.setup("POST", "/google/client", writer.FormDataContentType(), form.Bytes()); got.Code != 303 {
-		f.t.Fatalf("client file: %d %s", got.Code, got.Body)
+	for _, content := range [][]byte{[]byte(testClient), google.ReaderFile()} {
+		var form bytes.Buffer
+		writer := multipart.NewWriter(&form)
+		part, _ := writer.CreateFormFile("client", "client.json")
+		part.Write(content)
+		writer.Close()
+		if got := f.setup("POST", "/google/client", writer.FormDataContentType(), form.Bytes()); got.Code != 303 {
+			f.t.Fatalf("client file: %d %s", got.Code, got.Body)
+		}
 	}
 	browser := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	answer, err := browser.Get(f.setup("GET", "/google/start", "", nil).Header().Get("Location"))
@@ -353,8 +355,8 @@ func TestOnlyApprovedAccountsGetTheDriveKey(t *testing.T) {
 		f.want(403, "not_approved", "GET", "/v1/drive", anna, nil)
 	}
 	f.server.drive.config.RefreshToken = "widerrufen"
-	f.server.drive.key = ""
-	f.want(503, "drive_not_connected", "GET", "/v1/drive", admin, nil)
+	f.server.drive.owner = accessKey{}
+	f.want(503, "drive_not_connected", "POST", "/v1/drive/upload", admin, object{"device": "tablet"})
 }
 
 func TestGoogleSetup(t *testing.T) {
@@ -366,7 +368,7 @@ func TestGoogleSetup(t *testing.T) {
 			t.Fatalf("%s accepted", base)
 		}
 	}
-	if drive.setClient([]byte(`{"web":{"client_id":"a.apps.googleusercontent.com","client_secret":"x"}}`)) == nil {
+	if drive.setFile(context.Background(), []byte(`{"web":{"client_id":"a.apps.googleusercontent.com","client_secret":"x"}}`)) == nil {
 		t.Fatal("wrong client type accepted")
 	}
 	if got := f.setup("GET", driveCallback+"?state=&code=test-code", "", nil); got.Code == 303 {
@@ -434,5 +436,72 @@ func TestExerciseBackupIsOutOfReachForPhones(t *testing.T) {
 	raw, _ := os.ReadFile(filepath.Join(saved, "kgg_tablet-a.json"))
 	if len(files) != 1 || string(raw) != "a" {
 		t.Fatalf("unexpected backup %v %q", files, raw)
+	}
+}
+
+func TestPhonesCanOnlyWriteTheirOwnFile(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	admin := f.adminToken()
+	google := f.connectGoogle()
+	anna, annaID := f.register("Anna")
+	f.want(403, "not_approved", "POST", "/v1/drive/upload", anna, object{"device": "handy"})
+	f.setStatus(admin, annaID, statusApproved)
+	for _, device := range []string{"", "../x", "a/b", strings.Repeat("a", 97)} {
+		f.want(400, "bad_request", "POST", "/v1/drive/upload", anna, object{"device": device})
+	}
+	upload := func(token, content string) {
+		slot := f.want(200, "", "POST", "/v1/drive/upload", token, object{"device": "handy"})["uploadUrl"].(string)
+		for _, want := range []int{200, 404} { // Each address takes one upload.
+			if status, _, err := f.server.drive.send(context.Background(), "", "PUT", slot, []byte(content)); err != nil || status != want {
+				t.Fatalf("upload: %d %v", status, err)
+			}
+		}
+	}
+	upload(anna, "anna")
+	upload(admin, "kayus") // The same device name must not reach the file of another account.
+	upload(anna, "anna 2")
+	contents := map[string]string{}
+	for _, file := range google.Files {
+		if file.Parent != "" {
+			contents[file.Name] = string(file.Content)
+		}
+	}
+	if len(contents) != 2 || contents["kgg_"+annaID+".handy.json"] != "anna 2" {
+		t.Fatalf("unexpected files %v", contents)
+	}
+	if message := f.setup("POST", "/google/check", "", nil).Body.String(); !strings.Contains(message, "Alles in Ordnung") {
+		t.Fatal(message)
+	}
+	google.LetReaderWrite = true
+	if message := f.setup("POST", "/google/check", "", nil).Body.String(); !strings.Contains(message, "Die Sperre greift nicht") {
+		t.Fatal(message)
+	}
+	for name := range google.Files {
+		if strings.Contains(google.Files[name].Name, "pruefung") {
+			t.Fatal("test file left behind")
+		}
+	}
+}
+
+func TestDeletingForEveryoneNeedsPermission(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	admin := f.adminToken()
+	anna, annaID := f.register("Anna")
+	f.setStatus(admin, annaID, statusApproved)
+	right := "/v1/admin/accounts/" + annaID + "/delete-right"
+	deleters := func() int { return len(f.want(200, "", "GET", "/v1/me", anna, nil)["deleters"].([]any)) }
+	if deleters() != 1 {
+		t.Fatal("only the admin may delete at first")
+	}
+	f.want(403, "admin_only", "POST", right, anna, object{"allowed": true})
+	f.want(200, "", "POST", right, admin, object{"allowed": true})
+	if deleters() != 2 {
+		t.Fatal("permission not effective")
+	}
+	f.want(200, "", "POST", right, admin, object{"allowed": false})
+	if deleters() != 1 {
+		t.Fatal("permission not withdrawn")
 	}
 }

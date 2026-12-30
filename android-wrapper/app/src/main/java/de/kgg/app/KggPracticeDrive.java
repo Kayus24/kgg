@@ -12,22 +12,27 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Reads and writes the shared exercises directly in Google Drive. The key comes
- * from the practice computer, ends after about an hour and stays in memory.
+ * from the practice computer, can only read, ends after about an hour and stays in memory.
  */
 final class KggPracticeDrive {
     static final String GOOGLE = "https://www.googleapis.com";
-    private static final Pattern NAME = Pattern.compile("kgg_([A-Za-z0-9._-]{1,96})\\.json");
+    private static final Pattern NAME = Pattern.compile("kgg_(([a-f0-9]{24})\\.([A-Za-z0-9._-]{1,96}))\\.json");
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,200}");
 
-    /** Asks the practice computer for {"driveKey","folderId","validSeconds"}. */
-    interface KeySource { JSONObject fetch(String refusedKey) throws Exception; }
+    interface KeySource {
+        /** {"driveKey","folderId","validSeconds"} from the practice computer. */
+        JSONObject fetch(String refusedKey) throws Exception;
+        String uploadSlot(String device) throws Exception;
+    }
 
     private static final class KeyRefused extends IOException { KeyRefused() { super("drive_failed"); } }
     private interface Work<T> { T run() throws Exception; }
@@ -35,10 +40,18 @@ final class KggPracticeDrive {
     private final String base;
     private final KeySource source;
     private final Map<String, String> files = new LinkedHashMap<>();
+    private Set<String> deleters = new HashSet<>();
     private String key = "", folder = "";
     private long ends;
 
     KggPracticeDrive(String base, KeySource source) { this.base = base; this.source = source; }
+
+    /** Accounts whose deleted exercises count for everyone. The practice computer names the files, so the owner is certain. */
+    void allowDeleting(JSONArray accounts) {
+        Set<String> next = new HashSet<>();
+        for (int i = 0; accounts != null && i < accounts.length(); i++) next.add(accounts.optString(i));
+        deleters = next;
+    }
 
     void forgetKey() { key = ""; folder = ""; files.clear(); }
 
@@ -61,7 +74,7 @@ final class KggPracticeDrive {
         if (next.equals(previous)) loadFiles();
     }
 
-    /** {"documents":[{"id":device,"sha256":…}]}; the newest file wins if a name exists twice. */
+    /** {"documents":[{"id":"account.device","sha256":…,"mayDelete":…}]}; the newest file wins if a name exists twice. */
     JSONObject list() throws Exception {
         return withKey(() -> new JSONObject().put("documents", loadFiles()));
     }
@@ -69,7 +82,7 @@ final class KggPracticeDrive {
     private JSONArray loadFiles() throws Exception {
         String query = "'" + folder + "' in parents and trashed = false";
         JSONArray found = json(send("GET", base + "/drive/v3/files?pageSize=1000&orderBy=" + encode("modifiedTime desc")
-                + "&fields=" + encode("files(id,name,size,sha256Checksum)") + "&q=" + encode(query), null)).getJSONArray("files");
+                + "&fields=" + encode("files(id,name,sha256Checksum)") + "&q=" + encode(query), null)).getJSONArray("files");
         JSONArray documents = new JSONArray();
         files.clear();
         for (int i = 0; i < found.length(); i++) {
@@ -77,37 +90,32 @@ final class KggPracticeDrive {
             Matcher name = NAME.matcher(file.optString("name"));
             if (!name.matches() || files.containsKey(name.group(1)) || !ID.matcher(file.getString("id")).matches()) continue;
             files.put(name.group(1), file.getString("id"));
-            documents.put(new JSONObject().put("id", name.group(1)).put("sha256", file.optString("sha256Checksum")).put("size", file.optLong("size")));
+            documents.put(new JSONObject().put("id", name.group(1)).put("sha256", file.optString("sha256Checksum")).put("mayDelete", deleters.contains(name.group(2))));
         }
         return documents;
     }
 
-    /** Others can write to the folder, so every document passes the same check as before an upload. */
-    JSONObject read(String device) throws Exception {
+    /** Every document passes the same check as before an upload. */
+    JSONObject read(String entry) throws Exception {
         return withKey(() -> {
-            if (!files.containsKey(device)) loadFiles();
-            String file = files.get(device);
+            if (!files.containsKey(entry)) loadFiles();
+            String file = files.get(entry);
             if (file == null) throw new IOException("not_found");
-            byte[] raw = send("GET", base + "/drive/v3/files/" + file + "?alt=media", null).body;
-            return new JSONObject().put("document", checked(new String(raw, StandardCharsets.UTF_8), device));
+            byte[] raw = send("GET", base + "/drive/v3/files/" + file + "?alt=media", null);
+            int split = entry.indexOf('.');
+            JSONObject document = checked(new String(raw, StandardCharsets.UTF_8), entry.substring(split + 1));
+            if (!deleters.contains(entry.substring(0, split))) document.put("tombstones", new JSONObject().put("exerciseBank", new JSONArray()));
+            return new JSONObject().put("document", document);
         });
     }
 
+    /** The upload address takes only the file of this account and device, so no key is needed or sent. */
     JSONObject write(String device, String payload) throws Exception {
         checked(payload, device);
-        byte[] content = payload.getBytes(StandardCharsets.UTF_8);
-        return withKey(() -> {
-            loadFiles();
-            String file = files.get(device);
-            JSONObject about = new JSONObject();
-            if (file == null) about.put("name", "kgg_" + device + ".json").put("parents", new JSONArray().put(folder));
-            // Only the resumable upload takes more than 5 MB.
-            Answer start = send(file == null ? "POST" : "PATCH", base + "/upload/drive/v3/files" + (file == null ? "" : "/" + file)
-                    + "?uploadType=resumable", about.toString().getBytes(StandardCharsets.UTF_8));
-            if (start.location == null || !start.location.startsWith(base + "/")) throw new IOException("invalid_answer");
-            send("PUT", start.location, content);
-            return new JSONObject().put("ok", true);
-        });
+        String slot = source.uploadSlot(device);
+        if (!slot.startsWith(base + "/upload/")) throw new IOException("invalid_answer");
+        send("PUT", slot, payload.getBytes(StandardCharsets.UTF_8), "");
+        return new JSONObject().put("ok", true);
     }
 
     private static JSONObject checked(String payload, String device) throws IOException {
@@ -116,22 +124,17 @@ final class KggPracticeDrive {
         return document;
     }
 
-    private static final class Answer {
-        final byte[] body; final String location;
-        Answer(byte[] body, String location) { this.body = body; this.location = location; }
-    }
+    private byte[] send(String method, String url, byte[] body) throws IOException { return send(method, url, body, key); }
 
-    private Answer send(String method, String url, byte[] body) throws IOException {
+    private byte[] send(String method, String url, byte[] body, String key) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         try {
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
             connection.setConnectTimeout(10_000);
             connection.setReadTimeout(30_000);
-            boolean patch = "PATCH".equals(method);
-            connection.setRequestMethod(patch ? "POST" : method);
-            if (patch) connection.setRequestProperty("X-HTTP-Method-Override", "PATCH");
-            connection.setRequestProperty("Authorization", "Bearer " + key);
+            connection.setRequestMethod(method);
+            if (!key.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + key);
             if (body != null) {
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
@@ -143,7 +146,7 @@ final class KggPracticeDrive {
             if (status == 404) throw new IOException("not_found");
             if (status != 200 && status != 201) throw new IOException("drive_failed");
             try (InputStream input = connection.getInputStream()) {
-                return new Answer(bounded(input), connection.getHeaderField("Location"));
+                return bounded(input);
             }
         } catch (IOException failure) {
             String code = failure.getMessage();
@@ -164,8 +167,8 @@ final class KggPracticeDrive {
         return output.toByteArray();
     }
 
-    private static JSONObject json(Answer answer) throws IOException {
-        try { return new JSONObject(new String(answer.body, StandardCharsets.UTF_8)); }
+    private static JSONObject json(byte[] answer) throws IOException {
+        try { return new JSONObject(new String(answer, StandardCharsets.UTF_8)); }
         catch (JSONException damaged) { throw new IOException("invalid_answer", damaged); }
     }
 

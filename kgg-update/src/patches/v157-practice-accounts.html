@@ -45,6 +45,7 @@
     drive_not_connected:'Google Drive ist am Praxis-Computer nicht verbunden. Bitte dort neu anmelden.',
     drive_unreachable:'Google Drive ist nicht erreichbar. Hat dein Gerät Internet?',
     drive_failed:'Google Drive antwortet gerade nicht richtig. Die App versucht es wieder.',
+    too_many_devices:'Dein Konto ist schon auf zu vielen Geräten. Bitte sprich mit der Praxisleitung.',
     too_large:'Die Übungsbibliothek ist größer als 8 MB.'
   };
   const bridge=window.KGGAndroidPractice;
@@ -210,17 +211,20 @@
     // Unterwegs gilt der letzte Drive-Schlüssel noch bis zu einer Stunde.
     catch(error){if(error.message!=='unreachable'||!account||!room)throw error;}
     if(account.status!=='approved')return;
-    // Übungen gehen direkt zu Google Drive, der Praxis-Computer gibt nur den Schlüssel aus.
+    // Übungen gehen direkt zu Google Drive. Der Praxis-Computer gibt nur den Leseschlüssel
+    // und für jedes Hochladen eine Adresse aus, die nur die eigene Datei annimmt.
     const own=library.build(),list=(await native({operation:'driveList'})).documents;
-    const seen=stored(SEEN_KEY,{}),known={};
+    const ownFile=account.id+'.'+own.origin.deviceId,seen=stored(SEEN_KEY,{}),known={};
     let failed=0;
     for(const item of list){
-      if(item.id===own.origin.deviceId)continue;
-      if(seen[item.id]===item.sha256){known[item.id]=item.sha256;continue;}
+      if(item.id===ownFile)continue;
+      // Mit neuem Löschrecht zählt dieselbe Datei noch einmal.
+      const version=item.sha256+(item.mayDelete?'+':'');
+      if(seen[item.id]===version){known[item.id]=version;continue;}
       try{
         const doc=(await native({operation:'driveRead',device:item.id})).document;
         await library.mergeTransport(inRoom(doc,own.roomId),{allowUnfollowed:true});
-        known[item.id]=item.sha256;
+        known[item.id]=version;
       }catch(error){
         if(['unreachable','not_logged_in','not_approved','drive_not_connected','drive_unreachable'].includes(error.message))throw error;
         failed+=1;console.warn('Praxis-Bibliothek: Übungen eines Geräts nicht übernommen:',error);
@@ -228,7 +232,7 @@
     }
     remember(SEEN_KEY,known);
     const signature=await digest(account.id+room+contentOf(library.build()));
-    const inDrive=list.some(item=>item.id===own.origin.deviceId);
+    const inDrive=list.some(item=>item.id===ownFile);
     if(!inDrive||stored(PUSHED_KEY,'')!==signature){
       await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(await library.buildTransport(),room)));
       remember(PUSHED_KEY,signature);
@@ -289,6 +293,9 @@
     if(person.status==='pending')actions.append(button('Ablehnen',()=>setStatus(person,'rejected',' wurde abgelehnt.')));
     if(person.status==='approved')actions.append(
       twice('revoke'+person.id,'Zugriff beenden','Wirklich beenden?',()=>setStatus(person,'revoked',' hat keinen Zugriff mehr.')),
+      button(person.mayDelete?'Löschen für alle: erlaubt':'Löschen für alle: gesperrt',()=>act(async()=>{
+        await call('POST','/v1/admin/accounts/'+person.id+'/delete-right',{allowed:!person.mayDelete});
+        return person.mayDelete?person.name+' kann Übungen nur noch auf dem eigenen Gerät löschen.':person.name+' darf Übungen jetzt für alle löschen.';})),
       button('Neues Passwort',()=>{resetting=resetting===person.id?'':person.id;draw();}));
     else if(person.status!=='pending')actions.append(twice('delete'+person.id,'Konto löschen','Endgültig löschen?',()=>act(async()=>{
       await call('DELETE','/v1/admin/accounts/'+person.id);return person.name+' wurde gelöscht.';})));

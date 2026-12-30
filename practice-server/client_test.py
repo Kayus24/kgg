@@ -34,12 +34,14 @@ def private_address() -> str:
 
 
 def connect_google(opener) -> None:
+    reader = opener.open(GOOGLE + "/test/reader.json", timeout=20).read().decode()
     client = '{"installed":{"client_id":"test.apps.googleusercontent.com","client_secret":"test-secret"}}'
-    body = f'--x\r\nContent-Disposition: form-data; name="client"; filename="c.json"\r\n\r\n{client}\r\n--x--\r\n'.encode()
     headers = {"Origin": SETUP, "Content-Type": "multipart/form-data; boundary=x"}
-    opener.open(urllib.request.Request(SETUP + "/google/client", body, headers), timeout=20).read()
+    for content in (client, reader):
+        body = f'--x\r\nContent-Disposition: form-data; name="client"; filename="c.json"\r\n\r\n{content}\r\n--x--\r\n'.encode()
+        opener.open(urllib.request.Request(SETUP + "/google/client", body, headers), timeout=20).read()
     page = opener.open(SETUP + "/google/start", timeout=20).read().decode()  # Follows the redirects like a browser.
-    assert "Google Drive ist verbunden" in page, page
+    assert "praxis@example.com" in page, page
 
 
 def main() -> None:

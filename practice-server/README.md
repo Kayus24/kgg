@@ -1,6 +1,6 @@
 # KGG Praxis-Programm
 
-Kleines Programm für einen Windows-Computer in der Praxis. Es speichert die Konten und prüft, wer freigegeben ist. Die Übungen liegen in Google Drive, und die Handys lesen und schreiben sie dort direkt. Der Computer gibt freigegebenen Konten nur einen Schlüssel dafür, der etwa eine Stunde gilt. Es nutzt nur die Go-Standardbibliothek.
+Kleines Programm für einen Windows-Computer in der Praxis. Es speichert die Konten und prüft, wer freigegeben ist. Die Übungen liegen in Google Drive, und die Handys lesen und schreiben sie dort direkt. Der Computer gibt freigegebenen Konten nur einen Schlüssel zum Lesen, der etwa eine Stunde gilt, und zum Hochladen eine Adresse für die eigene Datei. Es nutzt nur die Go-Standardbibliothek.
 
 **Stand:** Entwurf, noch nicht mit einem echten Google Drive, Praxis-Computer oder Handy getestet.
 
@@ -38,12 +38,21 @@ Am besten mit einem eigenen Google-Konto für die Praxis.
 2. Den Zustimmungsbildschirm einrichten: Nutzertyp „Extern“, Bereich nur `drive.file`.
 3. Den Status auf **„In Produktion“** stellen. Bleibt er auf „Test“, endet die Anmeldung nach 7 Tagen.
 4. Unter „Clients“ einen OAuth-Client vom Typ **Desktop-App** anlegen und die JSON-Datei herunterladen.
-5. Am Praxis-Computer `http://127.0.0.1:8788` öffnen, die Datei auswählen und „Mit Google anmelden“. Das Programm legt den Ordner „KGG Praxis-Übungen“ an.
+5. Unter „IAM und Verwaltung“, „Dienstkonten“ ein **Dienstkonto** ohne Rollen anlegen. Bei „Schlüssel“ einen neuen Schlüssel vom Typ JSON erstellen und herunterladen.
+6. Am Praxis-Computer `http://127.0.0.1:8788` öffnen, beide Dateien nacheinander auswählen und „Mit Google anmelden“. Das Programm legt den Ordner „KGG Praxis-Übungen“ an und gibt dem Dienstkonto dort nur Leserecht.
+7. „Verbindung und Löschsperre prüfen“ antippen. Eine kleine Prüfdatei zeigt, ob Google die Sperre wirklich durchsetzt.
 
-Grenzen des Schlüssels:
-- Er öffnet nur Dateien, die dieses Programm angelegt hat, keine anderen Dateien im Drive.
-- Innerhalb dieses Ordners kann jedes freigegebene Gerät technisch auch Dateien anderer Geräte ändern oder löschen. Dagegen hilft die tägliche Sicherung auf dem Computer.
-- Nach „Zugriff beenden“ gilt ein schon ausgegebener Schlüssel noch bis zu einer Stunde. Einen neuen gibt es nur im Praxis-Netz.
+Beide Dateien geheim halten und nach dem Übernehmen aus „Downloads“ löschen.
+
+**Probelauf:** Mit `-probe`, oder wenn die Programmdatei „probe“ im Namen hat, nutzt das Programm einen eigenen Datenordner (`KGG-Praxis-Probe`) und den Drive-Ordner „KGG Praxis-Übungen PROBE“.
+
+## Wer darf was
+
+- Die Handys lesen mit dem Schlüssel des Dienstkontos. Google lehnt damit jedes Ändern und Löschen ab, auch von einem manipulierten Gerät.
+- Zum Hochladen holt sich das Handy im Praxis-Netz eine Adresse, die nur den Inhalt der eigenen Datei annimmt. Der Inhalt geht direkt zu Google, nicht über den Computer. Der Dateiname enthält das Konto und kommt vom Programm.
+- Löscht jemand eine Übung in der App, gilt das nur auf dem eigenen Gerät. Für alle gilt es bei der Verwaltung und bei Personen, denen sie „Löschen für alle“ erlaubt. Die Erlaubnis gilt dann auch für frühere Löschungen dieser Person.
+- Übungen ändern können alle freigegebenen Personen. Dagegen hilft die tägliche Sicherung auf dem Computer.
+- Nach „Zugriff beenden“ gilt ein schon ausgegebener Leseschlüssel noch bis zu einer Stunde, eine ungenutzte Adresse zum Hochladen bis zu einer Woche. Neue gibt es nur im Praxis-Netz.
 
 ## Schnittstelle (`/v1`, JSON)
 
@@ -55,7 +64,9 @@ Anmeldung über `Authorization: Bearer <token>`. Fehler kommen als `{"error":"co
 | `POST /register` `{joinCode,name,password,avatar}` | alle mit Praxis-Code | Konto anfragen, Status `pending` |
 | `POST /login` `{name,password}` | alle | Anmelden |
 | `GET /me`, `POST /logout`, `POST /me/password` `{old,new}` | angemeldet | Eigenes Konto |
-| `GET /drive`, `GET /drive/{refused}` | freigegeben | Drive-Schlüssel, Ordner und Restzeit; `{refused}` ist der SHA-256 eines abgelehnten Schlüssels |
+| `GET /drive`, `GET /drive/{refused}` | freigegeben | Leseschlüssel, Ordner und Restzeit; `{refused}` ist der SHA-256 eines abgelehnten Schlüssels |
+| `POST /drive/upload` `{device}` | freigegeben | Adresse zum Hochladen der eigenen Datei |
+| `POST /admin/accounts/{id}/delete-right` `{allowed}` | Verwaltung | „Löschen für alle“ erlauben oder sperren |
 | `GET /admin/accounts`, `DELETE /admin/accounts/{id}` | Verwaltung | Konten |
 | `POST /admin/accounts/{id}/status` `{status}` | Verwaltung | `approved`, `rejected`, `revoked` |
 | `POST /admin/accounts/{id}/password` `{password}` | Verwaltung | Passwort zurücksetzen |

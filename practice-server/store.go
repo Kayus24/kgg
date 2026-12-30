@@ -59,6 +59,7 @@ type Account struct {
 	Avatar    int       `json:"avatar"`
 	Status    string    `json:"status"`
 	Admin     bool      `json:"admin"`
+	MayDelete bool      `json:"mayDelete,omitempty"` // Deleting an exercise counts for everyone.
 	CreatedAt time.Time `json:"createdAt"`
 	Password  Password  `json:"password"`
 	Sessions  []Session `json:"sessions"`

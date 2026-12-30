@@ -112,18 +112,19 @@
     "shared-catalog",
     "cockpit-format-b",
     "practice-accounts",
-    "practice-link"
+    "practice-link",
+    "practice-delete-right"
   ],
   "currentVersion": {
-    "versionCode": 158,
-    "versionName": "1.0.158-practice-link",
-    "lastPatchId": "kgg-v158-practice-link",
+    "versionCode": 159,
+    "versionName": "1.0.159-practice-delete-right",
+    "lastPatchId": "kgg-v159-practice-delete-right",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v158-practice-link",
+  "latestPatchId": "kgg-v159-practice-delete-right",
   "lastUpdateIntent": {
-    "id": "kgg-v158-practice-link",
-    "summary": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
+    "id": "kgg-v159-practice-delete-right",
+    "summary": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
     "touched": [
       "Übungsbibliothek"
     ],

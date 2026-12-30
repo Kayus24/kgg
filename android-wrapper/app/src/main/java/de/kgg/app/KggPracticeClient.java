@@ -46,7 +46,14 @@ final class KggPracticeClient {
 
     KggPracticeClient(Vault vault, String driveBase) {
         this.vault = vault;
-        this.drive = new KggPracticeDrive(driveBase, this::driveKey);
+        this.drive = new KggPracticeDrive(driveBase, new KggPracticeDrive.KeySource() {
+            @Override public JSONObject fetch(String refused) throws Exception {
+                return driveAnswer("GET", "/v1/drive" + (refused.isEmpty() ? "" : "/" + hex(refused.getBytes(StandardCharsets.UTF_8))), "");
+            }
+            @Override public String uploadSlot(String device) throws Exception {
+                return driveAnswer("POST", "/v1/drive/upload", new JSONObject().put("device", device).toString()).getString("uploadUrl");
+            }
+        });
     }
 
     /** Answers one request of the web app; never throws and never returns a secret. */
@@ -71,8 +78,8 @@ final class KggPracticeClient {
         }
     }
 
-    private JSONObject driveKey(String refused) throws Exception {
-        JSONObject answer = send("GET", "/v1/drive" + (refused.isEmpty() ? "" : "/" + hex(refused.getBytes(StandardCharsets.UTF_8))), "");
+    private JSONObject driveAnswer(String method, String path, String body) throws Exception {
+        JSONObject answer = send(method, path, body);
         if (answer.getInt("status") != 200) throw new IOException(answer.getJSONObject("body").optString("error", "failed"));
         return answer.getJSONObject("body");
     }
@@ -100,6 +107,7 @@ final class KggPracticeClient {
         if (path != null && path.startsWith("/v1/drive")) throw new IOException("invalid_request"); // The key stays on the native side.
         JSONObject answer = send(method, path, body);
         JSONObject account = answer.getJSONObject("body").optJSONObject("account");
+        if ("/v1/me".equals(path) && account != null) drive.allowDeleting(answer.getJSONObject("body").optJSONArray("deleters"));
         if (!status().getBoolean("signedIn") || "/v1/me".equals(path) && account != null && !"approved".equals(account.optString("status"))) drive.forgetKey();
         return answer;
     }

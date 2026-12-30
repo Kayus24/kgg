@@ -3,10 +3,15 @@
 package fakegoogle
 
 import (
+	"crypto"
+	"crypto/rand"
+	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/pem"
 	"fmt"
 	"io"
 	"net/http"
@@ -28,24 +33,38 @@ type Google struct {
 	Files     map[string]*File
 	Requests  []string
 	ExpiresIn int
-	challenge string
-	count     int
-	keys      map[string]bool
-	uploads   map[string]File
-	mux       *http.ServeMux
+	// LetReaderWrite breaks the promise that the practice program checks.
+	LetReaderWrite bool
+	challenge      string
+	count          int
+	keys           map[string]string // key to "owner" or "reader"
+	shared         map[string]bool   // folders the service account may read
+	reader         *rsa.PrivateKey
+	uploads        map[string]File
+	mux            *http.ServeMux
 }
 
 func New() *Google {
-	g := &Google{Files: map[string]*File{}, ExpiresIn: 3599, keys: map[string]bool{}, uploads: map[string]File{}, mux: http.NewServeMux()}
+	g := &Google{Files: map[string]*File{}, ExpiresIn: 3599, keys: map[string]string{}, shared: map[string]bool{}, uploads: map[string]File{}, mux: http.NewServeMux()}
 	g.mux.HandleFunc("GET /auth", g.auth)
 	g.mux.HandleFunc("POST /token", g.token)
 	g.mux.HandleFunc("GET /drive/v3/files", g.signedIn(g.list))
 	g.mux.HandleFunc("POST /drive/v3/files", g.signedIn(g.createFolder))
 	g.mux.HandleFunc("GET /drive/v3/files/{id}", g.signedIn(g.get))
 	g.mux.HandleFunc("POST /upload/drive/v3/files", g.signedIn(g.startUpload))
-	g.mux.HandleFunc("POST /upload/drive/v3/files/{id}", g.signedIn(g.startUpload))
+	g.mux.HandleFunc("PATCH /upload/drive/v3/files/{id}", g.signedIn(g.startUpload))
+	g.mux.HandleFunc("PATCH /drive/v3/files/{id}", g.signedIn(func(http.ResponseWriter, *http.Request) {}))
+	g.mux.HandleFunc("DELETE /drive/v3/files/{id}", g.signedIn(func(w http.ResponseWriter, r *http.Request) {
+		delete(g.Files, r.PathValue("id"))
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	g.mux.HandleFunc("POST /drive/v3/files/{id}/permissions", g.signedIn(g.share))
+	g.mux.HandleFunc("GET /drive/v3/about", g.signedIn(func(w http.ResponseWriter, _ *http.Request) {
+		io.WriteString(w, `{"user":{"emailAddress":"praxis@example.com"}}`)
+	}))
 	g.mux.HandleFunc("PUT /upload/session/{id}", g.finishUpload)
-	g.mux.HandleFunc("POST /test/end-keys", func(http.ResponseWriter, *http.Request) { g.keys = map[string]bool{} })
+	g.mux.HandleFunc("POST /test/end-keys", func(http.ResponseWriter, *http.Request) { g.keys = map[string]string{} })
+	g.mux.HandleFunc("GET /test/reader.json", func(w http.ResponseWriter, _ *http.Request) { w.Write(g.readerFile()) })
 	g.mux.HandleFunc("GET /test/requests", func(w http.ResponseWriter, _ *http.Request) {
 		json.NewEncoder(w).Encode(g.Requests)
 		g.Requests = nil
@@ -86,13 +105,21 @@ func (g *Google) token(w http.ResponseWriter, r *http.Request) {
 	answer := map[string]any{"expires_in": g.ExpiresIn, "scope": "https://www.googleapis.com/auth/drive.file", "token_type": "Bearer"}
 	sum := sha256.Sum256([]byte(r.FormValue("code_verifier")))
 	switch {
+	case r.FormValue("assertion") != "":
+		if g.validAssertion(r.FormValue("assertion"), r.Host) {
+			key := g.next("test-key-")
+			g.keys[key] = "reader"
+			answer["access_token"] = key
+			json.NewEncoder(w).Encode(answer)
+			return
+		}
 	case r.FormValue("client_secret") != "test-secret":
 	case r.FormValue("grant_type") == "authorization_code" && r.FormValue("code") == "test-code" && base64.RawURLEncoding.EncodeToString(sum[:]) == g.challenge:
 		answer["refresh_token"] = RefreshToken
 		fallthrough
 	case r.FormValue("refresh_token") == RefreshToken:
 		key := g.next("test-key-")
-		g.keys[key] = true
+		g.keys[key] = "owner"
 		answer["access_token"] = key
 		json.NewEncoder(w).Encode(answer)
 		return
@@ -103,10 +130,22 @@ func (g *Google) token(w http.ResponseWriter, r *http.Request) {
 
 func (g *Google) signedIn(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !g.keys[strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")] {
+		role := g.keys[strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")]
+		if role == "" {
 			http.Error(w, `{"error":{"code":401}}`, http.StatusUnauthorized)
 			return
 		}
+		if role == "reader" && !g.LetReaderWrite {
+			if r.Method != http.MethodGet {
+				http.Error(w, `{"error":{"code":403}}`, http.StatusForbidden)
+				return
+			}
+			if file := g.Files[r.PathValue("id")]; file != nil && !g.shared[file.Parent] {
+				http.Error(w, `{"error":{"code":404}}`, http.StatusNotFound)
+				return
+			}
+		}
+		w.Header().Set("Test-Role", role)
 		next(w, r)
 	}
 }
@@ -115,7 +154,7 @@ func (g *Google) list(w http.ResponseWriter, r *http.Request) {
 	files := []map[string]any{}
 	for order := g.count; order > 0; order-- { // newest first
 		for _, file := range g.Files {
-			if file.order == order && r.FormValue("q") == "'"+file.Parent+"' in parents and trashed = false" {
+			if file.order == order && (w.Header().Get("Test-Role") == "owner" || g.shared[file.Parent]) && r.FormValue("q") == "'"+file.Parent+"' in parents and trashed = false" {
 				sum := sha256.Sum256(file.Content)
 				files = append(files, map[string]any{"id": file.ID, "name": file.Name, "size": fmt.Sprint(len(file.Content)), "sha256Checksum": hex.EncodeToString(sum[:])})
 			}
@@ -151,7 +190,7 @@ func (g *Google) startUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	json.NewDecoder(r.Body).Decode(&in)
 	target := File{ID: r.PathValue("id"), Name: in.Name}
-	if existing := g.Files[target.ID]; existing != nil && r.Header.Get("X-HTTP-Method-Override") == "PATCH" {
+	if existing := g.Files[target.ID]; existing != nil && r.Method == http.MethodPatch {
 		target = *existing
 	} else if target.ID == "" && len(in.Parents) == 1 && g.Files[in.Parents[0]] != nil {
 		target.ID, target.Parent = g.next("file"), in.Parents[0]
@@ -170,9 +209,53 @@ func (g *Google) finishUpload(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":{"code":404}}`, http.StatusNotFound)
 		return
 	}
+	delete(g.uploads, r.PathValue("id"))
 	target.Content, _ = io.ReadAll(r.Body)
 	g.next("")
 	target.order = g.count
 	g.Files[target.ID] = &target
 	json.NewEncoder(w).Encode(map[string]any{"id": target.ID})
+}
+
+const readerEmail = "handys@test.iam.gserviceaccount.com"
+
+// ReaderFile is the key file of the service account, as the Google console offers it.
+func (g *Google) ReaderFile() []byte {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.readerFile()
+}
+
+func (g *Google) readerFile() []byte {
+	if g.reader == nil {
+		g.reader, _ = rsa.GenerateKey(rand.Reader, 2048)
+	}
+	raw, _ := x509.MarshalPKCS8PrivateKey(g.reader)
+	file, _ := json.Marshal(map[string]string{"type": "service_account", "client_email": readerEmail, "private_key": string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: raw}))})
+	return file
+}
+
+func (g *Google) validAssertion(assertion, host string) bool {
+	parts := strings.Split(assertion, ".")
+	if len(parts) != 3 || g.reader == nil {
+		return false
+	}
+	raw, _ := base64.RawURLEncoding.DecodeString(parts[1])
+	var claims struct{ Iss, Scope, Aud string }
+	json.Unmarshal(raw, &claims)
+	signature, _ := base64.RawURLEncoding.DecodeString(parts[2])
+	sum := sha256.Sum256([]byte(parts[0] + "." + parts[1]))
+	return claims.Iss == readerEmail && strings.HasSuffix(claims.Scope, "/auth/drive.readonly") && claims.Aud == "http://"+host+"/token" &&
+		rsa.VerifyPKCS1v15(&g.reader.PublicKey, crypto.SHA256, sum[:], signature) == nil
+}
+
+func (g *Google) share(w http.ResponseWriter, r *http.Request) {
+	var in struct{ Type, Role, EmailAddress string }
+	json.NewDecoder(r.Body).Decode(&in)
+	if in.Type != "user" || in.Role != "reader" || in.EmailAddress != readerEmail || g.Files[r.PathValue("id")] == nil {
+		http.Error(w, `{"error":{"code":400}}`, http.StatusBadRequest)
+		return
+	}
+	g.shared[r.PathValue("id")] = true
+	io.WriteString(w, `{"id":"1"}`)
 }

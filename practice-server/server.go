@@ -115,11 +115,12 @@ type accountView struct {
 	Avatar    int       `json:"avatar"`
 	Status    string    `json:"status"`
 	Admin     bool      `json:"admin"`
+	MayDelete bool      `json:"mayDelete"`
 	CreatedAt time.Time `json:"createdAt"`
 }
 
 func viewOf(a *Account) accountView {
-	return accountView{a.ID, a.Name, a.Avatar, a.Status, a.Admin, a.CreatedAt}
+	return accountView{a.ID, a.Name, a.Avatar, a.Status, a.Admin, a.Admin || a.MayDelete, a.CreatedAt}
 }
 
 type call struct {
@@ -147,8 +148,10 @@ func (s *Server) routes() http.Handler {
 	handle("POST /v1/me/password", s.signedIn(s.changePassword))
 	handle("GET /v1/drive", s.approved(s.driveKey))
 	handle("GET /v1/drive/{refused}", s.approved(s.driveKey))
+	handle("POST /v1/drive/upload", s.approved(s.uploadSlot))
 	handle("GET /v1/admin/accounts", s.admin(s.listAccounts))
 	handle("POST /v1/admin/accounts/{id}/status", s.admin(s.setStatus))
+	handle("POST /v1/admin/accounts/{id}/delete-right", s.admin(s.setDeleteRight))
 	handle("POST /v1/admin/accounts/{id}/password", s.admin(s.resetPassword))
 	handle("DELETE /v1/admin/accounts/{id}", s.admin(s.deleteAccount))
 	handle("GET /v1/admin/join", s.admin(s.joinInfo))
@@ -419,7 +422,17 @@ func (s *Server) login(c *call) (any, error) {
 func (s *Server) me(c *call) (any, error) {
 	result := object{"account": viewOf(c.account)}
 	if c.account.Status == statusApproved {
-		s.store.view(func(state *State) { result["roomId"] = state.RoomID })
+		// The apps ignore deleted exercises in the files of everyone else.
+		deleters := []string{}
+		s.store.view(func(state *State) {
+			result["roomId"] = state.RoomID
+			for _, account := range state.Accounts {
+				if account.Status == statusApproved && (account.Admin || account.MayDelete) {
+					deleters = append(deleters, account.ID)
+				}
+			}
+		})
+		result["deleters"] = deleters
 	}
 	return result, nil
 }
@@ -487,7 +500,20 @@ func (s *Server) setPassword(id, password string, expected []byte) (string, erro
 	return token, err
 }
 
-// driveKey is the only link between an account and the exercises. {refused} is the
+// uploadSlot names the file after the account, so nobody can write under another name.
+func (s *Server) uploadSlot(c *call) (any, error) {
+	var in struct{ Device string }
+	if err := c.read(&in); err != nil {
+		return nil, err
+	}
+	slot, err := s.drive.uploadSlot(c.Context(), c.account.ID, in.Device)
+	if err != nil {
+		return nil, err
+	}
+	return object{"uploadUrl": slot}, nil
+}
+
+// driveKey lets an approved account read the exercises. {refused} is the
 // SHA-256 of a key that Google no longer accepts.
 func (s *Server) driveKey(c *call) (any, error) {
 	key, folder, left, err := s.drive.phoneKey(c.PathValue("refused"))
@@ -533,6 +559,19 @@ func (s *Server) setStatus(c *call) (any, error) {
 	var view accountView
 	err := s.changeAccount(c.PathValue("id"), func(_ *State, account *Account) {
 		account.Status = in.Status
+		view = viewOf(account)
+	})
+	return object{"account": view}, err
+}
+
+func (s *Server) setDeleteRight(c *call) (any, error) {
+	var in struct{ Allowed bool }
+	if err := c.read(&in); err != nil {
+		return nil, err
+	}
+	var view accountView
+	err := s.changeAccount(c.PathValue("id"), func(_ *State, account *Account) {
+		account.MayDelete = in.Allowed
 		view = viewOf(account)
 	})
 	return object{"account": view}, err

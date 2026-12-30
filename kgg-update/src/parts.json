@@ -93,7 +93,8 @@
     "kgg-v144-shared-catalog",
     "kgg-v145-cockpit-format-b",
     "kgg-v157-practice-accounts",
-    "kgg-v158-practice-link"
+    "kgg-v158-practice-link",
+    "kgg-v159-practice-delete-right"
   ],
   "parts": [
     "base-head.html",
@@ -204,6 +205,7 @@
     "patches/v145-cockpit-format-b.html",
     "patches/v157-practice-accounts.html",
     "patches/v158-practice-link.html",
+    "patches/v159-practice-delete-right.html",
     "footer.html"
   ]
 }

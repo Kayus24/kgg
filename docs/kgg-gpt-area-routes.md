@@ -19,7 +19,7 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
 ## phone-layout
 
 - Triggers: `phone`, `handy`, `dock`, `drawer`, `scan button`, `759`
-- Source chunks: `docs/kgg-gpt-source/chunk-v2-9f1665a8c66bc58a.md`, `docs/kgg-gpt-source/chunk-v2-64eef714e30faee7.md`, `docs/kgg-gpt-source/chunk-v2-22071abd1ef89599.md`, `docs/kgg-gpt-source/chunk-v2-48801c41482633dd.md`, `docs/kgg-gpt-source/chunk-v2-7148376ffc56b310.md`, `docs/kgg-gpt-source/chunk-v2-f4b2d210c83d4148.md`, `docs/kgg-gpt-source/chunk-v2-ef0b58c6b5b2bf0a.md`, `docs/kgg-gpt-source/chunk-v2-ff09e6b1ba093e76.md`, `docs/kgg-gpt-source/chunk-v2-45550afade9ceee6.md`
+- Source chunks: `docs/kgg-gpt-source/chunk-v2-301121edff0d9248.md`, `docs/kgg-gpt-source/chunk-v2-268a55b8abdf1c0d.md`, `docs/kgg-gpt-source/chunk-v2-22071abd1ef89599.md`, `docs/kgg-gpt-source/chunk-v2-48801c41482633dd.md`, `docs/kgg-gpt-source/chunk-v2-7148376ffc56b310.md`, `docs/kgg-gpt-source/chunk-v2-f4b2d210c83d4148.md`, `docs/kgg-gpt-source/chunk-v2-ef0b58c6b5b2bf0a.md`, `docs/kgg-gpt-source/chunk-v2-ff09e6b1ba093e76.md`, `docs/kgg-gpt-source/chunk-v2-45550afade9ceee6.md`
 - Tests: `cmd /c release-pipeline\run-kgg-tests.cmd --level critical`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite ui-stability --level regression`
 - Notes: Do not change the 759/760 px breakpoint incidentally.
 - Markers:
@@ -27,18 +27,18 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
   - `phonePhotoMenuToggle`: `docs/kgg-gpt-source/chunk-v2-ef0b58c6b5b2bf0a.md` from `kgg-update/src/patches/v041-ui-mini-series.html` line 11
   - `kggPhoneHasPlan`: `docs/kgg-gpt-source/chunk-v2-ef0b58c6b5b2bf0a.md` from `kgg-update/src/patches/v041-ui-mini-series.html` line 45
   - `phoneTextFocus`: `docs/kgg-gpt-source/chunk-v2-48801c41482633dd.md` from `kgg-update/src/document/head-ui.html` line 2670
-  - `max-width:759px`: `docs/kgg-gpt-source/chunk-v2-9f1665a8c66bc58a.md` from `kgg-update/src/metadata/patch-rules.html` line 118
+  - `max-width:759px`: `docs/kgg-gpt-source/chunk-v2-301121edff0d9248.md` from `kgg-update/src/metadata/patch-rules.html` line 118
 
 ## qr-patient
 
 - Triggers: `qr`, `patient`, `patienten-app`, `plan qr`
-- Source chunks: `docs/kgg-gpt-source/chunk-v2-39b50a65c5eb82c6.md`, `docs/kgg-gpt-source/chunk-v2-91a70596533f4f5f.md`, `docs/kgg-gpt-source/chunk-v2-149070a0516344a4.md`, `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md`, `docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md`, `docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md`, `docs/kgg-gpt-source/chunk-v2-2326cf918c4fc7f6.md`, `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md`, `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md`, `docs/kgg-gpt-source/chunk-v2-6f72c87927a47a34.md`, `docs/kgg-gpt-source/chunk-v2-45550afade9ceee6.md`, `docs/kgg-gpt-source/chunk-v2-32f6f17628f0aeb6.md`
+- Source chunks: `docs/kgg-gpt-source/chunk-v2-7f85620b61fb594e.md`, `docs/kgg-gpt-source/chunk-v2-91a70596533f4f5f.md`, `docs/kgg-gpt-source/chunk-v2-149070a0516344a4.md`, `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md`, `docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md`, `docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md`, `docs/kgg-gpt-source/chunk-v2-2326cf918c4fc7f6.md`, `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md`, `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md`, `docs/kgg-gpt-source/chunk-v2-6f72c87927a47a34.md`, `docs/kgg-gpt-source/chunk-v2-45550afade9ceee6.md`, `docs/kgg-gpt-source/chunk-v2-32f6f17628f0aeb6.md`
 - Tests: `cmd /c release-pipeline\run-kgg-tests.cmd --level critical`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite patient-scan --level regression`
 - Notes: Patient output must not expose raw JSON, Base64 or debug payloads.
 - Markers:
   - `finishWithPatientApp`: `docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md` from `kgg-update/src/runtime/app-core.html` line 5449
   - `KGGH2`: `docs/kgg-gpt-source/chunk-v2-149070a0516344a4.md` from `kgg-update/src/runtime/kgg-plan-format.html` line 7
-  - `KGGH3`: `docs/kgg-gpt-source/chunk-v2-39b50a65c5eb82c6.md` from `kgg-update/src/metadata/changelog.html` line 145
+  - `KGGH3`: `docs/kgg-gpt-source/chunk-v2-7f85620b61fb594e.md` from `kgg-update/src/metadata/changelog.html` line 176
   - `makeKggH3ShareUrl`: `docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md` from `kgg-update/src/runtime/app-core.html` line 5148
   - `tryApplyKggSetupFromHash`: `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md` from `kgg-update/src/runtime/app-core.html` line 3458
   - `openKggTherapistAppOnlyQr`: `docs/kgg-gpt-source/chunk-v2-6f72c87927a47a34.md` from `kgg-update/src/runtime/app-core.html` line 7828
@@ -82,11 +82,11 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
 ## sync
 
 - Triggers: `sync`, `paket`, `uebungsbank`, `peer`, `kollegen`
-- Source chunks: `docs/kgg-gpt-source/chunk-v2-2677195ed0042624.md`, `docs/kgg-gpt-source/chunk-v2-a0cf3eb36d733d14.md`, `docs/kgg-gpt-source/chunk-v2-f260671ce6ecc093.md`, `docs/kgg-gpt-source/chunk-v2-323e681e9d93a5e8.md`, `docs/kgg-gpt-source/chunk-v2-1877bc8157937ada.md`, `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md`, `docs/kgg-gpt-source/chunk-v2-d4ae4133b4e424b4.md`
+- Source chunks: `docs/kgg-gpt-source/chunk-v2-a7ca589741df06dd.md`, `docs/kgg-gpt-source/chunk-v2-a0cf3eb36d733d14.md`, `docs/kgg-gpt-source/chunk-v2-f260671ce6ecc093.md`, `docs/kgg-gpt-source/chunk-v2-323e681e9d93a5e8.md`, `docs/kgg-gpt-source/chunk-v2-1877bc8157937ada.md`, `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md`, `docs/kgg-gpt-source/chunk-v2-d4ae4133b4e424b4.md`
 - Tests: `cmd /c release-pipeline\run-kgg-tests.cmd --level critical`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite sync --level regression`
 - Notes: Sync export must exclude patients and secrets.
 - Markers:
-  - `KGGDataStore`: `docs/kgg-gpt-source/chunk-v2-2677195ed0042624.md` from `kgg-update/src/runtime/app-core.html` line 51
+  - `KGGDataStore`: `docs/kgg-gpt-source/chunk-v2-a7ca589741df06dd.md` from `kgg-update/src/runtime/app-core.html` line 51
   - `kgg_sync_bundle`: `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md` from `kgg-update/src/runtime/app-core.html` line 3568
   - `nativeExerciseBankSync`: not found
   - `KGGNativeSync`: `docs/kgg-gpt-source/chunk-v2-f260671ce6ecc093.md` from `kgg-update/src/runtime/app-core.html` line 796
@@ -105,10 +105,10 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
 ## preview-gate
 
 - Triggers: `preview`, `beta`, `test-html`, `custom gpt`, `write gate`
-- Source chunks: `docs/kgg-gpt-source/chunk-v2-0716f1b769b4d086.md`, `docs/kgg-gpt-source/chunk-v2-46181594bc9c71b3.md`, `docs/kgg-gpt-source/chunk-v2-39b50a65c5eb82c6.md`, `docs/kgg-gpt-source/chunk-v2-9f1665a8c66bc58a.md`
+- Source chunks: `docs/kgg-gpt-source/chunk-v2-01c3264c5db0c004.md`, `docs/kgg-gpt-source/chunk-v2-0c0d939b3d39e66f.md`, `docs/kgg-gpt-source/chunk-v2-7f85620b61fb594e.md`, `docs/kgg-gpt-source/chunk-v2-301121edff0d9248.md`
 - Tests: `python release-pipeline\kgg_gpt_payload_preflight.py --self-test`; `python release-pipeline\kgg_gpt_eval.py`
 - Notes: A missing preview URL is not success; inspect the GitHub run first.
 - Markers:
   - `kgg-gpt-preview-banner`: not found
-  - `kgg-source-truth`: `docs/kgg-gpt-source/chunk-v2-0716f1b769b4d086.md` from `kgg-update/src/base-head.html` line 10
-  - `kgg-changelog`: `docs/kgg-gpt-source/chunk-v2-39b50a65c5eb82c6.md` from `kgg-update/src/metadata/changelog.html` line 2
+  - `kgg-source-truth`: `docs/kgg-gpt-source/chunk-v2-01c3264c5db0c004.md` from `kgg-update/src/base-head.html` line 10
+  - `kgg-changelog`: `docs/kgg-gpt-source/chunk-v2-7f85620b61fb594e.md` from `kgg-update/src/metadata/changelog.html` line 2

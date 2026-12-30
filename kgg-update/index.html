@@ -121,18 +121,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "shared-catalog",
     "cockpit-format-b",
     "practice-accounts",
-    "practice-link"
+    "practice-link",
+    "practice-delete-right"
   ],
   "currentVersion": {
-    "versionCode": 158,
-    "versionName": "1.0.158-practice-link",
-    "lastPatchId": "kgg-v158-practice-link",
+    "versionCode": 159,
+    "versionName": "1.0.159-practice-delete-right",
+    "lastPatchId": "kgg-v159-practice-delete-right",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v158-practice-link",
+  "latestPatchId": "kgg-v159-practice-delete-right",
   "lastUpdateIntent": {
-    "id": "kgg-v158-practice-link",
-    "summary": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
+    "id": "kgg-v159-practice-delete-right",
+    "summary": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -266,18 +267,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "shared-catalog",
     "cockpit-format-b",
     "practice-accounts",
-    "practice-link"
+    "practice-link",
+    "practice-delete-right"
   ],
   "currentVersion": {
-    "versionCode": 158,
-    "versionName": "1.0.158-practice-link",
-    "lastPatchId": "kgg-v158-practice-link",
+    "versionCode": 159,
+    "versionName": "1.0.159-practice-delete-right",
+    "lastPatchId": "kgg-v159-practice-delete-right",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v158-practice-link",
+  "latestPatchId": "kgg-v159-practice-delete-right",
   "lastUpdateIntent": {
-    "id": "kgg-v158-practice-link",
-    "summary": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
+    "id": "kgg-v159-practice-delete-right",
+    "summary": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -301,8 +303,39 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 158,
+  "latestVersionCode": 159,
   "entries": [
+    {
+      "versionCode": 159,
+      "versionName": "1.0.159-practice-delete-right",
+      "patchId": "kgg-v159-practice-delete-right",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Löschrecht",
+      "reason": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
+      "whatChanged": [
+        "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 158,
       "versionName": "1.0.158-practice-link",
@@ -691,41 +724,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "KGG-I-001 lokaler Funktionsauftrag, danach Archiv verdichten"
-    },
-    {
-      "versionCode": 143,
-      "versionName": "1.0.143-cockpit-live-camera",
-      "patchId": "kgg-v143-cockpit-live-camera",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Livekamera im Telefon-Cockpit",
-      "reason": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
-      "whatChanged": [
-        "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
-        "Ein Tipp während der laufenden QR-Erkennung löst ein Papierfoto aus. Ein später QR-Treffer ersetzt es nicht. Abbrechen verwirft die laufende Aufnahme."
-      ],
-      "touchedAreas": [
-        "Handy-Layout",
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Lokale Fehlerkorrektur THER-COCK-006 nach Nutzerfreigabe zur Fortsetzung und Emulatorprüfung am 13.12.2026. Am 14.12.2026 ergänzt um den getesteten Auslöser-Fix für dieselbe Kamera."
     }
   ],
-  "latestVersionName": "1.0.158-practice-link",
+  "latestVersionName": "1.0.159-practice-delete-right",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -1062,6 +1063,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "b6ce6361cf59bf890442282ffe598328e9d7d228029a151ac1a57d509dfbc8d0",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v158-practice-link"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v159.json",
+      "snapshotVersionCode": 159,
+      "entryCount": 99,
+      "entriesSha256": "3c4a8dd92e0b64f3f44bd348d7c2889f4c0377c390d011d4be5a7770a676c9c4",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v159-practice-delete-right"
     }
   ]
 }
@@ -1179,7 +1188,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v158-practice-link",
+  "lastUpdatedByPatchId": "kgg-v159-practice-delete-right",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1314,7 +1323,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v158 Praxis-Link</title>
+  <title>KGG Update v159 Praxis-Löschrecht</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17238,11 +17247,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v158_practice_link';
+  const VERSION='KGG_GITHUB_UPDATE_v159_practice_delete_right';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v158","buildTime":"2026-12-30T18:04:37Z","buildCode":"module-v158-practice-link","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v159","buildTime":"2026-12-30T18:59:37Z","buildCode":"module-v159-practice-delete-right","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -34318,6 +34327,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     drive_not_connected:'Google Drive ist am Praxis-Computer nicht verbunden. Bitte dort neu anmelden.',
     drive_unreachable:'Google Drive ist nicht erreichbar. Hat dein Gerät Internet?',
     drive_failed:'Google Drive antwortet gerade nicht richtig. Die App versucht es wieder.',
+    too_many_devices:'Dein Konto ist schon auf zu vielen Geräten. Bitte sprich mit der Praxisleitung.',
     too_large:'Die Übungsbibliothek ist größer als 8 MB.'
   };
   const bridge=window.KGGAndroidPractice;
@@ -34483,17 +34493,20 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     // Unterwegs gilt der letzte Drive-Schlüssel noch bis zu einer Stunde.
     catch(error){if(error.message!=='unreachable'||!account||!room)throw error;}
     if(account.status!=='approved')return;
-    // Übungen gehen direkt zu Google Drive, der Praxis-Computer gibt nur den Schlüssel aus.
+    // Übungen gehen direkt zu Google Drive. Der Praxis-Computer gibt nur den Leseschlüssel
+    // und für jedes Hochladen eine Adresse aus, die nur die eigene Datei annimmt.
     const own=library.build(),list=(await native({operation:'driveList'})).documents;
-    const seen=stored(SEEN_KEY,{}),known={};
+    const ownFile=account.id+'.'+own.origin.deviceId,seen=stored(SEEN_KEY,{}),known={};
     let failed=0;
     for(const item of list){
-      if(item.id===own.origin.deviceId)continue;
-      if(seen[item.id]===item.sha256){known[item.id]=item.sha256;continue;}
+      if(item.id===ownFile)continue;
+      // Mit neuem Löschrecht zählt dieselbe Datei noch einmal.
+      const version=item.sha256+(item.mayDelete?'+':'');
+      if(seen[item.id]===version){known[item.id]=version;continue;}
       try{
         const doc=(await native({operation:'driveRead',device:item.id})).document;
         await library.mergeTransport(inRoom(doc,own.roomId),{allowUnfollowed:true});
-        known[item.id]=item.sha256;
+        known[item.id]=version;
       }catch(error){
         if(['unreachable','not_logged_in','not_approved','drive_not_connected','drive_unreachable'].includes(error.message))throw error;
         failed+=1;console.warn('Praxis-Bibliothek: Übungen eines Geräts nicht übernommen:',error);
@@ -34501,7 +34514,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     }
     remember(SEEN_KEY,known);
     const signature=await digest(account.id+room+contentOf(library.build()));
-    const inDrive=list.some(item=>item.id===own.origin.deviceId);
+    const inDrive=list.some(item=>item.id===ownFile);
     if(!inDrive||stored(PUSHED_KEY,'')!==signature){
       await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(await library.buildTransport(),room)));
       remember(PUSHED_KEY,signature);
@@ -34562,6 +34575,9 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     if(person.status==='pending')actions.append(button('Ablehnen',()=>setStatus(person,'rejected',' wurde abgelehnt.')));
     if(person.status==='approved')actions.append(
       twice('revoke'+person.id,'Zugriff beenden','Wirklich beenden?',()=>setStatus(person,'revoked',' hat keinen Zugriff mehr.')),
+      button(person.mayDelete?'Löschen für alle: erlaubt':'Löschen für alle: gesperrt',()=>act(async()=>{
+        await call('POST','/v1/admin/accounts/'+person.id+'/delete-right',{allowed:!person.mayDelete});
+        return person.mayDelete?person.name+' kann Übungen nur noch auf dem eigenen Gerät löschen.':person.name+' darf Übungen jetzt für alle löschen.';})),
       button('Neues Passwort',()=>{resetting=resetting===person.id?'':person.id;draw();}));
     else if(person.status!=='pending')actions.append(twice('delete'+person.id,'Konto löschen','Endgültig löschen?',()=>act(async()=>{
       await call('DELETE','/v1/admin/accounts/'+person.id);return person.name+' wurde gelöscht.';})));
@@ -34624,6 +34640,18 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 })();
 </script>
 <!-- KGG PATCH END kgg-v158-practice-link -->
+<!-- KGG PATCH START kgg-v159-practice-delete-right -->
+<!-- Praxis-Löschrecht -->
+<script id="kgg-v159-practice-delete-right">
+(function(){
+  "use strict";
+  const PATCH_ID="kgg-v159-practice-delete-right";
+  // Der Schalter steht in der Team-Liste (v157-practice-accounts.html), die Sperre selbst in KggPracticeDrive.java.
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true};
+})();
+</script>
+<!-- KGG PATCH END kgg-v159-practice-delete-right -->
 
 </body>
 </html>

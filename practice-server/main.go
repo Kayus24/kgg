@@ -15,7 +15,9 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -33,12 +35,20 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	dir := flag.String("data", filepath.Join(base, "KGG-Praxis"), "Datenordner")
+	// A copy named KGG-Praxis-Probe.exe starts the trial without any typing.
+	trial := flag.Bool("probe", strings.Contains(strings.ToLower(filepath.Base(os.Args[0])), "probe"), "Probelauf mit eigenem Datenordner und eigenem Ordner in Google Drive")
+	dir := flag.String("data", "", "Datenordner (Standard: KGG-Praxis im Benutzerordner)")
 	backups := flag.String("backup", "", "Ordner für Sicherungen (Standard: Unterordner backups)")
 	address := flag.String("listen", ":8787", "Adresse im Praxis-Netz")
 	resetAdmin := flag.Bool("reset-admin", false, "Verwaltungskonto löschen, danach neu einrichten")
 	testGoogle := flag.String("test-google", "", "Nur für Tests: Ersatz für Google auf 127.0.0.1")
 	flag.Parse()
+	if *dir == "" {
+		*dir = filepath.Join(base, "KGG-Praxis")
+		if *trial {
+			*dir += "-Probe"
+		}
+	}
 	if *backups == "" {
 		*backups = filepath.Join(*dir, "backups")
 	}
@@ -68,6 +78,9 @@ func main() {
 	drive, err := openDrive(*dir)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *trial {
+		drive.folder += " PROBE"
 	}
 	if *testGoogle != "" {
 		if err := drive.useTestGoogle(*testGoogle); err != nil {
@@ -99,6 +112,9 @@ func main() {
 
 	fmt.Printf("KGG Praxis läuft. Adressen im WLAN: %v, Port: %s\n", localAddresses(), *address)
 	fmt.Printf("Einrichtung an diesem Computer: http://%s\nDaten: %s\nSicherungen: %s\n", setupAddress, *dir, *backups)
+	if state := drive.status(); runtime.GOOS == "windows" && *testGoogle == "" && !(state.signedIn && state.reader) {
+		exec.Command("rundll32", "url.dll,FileProtocolHandler", "http://"+setupAddress).Start() // Shows the open setup steps.
+	}
 	secure := httpServer(server.routes())
 	secure.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{certificate}}
 	log.Fatal(secure.ServeTLS(listener, "", ""))
@@ -149,6 +165,11 @@ func (s *Server) setupRoutes() http.Handler {
 				http.Redirect(w, r, "/", http.StatusSeeOther)
 				return
 			}
+		case r.URL.Path == "/google/check" && r.Method == http.MethodPost:
+			message = "Alles in Ordnung: Handys können lesen und ihre eigene Datei hochladen. Ändern und Löschen lehnt Google ab."
+			if err := s.drive.check(r.Context()); err != nil {
+				message = err.Error()
+			}
 		default:
 			http.NotFound(w, r)
 			return
@@ -190,18 +211,28 @@ func (s *Server) readDriveClient(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	return s.drive.setClient(raw)
+	return s.drive.setFile(r.Context(), raw)
 }
 
 func (s *Server) driveSection() string {
-	hasClient, connected := s.drive.status()
-	if connected {
-		return `<p class="screen">Google Drive ist verbunden. Die Übungen liegen im Ordner „` + driveFolder + `“. <a href="/google/start">Neu anmelden</a></p>`
+	state := s.drive.status()
+	if state.signedIn && state.reader {
+		return `<section class="screen"><h2>Google Drive</h2><p>Verbunden mit <b>` + html.EscapeString(state.account) + `</b>. Die Übungen liegen im Ordner „` + html.EscapeString(s.drive.folder) + `“.</p>
+<form method="post" action="/google/check"><button>Verbindung und Löschsperre prüfen</button></form><p><a href="/google/start">Neu anmelden</a></p></section>`
 	}
-	text := `<section class="screen"><h2>Google Drive verbinden</h2><p>Die Übungen liegen in deinem Google Drive. Die Anleitung steht in der Datei README.md.</p>
-<form method="post" action="/google/client" enctype="multipart/form-data"><label>1. Datei von Google auswählen<input name="client" type="file" accept=".json,application/json" required></label><button>Datei übernehmen</button></form>`
-	if hasClient {
-		text += `<p>2. <a href="/google/start">Mit Google anmelden</a></p>`
+	step := func(done bool, text string) string {
+		if done {
+			return "<li>✓ " + text + "</li>"
+		}
+		return "<li>" + text + "</li>"
+	}
+	text := `<section class="screen"><h2>Google Drive verbinden</h2><p>Die Anleitung steht in der Datei README.md. Gebraucht werden zwei Dateien von Google.</p><ol>` +
+		step(state.client, "Datei der Desktop-App") + step(state.reader, "Datei des Dienstkontos (damit können die Handys nur lesen)") + step(state.signedIn, "Mit Google anmelden") + `</ol>`
+	if !state.client || !state.reader {
+		text += `<form method="post" action="/google/client" enctype="multipart/form-data"><label>Datei von Google auswählen<input name="client" type="file" accept=".json,application/json" required></label><button>Datei übernehmen</button></form>`
+	}
+	if state.client && !state.signedIn {
+		text += `<p><a href="/google/start">Mit Google anmelden</a></p>`
 	}
 	return text + `</section>`
 }
