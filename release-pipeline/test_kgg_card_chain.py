@@ -16,8 +16,8 @@ class NativeCardChainTests(unittest.TestCase):
     def _request(sid, suffix, operation):
         return _visual_request(session_id=sid, request_id=sid + "-" + suffix, operation=operation)
 
-    def _start(self, runtime, url, sid, viewport=None):
-        runtime.start(_session(url, session_id=sid, request_id=sid + "-start",
+    def _start(self, runtime, url, sid, viewport=None, flow_name="pilot-180-reproduce"):
+        runtime.start(_session(url, session_id=sid, request_id=sid + "-start", flow_name=flow_name,
             capabilities=["browser", "capture", "visual_loop"],
             viewport=viewport or {"width": 390, "height": 844, "device_scale_factor": 1},
             device_profile="custom"))
@@ -181,6 +181,54 @@ class NativeCardChainTests(unittest.TestCase):
                 self.assertNotIn(sid3, runtime.visual_sessions)
             finally:
                 runtime._close_visual(sid3)
+
+    def _open_pad(self, runtime, url, sid, restore, flow_name="patient-numpad-close"):
+        before = self._start(runtime, url + "?scroll=isolated&restore=" + restore, sid, flow_name=flow_name)
+        opened = self._act(runtime, sid, "card", before, "expand-card", "patient-card-open")
+        scrolled = self._scroll(runtime, sid, "scroll", opened["next_observation"], 900)
+        return self._act(runtime, sid, "pad", scrolled["next_observation"], "open-pad", "patient-numpad")
+
+    def test_numpad_close_profile_verifies_restored_scroll(self):
+        runtime = self._runtime()
+        sid = "kg2-numpad-close-ok"
+        with local_fixture_server("kgg_ui_lab_card_chain_fixture.html") as url:
+            try:
+                pad = self._open_pad(runtime, url, sid, "on")
+                self.assertEqual(pad["session_status"], "awaiting_followup")
+                closed = self._act(runtime, sid, "close", pad["next_observation"], "close-pad", "patient-card-open")
+                result = closed["result"]
+                self.assertEqual(result["state_after"], "patient-card-open")
+                self.assertEqual(result["verified_dimension"], "scroll_restoration")
+                self.assertGreater(result["scroll_y_before_pad"], 150)
+                self.assertLessEqual(abs(result["scroll_y_after_close"] - result["scroll_y_before_pad"]), 2)
+                self.assertEqual(closed["session_status"], "completed")
+                self.assertNotIn(sid, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid)
+
+    def test_numpad_close_fails_when_scroll_is_not_restored(self):
+        runtime = self._runtime()
+        sid = "kg2-numpad-close-lost"
+        with local_fixture_server("kgg_ui_lab_card_chain_fixture.html") as url:
+            try:
+                pad = self._open_pad(runtime, url, sid, "off")
+                with self.assertRaisesRegex(server.ServerError, "visual_scroll_not_restored"):
+                    self._act(runtime, sid, "close", pad["next_observation"], "close-pad", "patient-card-open")
+                self.assertNotIn(sid, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid)
+
+    def test_numpad_close_needs_its_own_session_profile(self):
+        runtime = self._runtime()
+        sid = "kg2-numpad-close-other"
+        with local_fixture_server("kgg_ui_lab_card_chain_fixture.html") as url:
+            try:
+                pad = self._open_pad(runtime, url, sid, "on", flow_name="pilot-180-reproduce")
+                self.assertEqual(pad["session_status"], "completed")
+                self.assertNotIn("next_observation", pad)
+                self.assertNotIn(sid, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid)
 
 
 if __name__ == "__main__":

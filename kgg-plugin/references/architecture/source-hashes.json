@@ -125,7 +125,7 @@
     },
     {
       "path": "kgg-plugin/mcp/server.py",
-      "sha256": "863eb6ab53dcfeee12a731020bbe7238a4cd24918a974fe03abdea22239ff5ca"
+      "sha256": "c656e65ba945f78aa69d06d23fef0a9d9939dd28d274a48ab908dc9d46829afc"
     },
     {
       "path": "kgg-plugin/mcp/flow_store.py",
@@ -141,7 +141,7 @@
     },
     {
       "path": "kgg-plugin/mcp/browser_session_host.js",
-      "sha256": "22a26a4155c75bce347e9fc458f99f2712c07f43d087f14ed31c20538f960dd3"
+      "sha256": "dd4608ce95f38504fc2dbd232a8b2dc6c3a14d9064aa55a1e41dd5295a014648"
     },
     {
       "path": "release-pipeline/kgg_ui_lab_real_fixture.html",
@@ -185,7 +185,7 @@
     },
     {
       "path": "kgg-plugin/mcp/README.md",
-      "sha256": "5eddf081f5da0ed0fe3bf1a3c39ae58516f27822001f3851f1d2fa97e4722a1e"
+      "sha256": "b84967bf8b746444082e5a10e2ab2b6c127cf7a81a42eb10ba6ae2e9ced9ff70"
     },
     {
       "path": "release-pipeline/test_kgg_vc12_migration_contract.py",
