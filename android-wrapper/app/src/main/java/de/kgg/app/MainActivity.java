@@ -324,6 +324,9 @@ public class MainActivity extends Activity {
             asyncSyncBridge=new KggAsyncSyncBridge(localSync,driveSyncBridge,this::dispatchNativeSyncResult,
                     ()->dispatchNativeSyncEvent("kgg:native-sync-ready"));
             webView.addJavascriptInterface(asyncSyncBridge,"KGGAndroidSyncAsync");
+        }
+        // The isolated Preview must stay without any real sync target.
+        if (!BuildConfig.KGG_ISOLATED_PREVIEW_TEST) {
             practiceBridge=new KggPracticeBridge(this,this::dispatchPracticeResult);
             webView.addJavascriptInterface(practiceBridge,"KGGAndroidPractice");
         }
