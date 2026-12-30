@@ -225,7 +225,7 @@ async function literal({ load, page, react, shot }) {
 }
 
 async function large({ load, page, react, shot }) {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: name === "widthNormal" ? 390 : 320, height: 844 });
   await load({ i: "synthetic-pair-large", t: "Große Schrift", v: 1, d: 6,
     e: [["Große Schrift", 2, "B", "kg", "Wdh"]] });
   await page.evaluate(() => { document.documentElement.style.fontSize = "18px"; });
@@ -270,7 +270,11 @@ async function widthCheck({ load, page, react, shot, proof }) {
     const start = box.left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft);
     const end = box.right - parseFloat(css.borderRightWidth) - parseFloat(css.paddingRight);
     const textRight = css.textAlign === "center" ? (start + end + width) / 2 : start + width;
-    return { gap: unit.getBoundingClientRect().left - textRight, textRight, width, canvasWidth, available: end - start,
+    const contentTop = box.top + parseFloat(css.borderTopWidth) + parseFloat(css.paddingTop);
+    const contentBottom = box.bottom - parseFloat(css.borderBottomWidth) - parseFloat(css.paddingBottom);
+    const textBottom = (contentTop + contentBottom + parseFloat(css.fontSize)) / 2;
+    const unitBox = unit.getBoundingClientRect();
+    return { gap: unitBox.left - textRight, below: unitBox.top - textBottom, textRight, width, canvasWidth, available: end - start,
       clipped: unit.scrollWidth > unit.clientWidth, overflow: style.overflow, ellipsis: style.textOverflow,
       title: unit.title, text: unit.textContent, align: css.textAlign, number: el.value || el.placeholder };
   });
@@ -292,17 +296,40 @@ async function widthCheck({ load, page, react, shot, proof }) {
     assert.equal(observed.ellipsis, "ellipsis");
     assert(observed.width <= observed.available + 0.5, "numeric value clipped");
   }
-  return { "PAT-UNIT-006": { unit, separated: [proof.before, proof.after].every(x => x.gap >= 0) } };
+  return { "PAT-UNIT-006": { unit, separated: [proof.before, proof.after].every(x => x.gap >= 0 || x.below >= 0) } };
 }
 
-const checks = { values, interaction, literal, large, widthCheck };
+// Normal phone width with usual units: the long-unit fallback must not change the
+// familiar layout. (A long unit like "Theraband-Stufe" also overlaps at 390 px and
+// therefore moves below there as well.)
+async function widthNormal({ load, page, react, proof }) {
+  await load({ i: "synthetic-pair-width", t: "Platzbedarf", v: 1, d: 6,
+    e: [["Normale Einheit", 2, "B", "kg", "Wdh"]] });
+  await page.evaluate(() => {
+    v[k(0, 1, "B", "a", 1)] = "123.5";
+    v[k(0, 1, "B", "b", 1)] = "12";
+    d = 2; done = [1]; save(); render();
+  });
+  const card = await openCard(page, 0);
+  await settled(card);
+  await page.waitForTimeout(150);
+  proof.below = await card.locator(".kggCompactUnit.kggUnitBelow").count();
+  proof.units = await card.locator(".set .kggCompactUnit").count();
+  return { "PAT-UNIT-006-normal": { unchanged: proof.units > 0 && proof.below === 0 } };
+}
+
+const checks = { values, interaction, literal, large, widthCheck, widthNormal };
 async function main() {
   const cases = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(checks);
   for (const name of cases) {
     assert(Object.hasOwn(checks, name), "unknown scenario");
     await run(name, checks[name], {
-      viewport: { width: 320, height: 800 },
-      verify: name !== "widthCheck" ? undefined : pair => {
+      viewport: { width: name === "widthNormal" ? 390 : 320, height: 800 },
+      verify: name === "widthNormal" ? pair => {
+        for (const mode of Object.values(pair)) {
+          assert(mode.comparison["PAT-UNIT-006-normal"].unchanged, "normal phone layout changed");
+        }
+      } : name !== "widthCheck" ? undefined : pair => {
         for (const mode of Object.values(pair)) {
           assert(mode.comparison["PAT-UNIT-006"].separated, "long unit overlaps the number");
         }
