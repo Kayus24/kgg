@@ -140,14 +140,27 @@
     };
     return window.KGGDataStore;
   }
+  function isValidPlanPositionId(value){return typeof value==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(value);}
+  function makePlanPositionId(){return 'pos_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);}
   function ensureUiExerciseShape(ex){
     const localId=ex.localId||ex.uiLocalId||(String(ex.id||'').startsWith('p_')?ex.id:makeLocalId());
-    return {...ex, id:localId, localId, side:normalizeSideMode(ex.side||ex.sides||ex.laterality||'BI'), media:ensureExerciseMediaList(ex), sourceId:ex.sourceId||ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:''), bankId:ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:'')};
+    const planPositionId=isValidPlanPositionId(ex.planPositionId)?ex.planPositionId:makePlanPositionId();
+    return {...ex, id:localId, localId, planPositionId, side:normalizeSideMode(ex.side||ex.sides||ex.laterality||'BI'), media:ensureExerciseMediaList(ex), sourceId:ex.sourceId||ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:''), bankId:ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:'')};
+  }
+  function ensureUniquePlanPositionIds(list){
+    const seen=new Set();
+    return (Array.isArray(list)?list:[]).map(raw=>{
+      const item=ensureUiExerciseShape(raw||{});
+      let pid=item.planPositionId;
+      while(!isValidPlanPositionId(pid)||seen.has(pid))pid=makePlanPositionId();
+      seen.add(pid);
+      return pid===item.planPositionId?item:{...item,planPositionId:pid};
+    });
   }
   function currentPatientData(){return {name:state.patient&&state.patient.name||'',date:$('planDate')&&$('planDate').value||'',therapist:state.patient&&state.patient.therapist||'',notes:state.patient&&state.patient.notes||''};}
   function syncStatePlanToStore(reason){
     const ds=ensureKGGDataStore();
-    state.plan=Array.isArray(state.plan)?state.plan.map(ensureUiExerciseShape):[];
+    state.plan=ensureUniquePlanPositionIds(state.plan);
     if(!state.planId)state.planId='plan_'+(state.createdAt||Date.now());
     ds.setCurrentPlan({
       id:state.planId,
@@ -162,7 +175,7 @@
     const ds=ensureKGGDataStore();
     const plan=ds.getCurrentPlan()||{};
     state.patient={...(state.patient||{}),...(plan.patient||{})};
-    state.plan=Array.isArray(plan.exercises)?plan.exercises.map(ensureUiExerciseShape):[];
+    state.plan=ensureUniquePlanPositionIds(plan.exercises);
     return state.plan;
   }
   function getCurrentPlanForOutput(reason){

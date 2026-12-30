@@ -247,7 +247,7 @@
   function savePendingToBank(reason){
     state.plan=(state.plan||[]).map(ex=>{
       const copy={...ex};
-      if(copy.pendingNew||copy.changedByLiveText||copy.needsReview){
+      if(!copy.catalogRevision&&(copy.pendingNew||copy.changedByLiveText||copy.needsReview)){
         const saved=upsertPlanExerciseToBank(copy,reason||'before_output');
         if(saved){
           copy.pendingNew=false;
@@ -502,7 +502,7 @@
       const pendingNew=!exact;
       const loadUnit=parsed.weightUnit||parsed.loadUnit||base.weightUnit||base.loadUnit||'kg';
       const needsReview=pendingNew||parsed.needsReview;
-      return {...base,id,localId:id,sourceId:exact?exact.id:'',bankId:exact?exact.id:'',name:exact?exact.name:cleanName,sets:(existing&&existing.sets)||base.sets||3,unit:parsed.unit||base.unit||'Wdh',metricUnit:parsed.metricUnit||parsed.unit||base.metricUnit||base.unit||'Wdh',weightUnit:loadUnit,loadUnit,explicitLoadUnit:!!(parsed.weightUnit||parsed.loadUnit),startMetric:parsed.startMetric||(existing&&existing.startMetric)||'',startLoad:parsed.startLoad||(existing&&existing.startLoad)||'',side:parsedSide||normalizeSideMode(existing&&existing.side||'BI'),rawText:raw,liveDraft:false,changedByLiveText:false,textMaster:true,pendingNew,needsReview,customLoadUnit:parsed.customLoadUnit||undefined,sourceFlags:[pendingNew?'textMasterReview':'',needsReview?'needsReview':'',parsed.customLoadUnit?'customUnit':''].filter(Boolean)};
+      return {...base,id,localId:id,...(existing&&typeof existing.planPositionId==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(existing.planPositionId)?{planPositionId:existing.planPositionId}:{}),sourceId:exact?exact.id:'',bankId:exact?exact.id:'',name:exact?exact.name:cleanName,sets:(existing&&existing.sets)||base.sets||3,unit:parsed.unit||base.unit||'Wdh',metricUnit:parsed.metricUnit||parsed.unit||base.metricUnit||base.unit||'Wdh',weightUnit:loadUnit,loadUnit,explicitLoadUnit:!!(parsed.weightUnit||parsed.loadUnit),startMetric:parsed.startMetric||(existing&&existing.startMetric)||'',startLoad:parsed.startLoad||(existing&&existing.startLoad)||'',side:parsedSide||normalizeSideMode(existing&&existing.side||'BI'),rawText:raw,liveDraft:false,changedByLiveText:false,textMaster:true,pendingNew,needsReview,customLoadUnit:parsed.customLoadUnit||undefined,sourceFlags:[pendingNew?'textMasterReview':'',needsReview?'needsReview':'',parsed.customLoadUnit?'customUnit':''].filter(Boolean)};
     }
     const raw=String(text||'').trim();
     const letters=raw.replace(/[^A-Za-zÄÖÜäöüß]/g,'');
@@ -520,7 +520,3 @@
     const id=existing&&(existing.localId||existing.id)||makeLocalId();
     const base=exact||existing||{id:'new_'+Date.now(),name:cleanName,sets:3,unit:(time?'Zeit':'Wdh'),weightUnit:(kg?'kg':'kg')};
     const pendingNew=!exact;
-    return {...base,id,localId:id,sourceId:exact?exact.id:'',bankId:exact?exact.id:'',name:exact?exact.name:cleanName,sets:(existing&&existing.sets)||base.sets||3,startMetric:metric||(existing&&existing.startMetric)||'',startLoad:load||(existing&&existing.startLoad)||'',side:parsedSide||normalizeSideMode(existing&&existing.side||'BI'),rawText:raw,liveDraft:false,changedByLiveText:false,textMaster:true,pendingNew,needsReview:pendingNew,sourceFlags:[pendingNew?'textMasterReview':''].filter(Boolean)};
-  }
-  function findExistingForTextSegment(segment,index,usedExistingIds){
-    const used=usedExistingIds||new Set();

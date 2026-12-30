@@ -23,6 +23,7 @@
   function buildPatientShareFromCurrentPlan(planOverride,options){
     if(!planOverride)savePendingToBank('ui_make_patient_payload');
     const plan=planOverride||getCurrentPlanForOutput('ui_make_patient_payload');
+    if(!planOverride)save();
     const rawExercises=Array.isArray(plan.exercises)?plan.exercises:[];
     const exercises=rawExercises.map(buildPatientExercisePayload);
     const patient=plan.patient||state.patient||{};
@@ -619,4 +620,3 @@
       return canvas;
     }
     if(mode==='softContrast'){
-      ctx.save();

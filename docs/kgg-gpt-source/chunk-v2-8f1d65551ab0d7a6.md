@@ -1,3 +1,18 @@
+        const owner=bank.find(ex=>ensureExerciseMediaList(ex).some(item=>String(item&&item.id)===id));
+        const media=owner&&ensureExerciseMediaList(owner).find(item=>String(item&&item.id)===id);
+        if(!media)throw new Error('Kein Bildmanifest');
+        const record=await getEncryptedMediaBlob(id);
+        if(!node.isConnected)return;
+        if(!record||!record.blob)throw new Error('Lokales Bild fehlt');
+        const imageBlob=await patientDecryptMedia(media,record.blob);
+        if(!node.isConnected)return;
+        if(node._kggThumbUrl)URL.revokeObjectURL(node._kggThumbUrl);
+        const url=URL.createObjectURL(imageBlob);
+        node._kggThumbUrl=url;
+        node.classList.remove('bankThumbFallback');
+        node.innerHTML='<img src="'+url+'" alt="">';
+        setTimeout(()=>{try{if(node._kggThumbUrl===url){URL.revokeObjectURL(url);node._kggThumbUrl='';}}catch(e){}},60000);
+      }catch(err){
         if(node.isConnected){node.classList.add('bankThumbFallback');node.innerHTML='';}
       }
     });
@@ -582,25 +597,3 @@
     };
     const upBefore=e=>{
       if(animatedReorder!==press)return;
-      if(!press.active){clearTimeout(press.timer);cleanupAnimatedReorder(false);}
-    };
-    press.preMove=moveBefore;
-    press.preUp=upBefore;
-    document.addEventListener('pointermove',moveBefore,{passive:true});
-    document.addEventListener('pointerup',upBefore,{passive:true,once:true});
-    document.addEventListener('pointercancel',upBefore,{passive:true,once:true});
-  }
-  function fixedContainingBlockOffset(el){
-    let node=el&&el.parentElement;
-    while(node&&node!==document.documentElement){
-      const cs=getComputedStyle(node);
-      const backdrop=cs.backdropFilter||cs.webkitBackdropFilter||'none';
-      const contain=cs.contain||'';
-      const willChange=cs.willChange||'';
-      const createsFixedBlock=
-        cs.transform!=='none'||
-        cs.perspective!=='none'||
-        cs.filter!=='none'||
-        backdrop!=='none'||
-        contain.includes('paint')||
-        contain.includes('layout')||

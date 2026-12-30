@@ -88,6 +88,8 @@
     document.addEventListener("click",interceptNavigation,true);document.addEventListener("keydown",function(event){if((event.key==="Enter"||event.key===" ")&&event.target&&event.target.closest&&event.target.closest("#kggTherapyCockpitButton"))interceptNavigation(event);},true);
     document.addEventListener("click",interceptFinish,true);
     window.addEventListener("resize",scheduleSync,{passive:true});window.addEventListener("orientationchange",scheduleSync,{passive:true});
+    // v047 applies its final viewport/orientation state after 220ms; reconcile the dock once that settles.
+    window.addEventListener("orientationchange",function(){window.setTimeout(function(){if(typeof window.KGGTherapyCockpitEntryVisibilitySync==="function")window.KGGTherapyCockpitEntryVisibilitySync();else scheduleSync();},280);},{passive:true});
     finishButton=document.getElementById("finishBtn");if(finishButton&&window.MutationObserver)new MutationObserver(scheduleSync).observe(finishButton,{attributes:true,attributeFilter:["class"]});
     sync();window.KGG_PATCHES=window.KGG_PATCHES||{};
     window.KGG_PATCHES[PATCH_ID]={installed:true,version:1,dependsOn:"kgg-v101-cockpit-layout-feedback-polish",contract:"phone keeps the original cockpit and finish buttons in a fixed dock; a Cockpit-only camera control delegates to the existing scan button; view return uses api.close; reduced-motion users get no transition"};

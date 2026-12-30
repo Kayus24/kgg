@@ -1,3 +1,4 @@
+      ctx.save();
       ctx.filter='contrast(1.45) brightness(1.05) saturate(0)';
       ctx.drawImage(src,0,0);
       ctx.restore();

@@ -1,3 +1,96 @@
+          return (ex.sourceId||ex.bankId)===ref.exerciseId&&rev?.counter===ref.syncRevision.counter&&
+            rev.deviceId===ref.syncRevision.deviceId;
+        }));
+      }
+    });
+    const wrapped=Object.freeze({...catalog,
+      async addToPlan(hit){
+        const row=await catalog.getExercise(hit);
+        if(provider.identity()!==owner)throw new Error('identity_changed');
+        addExercise({name:row.displayName,sourceId:row.exerciseId,bankId:row.exerciseId,
+          numericId:row.numericId,sets:row.sets,unit:row.unit,catalogRevision:row.syncRevision,catalogOwner:owner});
+      },
+      async prepareCurrentPlan(){
+        const plan=getCurrentPlanForOutput('catalog_prepare');
+        const refs=plan.exercises.filter(ex=>ex.catalogRevision).map(ex=>{
+          if(ex.catalogOwner!==owner)throw new Error('identity_changed');
+          return {exerciseId:ex.sourceId,revision:ex.catalogRevision};
+        });
+        await catalog.preparePlanSave(plan.id,refs);
+        return plan.id;
+      }
+    });
+    activeI001Catalog=wrapped;
+    return wrapped;
+  };
+  const syncPairDeviceIdKey='kgg_sync_pair_device_id_v1';
+  const syncPairFallbackConfigKey='kgg_sync_pair_follow_config_v1';
+  const syncPairRoomIdKey='kgg_sync_room_id_v1';
+  const nativeSyncQrMaxLength=2400;
+  let lastSyncPairCode='';
+  let nativeSyncLastStatus='';
+  function safeBase64JsonEncode(value){
+    const json=JSON.stringify(value||{});
+    const bytes=new TextEncoder().encode(json);
+    let binary='';
+    for(let i=0;i<bytes.length;i+=0x8000){
+      binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+    }
+    return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function kggConfigTransferBytesToBase64Url(bytes){
+    let binary='';
+    for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+    return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function kggConfigTransferBase64UrlToBytes(value){
+    const body=String(value||'').replace(/-/g,'+').replace(/_/g,'/');
+    const padded=body+'='.repeat((4-body.length%4)%4);
+    const binary=atob(padded);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return bytes;
+  }
+  function kggConfigTransferRandomBytes(length){
+    const bytes=new Uint8Array(length);
+    if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+    else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+    return bytes;
+  }
+  function kggConfigTransferPassCode(){
+    const bytes=kggConfigTransferRandomBytes(4);
+    const value=((bytes[0]<<24)>>>0)+(bytes[1]<<16)+(bytes[2]<<8)+bytes[3];
+    return String(100000+(value%900000));
+  }
+  function buildKggConfigTransferPlain(){
+    loadAdminSecrets();
+    return {
+      kind:'kgg_config_transfer_v2',
+      version:2,
+      appVersion:VERSION,
+      createdAt:new Date().toISOString(),
+      expiresAt:new Date(Date.now()+10*60*1000).toISOString(),
+      secrets:{
+        geminiKeys:(adminSecrets.geminiKeys||[]).map(cleanSecret).filter(Boolean).slice(0,4),
+        mediaDropzoneEndpoint:cleanSecret(adminSecrets.mediaDropzoneEndpoint),
+        mediaDropzoneUploadToken:cleanSecret(adminSecrets.mediaDropzoneUploadToken)
+      }
+    };
+  }
+  function kggConfigTransferHasCodes(plain){
+    const secrets=plain&&plain.secrets||{};
+    return !!((Array.isArray(secrets.geminiKeys)&&secrets.geminiKeys.length)||secrets.mediaDropzoneEndpoint||secrets.mediaDropzoneUploadToken);
+  }
+  async function kggConfigTransferKey(passCode,saltBytes){
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(passCode||'')),{name:'PBKDF2'},false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBytes,iterations:140000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function encryptKggConfigTransferPlain(plain,passCode){
+    if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return {payloadCode:'KGGCFG1:'+safeBase64JsonEncode(plain),encrypted:false};
+    const salt=kggConfigTransferRandomBytes(16);
+    const iv=kggConfigTransferRandomBytes(12);
+    const key=await kggConfigTransferKey(passCode,salt);
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(plain)));
     const envelope={kind:'kgg_config_transfer_encrypted_v2',version:2,alg:'PBKDF2-SHA256-AES-GCM',salt:kggConfigTransferBytesToBase64Url(salt),iv:kggConfigTransferBytesToBase64Url(iv),ciphertext:kggConfigTransferBytesToBase64Url(new Uint8Array(cipher)),createdAt:plain.createdAt,expiresAt:plain.expiresAt};
     return {payloadCode:'KGGCFG2:'+safeBase64JsonEncode(envelope),encrypted:true};
   }

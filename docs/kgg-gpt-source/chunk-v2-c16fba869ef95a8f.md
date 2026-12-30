@@ -370,7 +370,14 @@
   }
   function buildKggH3PayloadFromPlan(plan,exercises,patient,mediaMeta){
     const payload=buildKggH2PayloadFromPlan(plan,exercises,patient,mediaMeta);
-    payload.m={...(payload.m||{}),schema:'KGGH3'};
+    const rawPos=(exercises||[]).map(ex=>ex&&ex.planPositionId);
+    const seen=new Set();
+    const validPos=rawPos.length>0&&rawPos.every(id=>{
+      if(typeof id!=='string'||!/^[a-zA-Z0-9_.:-]{1,100}$/.test(id)||seen.has(id))return false;
+      seen.add(id);
+      return true;
+    });
+    payload.m={...(payload.m||{}),schema:'KGGH3',...(validPos?{posIds:rawPos}:{})};
     return payload;
   }
   function buildKggH3PayloadFromInternalPayload(payload){
