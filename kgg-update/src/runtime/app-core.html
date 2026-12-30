@@ -1,10 +1,10 @@
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v143_cockpit_live_camera';
+  const VERSION='KGG_GITHUB_UPDATE_v156_drive_sync';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v143","buildTime":"2026-12-13T20:05:52Z","buildCode":"module-v143-cockpit-live-camera","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v156","buildTime":"2026-12-21T14:06:51Z","buildCode":"module-v156-drive-sync","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -510,14 +510,27 @@
     };
     return window.KGGDataStore;
   }
+  function isValidPlanPositionId(value){return typeof value==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(value);}
+  function makePlanPositionId(){return 'pos_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);}
   function ensureUiExerciseShape(ex){
     const localId=ex.localId||ex.uiLocalId||(String(ex.id||'').startsWith('p_')?ex.id:makeLocalId());
-    return {...ex, id:localId, localId, side:normalizeSideMode(ex.side||ex.sides||ex.laterality||'BI'), media:ensureExerciseMediaList(ex), sourceId:ex.sourceId||ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:''), bankId:ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:'')};
+    const planPositionId=isValidPlanPositionId(ex.planPositionId)?ex.planPositionId:makePlanPositionId();
+    return {...ex, id:localId, localId, planPositionId, side:normalizeSideMode(ex.side||ex.sides||ex.laterality||'BI'), media:ensureExerciseMediaList(ex), sourceId:ex.sourceId||ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:''), bankId:ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:'')};
+  }
+  function ensureUniquePlanPositionIds(list){
+    const seen=new Set();
+    return (Array.isArray(list)?list:[]).map(raw=>{
+      const item=ensureUiExerciseShape(raw||{});
+      let pid=item.planPositionId;
+      while(!isValidPlanPositionId(pid)||seen.has(pid))pid=makePlanPositionId();
+      seen.add(pid);
+      return pid===item.planPositionId?item:{...item,planPositionId:pid};
+    });
   }
   function currentPatientData(){return {name:state.patient&&state.patient.name||'',date:$('planDate')&&$('planDate').value||'',therapist:state.patient&&state.patient.therapist||'',notes:state.patient&&state.patient.notes||''};}
   function syncStatePlanToStore(reason){
     const ds=ensureKGGDataStore();
-    state.plan=Array.isArray(state.plan)?state.plan.map(ensureUiExerciseShape):[];
+    state.plan=ensureUniquePlanPositionIds(state.plan);
     if(!state.planId)state.planId='plan_'+(state.createdAt||Date.now());
     ds.setCurrentPlan({
       id:state.planId,
@@ -532,7 +545,7 @@
     const ds=ensureKGGDataStore();
     const plan=ds.getCurrentPlan()||{};
     state.patient={...(state.patient||{}),...(plan.patient||{})};
-    state.plan=Array.isArray(plan.exercises)?plan.exercises.map(ensureUiExerciseShape):[];
+    state.plan=ensureUniquePlanPositionIds(plan.exercises);
     return state.plan;
   }
   function getCurrentPlanForOutput(reason){
@@ -1024,7 +1037,7 @@
   function savePendingToBank(reason){
     state.plan=(state.plan||[]).map(ex=>{
       const copy={...ex};
-      if(copy.pendingNew||copy.changedByLiveText||copy.needsReview){
+      if(!copy.catalogRevision&&(copy.pendingNew||copy.changedByLiveText||copy.needsReview)){
         const saved=upsertPlanExerciseToBank(copy,reason||'before_output');
         if(saved){
           copy.pendingNew=false;
@@ -1279,7 +1292,7 @@
       const pendingNew=!exact;
       const loadUnit=parsed.weightUnit||parsed.loadUnit||base.weightUnit||base.loadUnit||'kg';
       const needsReview=pendingNew||parsed.needsReview;
-      return {...base,id,localId:id,sourceId:exact?exact.id:'',bankId:exact?exact.id:'',name:exact?exact.name:cleanName,sets:(existing&&existing.sets)||base.sets||3,unit:parsed.unit||base.unit||'Wdh',metricUnit:parsed.metricUnit||parsed.unit||base.metricUnit||base.unit||'Wdh',weightUnit:loadUnit,loadUnit,explicitLoadUnit:!!(parsed.weightUnit||parsed.loadUnit),startMetric:parsed.startMetric||(existing&&existing.startMetric)||'',startLoad:parsed.startLoad||(existing&&existing.startLoad)||'',side:parsedSide||normalizeSideMode(existing&&existing.side||'BI'),rawText:raw,liveDraft:false,changedByLiveText:false,textMaster:true,pendingNew,needsReview,customLoadUnit:parsed.customLoadUnit||undefined,sourceFlags:[pendingNew?'textMasterReview':'',needsReview?'needsReview':'',parsed.customLoadUnit?'customUnit':''].filter(Boolean)};
+      return {...base,id,localId:id,...(existing&&typeof existing.planPositionId==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(existing.planPositionId)?{planPositionId:existing.planPositionId}:{}),sourceId:exact?exact.id:'',bankId:exact?exact.id:'',name:exact?exact.name:cleanName,sets:(existing&&existing.sets)||base.sets||3,unit:parsed.unit||base.unit||'Wdh',metricUnit:parsed.metricUnit||parsed.unit||base.metricUnit||base.unit||'Wdh',weightUnit:loadUnit,loadUnit,explicitLoadUnit:!!(parsed.weightUnit||parsed.loadUnit),startMetric:parsed.startMetric||(existing&&existing.startMetric)||'',startLoad:parsed.startLoad||(existing&&existing.startLoad)||'',side:parsedSide||normalizeSideMode(existing&&existing.side||'BI'),rawText:raw,liveDraft:false,changedByLiveText:false,textMaster:true,pendingNew,needsReview,customLoadUnit:parsed.customLoadUnit||undefined,sourceFlags:[pendingNew?'textMasterReview':'',needsReview?'needsReview':'',parsed.customLoadUnit?'customUnit':''].filter(Boolean)};
     }
     const raw=String(text||'').trim();
     const letters=raw.replace(/[^A-Za-zÄÖÜäöüß]/g,'');
@@ -1381,6 +1394,10 @@
   function restorePlanFromSavedLiveText(){
     const text=String(state.planText||'');
     if(!text.trim())return false;
+    // Unchanged catalog drafts already carry the exact ID and revision.
+    // Re-parsing their display name would create a new local exercise.
+    if(Array.isArray(state.plan)&&state.plan.some(ex=>ex.catalogRevision&&ex.catalogOwner)&&
+       text===withTrailingExerciseComma(state.plan.map(formatExerciseTextLine).filter(Boolean).join(', ')))return true;
     // Keep the exact saved field value in both cases.  A valid saved master
     // repairs a stale/collapsed persisted state; an incomplete one keeps the
     // previous valid state intact until the therapist finishes editing it.
@@ -2806,6 +2823,21 @@
   let nativeExerciseSyncApplying=false;
   let nativeExerciseSyncRunning=null;
   let nativeExerciseSyncDirty=false;
+  // A startup refresh alone must never publish over an unreadable peer.
+  let nativeLocalPublishRequested=false;
+  async function publishNativeLibrary(){
+    const requested=nativeLocalPublishRequested;
+    nativeLocalPublishRequested=false;
+    nativeExerciseSyncDirty=false;
+    try{
+      const doc=await buildNativeExerciseBankSyncTransportDocument();
+      if(!(await resolveNativeSyncValue(window.KGGNativeSync.write(doc))))throw new Error('Schreiben wurde nicht angenommen.');
+    }catch(error){
+      nativeExerciseSyncDirty=true;
+      nativeLocalPublishRequested=nativeLocalPublishRequested||requested;
+      throw error;
+    }
+  }
   let nativeExerciseSyncPersistenceDirty=false;
   let nativeExerciseSyncPullRequested=false;
   let nativeExerciseSyncRetry=0;
@@ -3191,8 +3223,23 @@
       let result=null;const wantedPull=nativeExerciseSyncPullRequested;nativeExerciseSyncPullRequested=false;
       try{
         if(nativeExerciseSyncPersistenceDirty){if(persistDeletedBankIds()===false||persistCustomBank()===false)throw new Error('Lokale Bibliothek konnte nicht gespeichert werden.');nativeExerciseSyncPersistenceDirty=false;}
-        if(wantedPull){result=await mergeNativeExerciseBankSyncTransportDocument(normalizeNativeLocalLibraryRead(await resolveNativeSyncValue(window.KGGNativeSync.read())));if(result&&((result.bank&&(result.bank.added||result.bank.updated))||(result.tombstones&&(result.tombstones.added||result.tombstones.removed))))nativeExerciseSyncDirty=true;}
-        if(nativeExerciseSyncDirty){nativeExerciseSyncDirty=false;const doc=await buildNativeExerciseBankSyncTransportDocument();if(!(await resolveNativeSyncValue(window.KGGNativeSync.write(doc)))){nativeExerciseSyncDirty=true;throw new Error('Schreiben wurde nicht angenommen.');}}
+        if(wantedPull){
+          let remote;
+          try{
+            remote=await resolveNativeSyncValue(window.KGGNativeSync.read());
+            if(remote?.kind==='kgg_sync_transport_error')throw new Error('Partnerdatei nicht lesbar');
+          }catch(readError){
+            const status=window.KGGNativeSync.status?.()||{};
+            if(!status.driveConfigured||status.transport!=='saf-document'||readError?.outcomeUnknown)throw readError;
+            if(nativeLocalPublishRequested)await publishNativeLibrary();
+            nativeExerciseSyncPullRequested=true;
+            nativeExerciseSyncRetry=Math.min(nativeExerciseSyncRetry+1,6);
+            setNativeExerciseSyncStatus('Partnerdatei nicht lesbar. Empfang wird erneut versucht. Bitte Partnerdatei und Zugriffsrechte prüfen.',true);
+            scheduleNativeExerciseSync(Math.min(30000,1000*Math.pow(2,nativeExerciseSyncRetry-1)));
+            return false;
+          }
+          result=await mergeNativeExerciseBankSyncTransportDocument(normalizeNativeLocalLibraryRead(remote));if(result&&((result.bank&&(result.bank.added||result.bank.updated))||(result.tombstones&&(result.tombstones.added||result.tombstones.removed))))nativeExerciseSyncDirty=true;}
+        if(nativeExerciseSyncDirty)await publishNativeLibrary();
         nativeExerciseSyncRetry=0;const status=typeof window.KGGNativeSync.status==='function'?window.KGGNativeSync.status()||{}:{};
         setNativeExerciseSyncStatus(status.transport==='saf-document'&&status.driveConfigured?'Bibliothek vom Speicheranbieter angenommen.':'Bibliothek lokal abgeglichen. Drive-Datei bei Bedarf einmal einrichten.',nativeExerciseSyncDirty);
         return result||true;
@@ -3225,8 +3272,10 @@
     finally{if(nativeCockpitRefreshRunning===task)nativeCockpitRefreshRunning=null;}
   }
   async function pullNativeExerciseBankSync(reason){nativeExerciseSyncPullRequested=true;return runNativeExerciseBankSync();}
-  async function pushNativeExerciseBankSync(reason){nativeExerciseSyncDirty=true;return runNativeExerciseBankSync();}
-  function queueNativeExerciseBankSync(reason){if(nativeExerciseSyncApplying)return;nativeExerciseSyncDirty=true;try{localStorage.setItem(nativeExerciseSyncPendingKey,'1');}catch(err){}scheduleNativeExerciseSync(350);}
+  async function pushNativeExerciseBankSync(reason){nativeLocalPublishRequested=true;nativeExerciseSyncDirty=true;return runNativeExerciseBankSync();}
+  function queueNativeExerciseBankSync(reason){if(nativeExerciseSyncApplying)return;
+    if(reason==='exercise_bank_changed')nativeLocalPublishRequested=true;
+    nativeExerciseSyncDirty=true;try{localStorage.setItem(nativeExerciseSyncPendingKey,'1');}catch(err){}scheduleNativeExerciseSync(350);}
   function initNativeExerciseBankSync(){
     if(nativeExerciseSyncInitialized)return;nativeExerciseSyncInitialized=true;rememberNativeLibraryState();
     const activate=()=>{nativeExerciseSyncPullRequested=true;nativeExerciseSyncDirty=true;scheduleNativeExerciseSync(350);};
@@ -3236,6 +3285,51 @@
     const poll=()=>{if(document.visibilityState!=='hidden'&&nativeExerciseSyncAvailable())refresh();nativeExerciseSyncPollTimer=setTimeout(poll,15000);};nativeExerciseSyncPollTimer=setTimeout(poll,15000);
   }
   window.KGGNativeExerciseSync={build:buildNativeExerciseBankSyncDocument,buildTransport:buildNativeExerciseBankSyncTransportDocument,merge:mergeNativeExerciseBankSyncDocument,mergeTransport:mergeNativeExerciseBankSyncTransportDocument,pull:pullNativeExerciseBankSync,refreshForCockpit:refreshCockpitExerciseBankFromDrive,push:pushNativeExerciseBankSync};
+  let activeI001Catalog=null;
+  window.KGGNativeExerciseSync.getActiveCatalog=()=>activeI001Catalog;
+  // The current SAF bridge has no independent authority for shared ACLs.
+  // Until a verified binding exists the catalog is available only in the lab.
+  window.KGGNativeExerciseSync.openCatalog=function(provider){
+    if(provider?.syntheticOnly!==true)throw new Error('catalog_provider_unverified');
+    const owner=provider.identity();
+    const catalog=window.KGGCreateExerciseCatalog(provider,{
+      open:openMediaDb,store:mediaStoreName,get:getEncryptedMediaBlob,
+      encrypt:encryptMediaBlob,digest:nativeSyncDigest,bank:()=>bank,
+      async decrypt(record){
+        const key=await crypto.subtle.importKey('raw',base64UrlToBytes(record.key),'AES-GCM',false,['decrypt']);
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64UrlToBytes(record.iv)},key,await record.blob.arrayBuffer());
+        return new Uint8Array(plain);
+      },
+      saved(planId,refs){
+        const persisted=JSON.parse(localStorage.getItem(storageKey)||'{}');
+        const entry=persisted.recent?.find(item=>item.id===planId);
+        return !!entry&&refs.every(ref=>entry.exercises.some(ex=>{
+          const rev=ex.catalogRevision||ex.syncRevision;
+          return (ex.sourceId||ex.bankId)===ref.exerciseId&&rev?.counter===ref.syncRevision.counter&&
+            rev.deviceId===ref.syncRevision.deviceId;
+        }));
+      }
+    });
+    const wrapped=Object.freeze({...catalog,
+      async addToPlan(hit){
+        const row=await catalog.getExercise(hit);
+        if(provider.identity()!==owner)throw new Error('identity_changed');
+        addExercise({name:row.displayName,sourceId:row.exerciseId,bankId:row.exerciseId,
+          numericId:row.numericId,sets:row.sets,unit:row.unit,catalogRevision:row.syncRevision,catalogOwner:owner});
+      },
+      async prepareCurrentPlan(){
+        const plan=getCurrentPlanForOutput('catalog_prepare');
+        const refs=plan.exercises.filter(ex=>ex.catalogRevision).map(ex=>{
+          if(ex.catalogOwner!==owner)throw new Error('identity_changed');
+          return {exerciseId:ex.sourceId,revision:ex.catalogRevision};
+        });
+        await catalog.preparePlanSave(plan.id,refs);
+        return plan.id;
+      }
+    });
+    activeI001Catalog=wrapped;
+    return wrapped;
+  };
   const syncPairDeviceIdKey='kgg_sync_pair_device_id_v1';
   const syncPairFallbackConfigKey='kgg_sync_pair_follow_config_v1';
   const syncPairRoomIdKey='kgg_sync_room_id_v1';
@@ -5023,7 +5117,14 @@
   }
   function buildKggH3PayloadFromPlan(plan,exercises,patient,mediaMeta){
     const payload=buildKggH2PayloadFromPlan(plan,exercises,patient,mediaMeta);
-    payload.m={...(payload.m||{}),schema:'KGGH3'};
+    const rawPos=(exercises||[]).map(ex=>ex&&ex.planPositionId);
+    const seen=new Set();
+    const validPos=rawPos.length>0&&rawPos.every(id=>{
+      if(typeof id!=='string'||!/^[a-zA-Z0-9_.:-]{1,100}$/.test(id)||seen.has(id))return false;
+      seen.add(id);
+      return true;
+    });
+    payload.m={...(payload.m||{}),schema:'KGGH3',...(validPos?{posIds:rawPos}:{})};
     return payload;
   }
   function buildKggH3PayloadFromInternalPayload(payload){
@@ -5089,6 +5190,7 @@
   function buildPatientShareFromCurrentPlan(planOverride,options){
     if(!planOverride)savePendingToBank('ui_make_patient_payload');
     const plan=planOverride||getCurrentPlanForOutput('ui_make_patient_payload');
+    if(!planOverride)save();
     const rawExercises=Array.isArray(plan.exercises)?plan.exercises:[];
     const exercises=rawExercises.map(buildPatientExercisePayload);
     const patient=plan.patient||state.patient||{};

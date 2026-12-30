@@ -111,7 +111,7 @@
     "knowledge": [
       {
         "path": "docs/kgg-patient-custom-gpt-knowledge-architecture.md",
-        "sha256": "b2856a95ddb6b1f5aa683b2a44b6039374aa7b170e6dc346f2d0cfe0b1bd5a38"
+        "sha256": "301eb98a70673c0fc6efe13ecff744d26ed0073b865501b0776e6a418bce3cec"
       },
       {
         "path": "docs/kgg-patient-custom-gpt-knowledge-operations.md",
@@ -123,7 +123,7 @@
       },
       {
         "path": "docs/kgg-patient-custom-gpt-knowledge-testing.md",
-        "sha256": "a2704b12a0af5ab0fb945a23f2d507383891ad4f2c2504808ed2caa1b7b4ec54"
+        "sha256": "801c6ac45379e23a5f6e1c56e7fa0a808d48a803959b6a6cc2e8fc7537c4d383"
       }
     ],
     "actions": [

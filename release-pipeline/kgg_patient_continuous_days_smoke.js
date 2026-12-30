@@ -92,7 +92,8 @@ const requiredIndex=[
   "$('extendBtn').classList.add('hide')",
   'const qrDay=Number(d)||1,frontBefore=next()',
   'd:qrDay,e:rows(qrDay)',
-  'if(finalize&&qrDay===frontBefore){d=next();save()}',
+  "function mismatchSetDay(day){if(d!==day){++mismatchDayEpoch;try{document.getElementById('kggMismatchNotice')?.remove()}catch(e){}}d=day}",
+  'if(finalize&&qrDay===frontBefore){mismatchSetDay(next());save()}',
   'window.KGGPatientDayFlow={isContinuousPlan,maxCompletedDay,dayAllowed,normalizeDone:normalizeDoneDays,next,restoreDay,resumeDay}',
 ];
 for(const token of requiredIndex)assert(index.includes(token),'index continuous-day contract missing: '+token);

@@ -1,6 +1,6 @@
 # KGG Patient GPT Knowledge: Testing
 
-Generated retrieval pack. Source digest: `83178a8e2b86a591`.
+Generated retrieval pack. Source digest: `7baceedb4124142b`.
 
 Live GitHub context and source files override this static Knowledge pack.
 
@@ -128,7 +128,8 @@ def validate_static_compatibility(manifest:dict,version:str)->None:
   "./patient-install-prompt.js?v=install-prompt-2-capability-only",
   "./patient-install-transfer.js?v=install-transfer-1",
   "./patient-plan-replace-slot-fix.js?v=active-slot-1",
-  "./patient-start-scan.js?v=start-scan-v96-primary-metadata",
+  "./patient-exercise-mismatch-preview.js",
+  "./patient-start-scan.js?v=start-scan-v97-storage",
   "./patient-multiplan-db.js?v=lossless-media-plans-1",
   "./patient-plan-delete.js?v=plan-delete-3-red-x-rename",
   "./patient-card-settings.js?v=card-settings-4-preserve-metadata",
@@ -1487,7 +1488,7 @@ RUNTIME_EXACT = {
 }
 PATIENT_RUNTIME_REQUIRED = ("index.html", "service-worker.js", "update-recovery.html", "icon.svg")
 PATIENT_RUNTIME_GLOBS = {
-    ".": ("*.js", "manifest*.json", "manifest*.webmanifest", "kgg-icon-*.png"),
+    ".": ("*.js", "manifest*.json", "manifest*.webmanifest", "kgg-icon-*.png", "ios-start.html"),
     "vendor": ("*.js",),
     "patient-react-dist": ("*.js", "*.css"),
 }
@@ -1504,6 +1505,7 @@ DIRECT_FIRST_LOAD_MODULES = (
     "patient-install-prompt.js",
     "patient-install-transfer.js",
     "patient-plan-replace-slot-fix.js",
+    "patient-exercise-mismatch-preview.js",
     "patient-start-scan.js",
     "patient-multiplan-db.js",
     "patient-plan-delete.js",
@@ -2161,6 +2163,16 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
     )
 
 
+PREVIEW_HEAD = (
+    '<head><script src="./patient-storage-scope.js?v=preview-storage-scope-1"></script>'
+    '<meta name="robots" content="noindex,nofollow,noarchive">'
+)
+PREVIEW_MEDIA_MODULES = {
+    "patient-media-retry-cache_v2.js": "DB",
+    "patient-plan-delete.js": "MEDIA_DB",
+}
+
+
 def write_preview(
     preview_root: Path,
     payload: dict[str, Any],
@@ -2169,7 +2181,7 @@ def write_preview(
     root: Path = ROOT,
     *, expected_modules: tuple[str, ...] = DIRECT_FIRST_LOAD_MODULES,
 ) -> dict[str, Any]:
-    request_id = payload["request_id"]
+    request_id = clean_request_id(payload["request_id"])
     preview_dir = preview_root / "previews" / request_id
     created_at = ""
     previous_meta_path = preview_dir / "meta.json"
@@ -2191,22 +2203,33 @@ def write_preview(
     (preview_dir / ".nojekyll").write_text("", encoding="utf-8")
     preview_index_path = preview_dir / "index.html"
     preview_index = normalize(preview_index_path.read_text(encoding="utf-8-sig"))
-    preview_index, robots_count = preview_index.replace(
-        "<head>",
-        '<head><meta name="robots" content="noindex,nofollow,noarchive">',
-        1,
-    ), preview_index.count("<head>")
-    if robots_count != 1:
-        fail("patient preview could not add its noindex policy")
-    preview_index, storage_scope_count = preview_index.replace(
-        "<head>",
-        '<head><script src="./patient-storage-scope.js?v=preview-storage-scope-1"></script>',
-        1,
-    ), preview_index.count("<head>")
-    if storage_scope_count != 1:
-        fail("patient preview could not add its storage scope")
+    preview_start_path = preview_dir / "ios-start.html"
+    if not preview_start_path.is_file():
+        fail("patient preview is missing the install entry point")
+    preview_start = normalize(preview_start_path.read_text(encoding="utf-8-sig"))
+    if preview_index.count("<head>") != 1 or preview_start.count("<head>") != 1:
+        fail("patient preview could not add its storage scope and noindex policy")
+    preview_index = preview_index.replace("<head>", PREVIEW_HEAD, 1)
+    preview_start_path.write_text(preview_start.replace("<head>", PREVIEW_HEAD, 1),
+                                  encoding="utf-8", newline="\n")
     preview_worker_path = preview_dir / "service-worker.js"
     preview_worker = normalize(preview_worker_path.read_text(encoding="utf-8"))
+    # IndexedDB is shared by all paths on an origin, including the delete handler.
+    media_database = f"preview:{request_id}:kgg_patient_media_v1"
+    for filename, variable in PREVIEW_MEDIA_MODULES.items():
+        module = preview_dir / filename
+        source = module.read_text(encoding="utf-8")
+        declaration = f"const {variable}='kgg_patient_media_v1';"
+        if source.count(declaration) != 1 or source.count("kgg_patient_media_v1") != 1:
+            fail(f"patient preview could not isolate the media database in {filename}")
+        module.write_text(source.replace(declaration, f"const {variable}='{media_database}';"),
+                          encoding="utf-8", newline="\n")
+        # A rebuilt preview must not fall back to an old, unscoped script offline.
+        url = f"./{filename}?v="
+        if preview_index.count(url) != 1 or preview_worker.count(url) != 1:
+            fail(f"patient preview could not version the media module {filename}")
+        preview_index = preview_index.replace(url, url + "preview-media-1-")
+        preview_worker = preview_worker.replace(url, url + "preview-media-1-")
     # Request IDs contain no colon, so a longer request ID cannot share the namespace.
     preview_cache_prefix = f"kgg-patient-preview-{request_id}:"
     preview_cache_name = f"{preview_cache_prefix}v{version}"
@@ -2280,6 +2303,7 @@ def write_preview(
         "previewScopePatched": True,
         "previewStorageNamespace": f"preview:{request_id}:",
         "previewCacheName": preview_cache_name,
+        "previewMediaDatabase": media_database,
         "firstLoadModules": True,
     }
     write_json(preview_dir / "meta.json", meta)
@@ -2315,7 +2339,8 @@ def verify_preview(
     digest: str,
     root: Path = ROOT,
 ) -> dict[str, Any]:
-    meta_path = preview_root / "previews" / payload["request_id"] / "meta.json"
+    request_id = clean_request_id(payload["request_id"])
+    meta_path = preview_root / "previews" / request_id / "meta.json"
     if not meta_path.is_file():
         fail(f"matching patient preview is missing for {payload['request_id']}")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -2331,6 +2356,20 @@ def verify_preview(
     preview_html = normalize(preview_html_path.read_text(encoding="utf-8-sig"))
     preview_worker = normalize(preview_worker_path.read_text(encoding="utf-8"))
     canonical_direct_first_load_modules(preview_html, preview_worker, preview_dir)
+    start = preview_dir / "ios-start.html"
+    if (PREVIEW_HEAD not in preview_html or not start.is_file()
+            or PREVIEW_HEAD not in start.read_text(encoding="utf-8")):
+        fail("patient preview is missing its scoped install entry point")
+    media_database = f"preview:{request_id}:kgg_patient_media_v1"
+    if meta.get("previewMediaDatabase") != media_database:
+        fail("patient preview is missing media database evidence; publish a fresh preview")
+    for filename, variable in PREVIEW_MEDIA_MODULES.items():
+        source = (preview_dir / filename).read_text(encoding="utf-8")
+        url = f"./{filename}?v=preview-media-1-"
+        if (f"const {variable}='{media_database}';" not in source
+                or source.count("kgg_patient_media_v1") != 1
+                or url not in preview_html or url not in preview_worker):
+            fail(f"patient preview does not isolate the media database in {filename}")
     if payload["base_sha"] != git_sha(root):
         fail("main changed after patient preview; start again with validate_only")
     return meta
@@ -2561,6 +2600,7 @@ def self_test(root: Path = ROOT, preview_output: Path | None = None) -> None:
             fail("self-test expected the canonical direct first-load module order")
         preview_dir = preview_root / "previews" / validated["request_id"]
         for relative in (
+            "ios-start.html",
             "vendor/fflate-0.8.3.js",
             "patient-qr-format.js",
             "patient-react-dist/kgg-patient-ui.js",
@@ -2595,6 +2635,19 @@ def self_test(root: Path = ROOT, preview_output: Path | None = None) -> None:
         ):
             fail("self-test expected a request-isolated patient preview cache")
         verify_preview(preview_root, validated, payload_hash(validated), root)
+        for filename in PREVIEW_MEDIA_MODULES:
+            module = preview_root / "previews" / validated["request_id"] / filename
+            original = module.read_bytes()
+            module.write_bytes(original.replace(meta["previewMediaDatabase"].encode(), b"kgg_patient_media_v1"))
+            try:
+                verify_preview(preview_root, validated, payload_hash(validated), root)
+            except GateError as exc:
+                if "isolate the media database" not in str(exc):
+                    raise
+            else:
+                fail(f"self-test expected unscoped media access to be rejected in {filename}")
+            finally:
+                module.write_bytes(original)
         legacy_meta = dict(meta)
         legacy_meta.pop("firstLoadModules", None)
         write_json(preview_root / "previews" / validated["request_id"] / "meta.json", legacy_meta)

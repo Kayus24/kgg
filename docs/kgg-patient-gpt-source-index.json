@@ -9,22 +9,22 @@
     {
       "characters": 24182,
       "path": "docs/kgg-patient-gpt-source/chunk-001.md",
-      "sha256": "16888b2dcf51b043dfb2b743b32cc673ee58c02392d9ff505a81ee43628cb8fb"
+      "sha256": "3798aab40668be0628d95308aa5289a0b8118dcecdea2e71247d65c9e3e922be"
     },
     {
-      "characters": 5876,
+      "characters": 12141,
       "path": "docs/kgg-patient-gpt-source/chunk-002.md",
-      "sha256": "edadc040f3f62c24224f0e938334a95a7762757868b2a535072b4b1649891dcb"
+      "sha256": "fbcfe4c37fd0a35d49b5920950ad1296a3769a9d3bd551612fa30ae742ca8757"
     },
     {
-      "characters": 9088,
+      "characters": 9191,
       "path": "docs/kgg-patient-gpt-source/chunk-003.md",
-      "sha256": "6aca6d7e9fc30e0c086b907140947fb6dd0b81b31dda4c86d61bcbb7116c35dc"
+      "sha256": "08f84211e07929dd33577bfd38145143b3319480cf840e6d6dbcfd552f864dae"
     },
     {
       "characters": 6284,
       "path": "docs/kgg-patient-gpt-source/chunk-004.md",
-      "sha256": "b9aea19df64723f6c5a3ce06930dd38e8a3232ac11c78f636c17f02cd617a80a"
+      "sha256": "4cdd54880ec6abf9b4be73fd8acacceb7579ab9c0401b0119c55d721e5490216"
     },
     {
       "characters": 613,
@@ -52,14 +52,14 @@
       "sha256": "e1f7dcae94cb45d1679807fac69a8b96d11d6eab930a237274e945a5839645ed"
     },
     {
-      "characters": 22888,
+      "characters": 23166,
       "path": "docs/kgg-patient-gpt-source/chunk-010.md",
-      "sha256": "fd0f5c6c83cd2408ebf069529342ca29576ac4f33e82b30916cb2d1f17981c7c"
+      "sha256": "04facafdb98bd1e967025735117524672ce7f9512a7b3f6cc83275f629edeb13"
     },
     {
-      "characters": 17910,
+      "characters": 18017,
       "path": "docs/kgg-patient-gpt-source/chunk-011.md",
-      "sha256": "aced730c9e39534595aacaab3c357fa5c48f0c52488094e8cfab7102e2414513"
+      "sha256": "b2d36ff46c4309be05aa580ac110e138d03bdeb319f8c7dc2eaac0700f008a70"
     },
     {
       "characters": 4127,
@@ -67,149 +67,154 @@
       "sha256": "79193c7734aa4076dd8159ec6c152d3282a605c6a6d0294ee26e6714de13f11f"
     },
     {
-      "characters": 2850,
+      "characters": 3501,
       "path": "docs/kgg-patient-gpt-source/chunk-013.md",
-      "sha256": "8499b93d2e79273f086f3992e512291ccd4f77307a9f06f508f7ff2403c7d4fe"
+      "sha256": "f5a41835c7d124e2f7e326c916fc127e9317ea0b1555177d8645f1c0317dfb4a"
     },
     {
-      "characters": 18459,
+      "characters": 2850,
       "path": "docs/kgg-patient-gpt-source/chunk-014.md",
-      "sha256": "0f63687778af539c2c2f72b727e89a3df15031159a00edb5f1740010b650407c"
+      "sha256": "e98f029138dddfb25eb1d43f16ec233044d8153f8312fe4d62061911cde65ae0"
     },
     {
-      "characters": 8209,
+      "characters": 18810,
       "path": "docs/kgg-patient-gpt-source/chunk-015.md",
-      "sha256": "5569059253e8c422cfe666fca22927ba9d50e75a05eb84f43b0bfd6717836776"
+      "sha256": "820b77811f5eb77914b34a8ef2bd85725c71fe6ebdf08d048d5640dbb7185e8c"
+    },
+    {
+      "characters": 8275,
+      "path": "docs/kgg-patient-gpt-source/chunk-016.md",
+      "sha256": "3ed52bde7c73abaf121a690b7d93ff6142026f8d774c3da2916e6b1cf7440715"
     },
     {
       "characters": 3133,
-      "path": "docs/kgg-patient-gpt-source/chunk-016.md",
-      "sha256": "a01d15e3f0b01bb7aeb074d688b6aec31ee4428187ac44a96a6ed85ecd159193"
+      "path": "docs/kgg-patient-gpt-source/chunk-017.md",
+      "sha256": "d5405fedc6eb1d49dae3538dd4fee12a21902c7c611cb054b37b6f97ff600cfd"
     },
     {
       "characters": 13702,
-      "path": "docs/kgg-patient-gpt-source/chunk-017.md",
-      "sha256": "424aa218aa59bf4b2b37a3ac448340bea6d2fd9a23ec3487bc99309868f413e7"
+      "path": "docs/kgg-patient-gpt-source/chunk-018.md",
+      "sha256": "88fe4579ef594166d50b6d891bcef3c3d6c873f52795311fd018ae30c8c0a9a6"
     },
     {
       "characters": 2119,
-      "path": "docs/kgg-patient-gpt-source/chunk-018.md",
-      "sha256": "293718431add36eedd02614bc3109c93694ee4b7201c8bf800b1f2676aeb9353"
+      "path": "docs/kgg-patient-gpt-source/chunk-019.md",
+      "sha256": "6ad8f0b5c1438cb050337b9b13621c41ea2c13e5cdb31b8d1e2041a14105df8f"
     },
     {
       "characters": 5141,
-      "path": "docs/kgg-patient-gpt-source/chunk-019.md",
-      "sha256": "110d769158a670fc86d0b82a85f1870a496e4315f48fc3fb326e51cb9a03a568"
+      "path": "docs/kgg-patient-gpt-source/chunk-020.md",
+      "sha256": "26a00f53a8da3bf6176d1d6d176f646f57243490b9c5e199821d2aa643046415"
     },
     {
       "characters": 20449,
-      "path": "docs/kgg-patient-gpt-source/chunk-020.md",
-      "sha256": "06f62dcbecd325cc9496425b5e85bed9a2cf521928acefcfcd8f1e1d85052ba2"
+      "path": "docs/kgg-patient-gpt-source/chunk-021.md",
+      "sha256": "7a00a0ffc9a5b515922f336fa966910ed86ec5b6ee53253bc8c17acbda778bf3"
     },
     {
-      "characters": 17961,
-      "path": "docs/kgg-patient-gpt-source/chunk-021.md",
-      "sha256": "ceb3f2da205674e9aac0e2f76c2d4bf2153ac8f47345f892cb9ea687583d716b"
+      "characters": 18049,
+      "path": "docs/kgg-patient-gpt-source/chunk-022.md",
+      "sha256": "50ca8387ee87518c9c6ee95dba613a2f61582c22e7046419a8737038c3ab14f8"
     },
     {
       "characters": 2122,
-      "path": "docs/kgg-patient-gpt-source/chunk-022.md",
-      "sha256": "90905e3de960f98ea764723fc045a049d8371905b6aa180452485b71853eaed7"
+      "path": "docs/kgg-patient-gpt-source/chunk-023.md",
+      "sha256": "5b78a7b8272105c6c89cb05dfff17e502520b08cf8082f479d2770fa84091a98"
     },
     {
-      "characters": 19551,
-      "path": "docs/kgg-patient-gpt-source/chunk-023.md",
-      "sha256": "86e7de2bda1a65ec66bc829d35de17f2e0857260362f5d65aaa8b0eabfefc351"
+      "characters": 19667,
+      "path": "docs/kgg-patient-gpt-source/chunk-024.md",
+      "sha256": "5ae45c607c586d8460ec2a0e0c898356080af9d5a4f6114f1cedee8ded9678d9"
     },
     {
       "characters": 24202,
-      "path": "docs/kgg-patient-gpt-source/chunk-024.md",
-      "sha256": "fa9eb9a1db23a3bc88ee1a8efb5b0611a8fa09f3dff17323586e4138467554f5"
+      "path": "docs/kgg-patient-gpt-source/chunk-025.md",
+      "sha256": "9bfdc3feb3c2d4bfb1494b927b3edb3cda7603b667ee86fba26fe2d268a9d5de"
     },
     {
       "characters": 3908,
-      "path": "docs/kgg-patient-gpt-source/chunk-025.md",
-      "sha256": "46ce340889668fa457969249d5237657bad2208c65808cf52d2be04c8c62cfb1"
+      "path": "docs/kgg-patient-gpt-source/chunk-026.md",
+      "sha256": "51999fb828f61151d450e1c291d51dd86294889a0340b1152ab197f76d743669"
     },
     {
-      "characters": 13966,
-      "path": "docs/kgg-patient-gpt-source/chunk-026.md",
-      "sha256": "c5b205e4315bcd2be5ca4e9c88067ba44f1e64a2b76198eefb35094e154ab4fe"
+      "characters": 14054,
+      "path": "docs/kgg-patient-gpt-source/chunk-027.md",
+      "sha256": "5ab74c1e80e3cf17bc9effd3df4d3e24c5681834515626db93795e9b28eaf147"
     },
     {
       "characters": 10344,
-      "path": "docs/kgg-patient-gpt-source/chunk-027.md",
-      "sha256": "44e4da2a485b29adfe743cc100dc584a5a35eb934c5e110d48e50a45d2dc023f"
+      "path": "docs/kgg-patient-gpt-source/chunk-028.md",
+      "sha256": "a6f8107489f17c5d75ba65d98be4eb19e5ea1a37f0d53a437e79c57af8d70236"
     },
     {
-      "characters": 10583,
-      "path": "docs/kgg-patient-gpt-source/chunk-028.md",
-      "sha256": "c71eef34e88f0b3c47dfaebe243142b010f123b959384168d641132841787ad1"
+      "characters": 10690,
+      "path": "docs/kgg-patient-gpt-source/chunk-029.md",
+      "sha256": "dff4d0c4ad5a39cb2abe7f554dce41aade37df2a74bc3eefb4577652a9ca419f"
     },
     {
       "characters": 9401,
-      "path": "docs/kgg-patient-gpt-source/chunk-029.md",
-      "sha256": "458038e9e1dc0e68e5a76c7b4c2e3c61b8a7c70d1a177abbadb545e8d8ab63d8"
+      "path": "docs/kgg-patient-gpt-source/chunk-030.md",
+      "sha256": "d12f3e2e9a203cf5e60acdbe28fc9cc057bae4213f9b1e25fe2b4e27cb9894b6"
     },
     {
       "characters": 4093,
-      "path": "docs/kgg-patient-gpt-source/chunk-030.md",
-      "sha256": "ae68e705f5d099731c014da0ec1e656da1011643d354b2c56d1170f651196ad9"
+      "path": "docs/kgg-patient-gpt-source/chunk-031.md",
+      "sha256": "3f7a7d6abb23e0cbb76fb93b91f59ca4f0f077dd99ffd07110440e582ae23f92"
     },
     {
       "characters": 24199,
-      "path": "docs/kgg-patient-gpt-source/chunk-031.md",
-      "sha256": "7237893a1f8e6d41cd76f4c8dfe999e7aef02e59aa0e516b19bfb5d84546f332"
+      "path": "docs/kgg-patient-gpt-source/chunk-032.md",
+      "sha256": "e53fb2c87ec5f32b139aac91102872993364e859c11379d4028139d7b989315b"
     },
     {
       "characters": 3425,
-      "path": "docs/kgg-patient-gpt-source/chunk-032.md",
-      "sha256": "c794bf28fa6b54e3f3df9a20e9e520a9c9708369351ca85e443f5866d0095929"
+      "path": "docs/kgg-patient-gpt-source/chunk-033.md",
+      "sha256": "bc3163d364974dae011c8e2b355584b1238d6e7e76be3e0fd812501a3a95a3de"
     },
     {
       "characters": 8697,
-      "path": "docs/kgg-patient-gpt-source/chunk-033.md",
-      "sha256": "a2135cee678bd50111cad0624cbb071bc6555256e60906ec7bf2e69f8e23ccc0"
+      "path": "docs/kgg-patient-gpt-source/chunk-034.md",
+      "sha256": "97fcc097809fae08110cfc0c9312deb905b776d800ba95d5549e2955fb3c0fb1"
     },
     {
       "characters": 24201,
-      "path": "docs/kgg-patient-gpt-source/chunk-034.md",
-      "sha256": "2eefd04d9ff39e03b2c724f95b3b84b720724fd2ac460570b80251b2ca6d25b9"
+      "path": "docs/kgg-patient-gpt-source/chunk-035.md",
+      "sha256": "077bd8dbc92f81f70cae98154a5f57648a851a548f045035475018a58af388e7"
     },
     {
       "characters": 14185,
-      "path": "docs/kgg-patient-gpt-source/chunk-035.md",
-      "sha256": "deaf84ac3ee506faa796c0138a99f31bee302f7f8d5d895ee6aa5010a9664ba1"
+      "path": "docs/kgg-patient-gpt-source/chunk-036.md",
+      "sha256": "88960c2b6c331cdfd9d674c7b676cbd8902eac6e740861a19cd0448b49fd3236"
     },
     {
       "characters": 24193,
-      "path": "docs/kgg-patient-gpt-source/chunk-036.md",
-      "sha256": "0be7dd6f1060e6ee81c7ec70a012ddd84253d80c0fd5fbad91168b649c3c01b2"
-    },
-    {
-      "characters": 11510,
       "path": "docs/kgg-patient-gpt-source/chunk-037.md",
-      "sha256": "56e2d3756f3cb0bcb4f3f8be0870dcf1e95fdb81efa0a1aaf2b49ae6505f07ba"
+      "sha256": "0c2fc66ab360dc08d505313eb641ce7d344a8384ea79b166b7abf1f431a7096c"
     },
     {
-      "characters": 3236,
+      "characters": 12144,
       "path": "docs/kgg-patient-gpt-source/chunk-038.md",
-      "sha256": "8a2f26c4a96a12a3c9be383e0d48d1be0a2fe92c0c922fa70ca086a0c46c8c8f"
+      "sha256": "f5e539e77d0003baf34918dee902ee2dbec003fb2095f392c51f3498532b3d96"
+    },
+    {
+      "characters": 3399,
+      "path": "docs/kgg-patient-gpt-source/chunk-039.md",
+      "sha256": "97959bda5abfb6437777a3c39c79c60bb79d4a6ef879cbca29937c5aa10e7488"
     },
     {
       "characters": 4648,
-      "path": "docs/kgg-patient-gpt-source/chunk-039.md",
-      "sha256": "9821291c9e8f4b248a5a797056c565e0a6b04cebae259176531c78eebfa6c07e"
+      "path": "docs/kgg-patient-gpt-source/chunk-040.md",
+      "sha256": "f073add8db2e6e6ebdb968d3b521b102570892766e99d3e359d3c0939adbe261"
     },
     {
       "characters": 11041,
-      "path": "docs/kgg-patient-gpt-source/chunk-040.md",
-      "sha256": "7209e98e0784eabc169a02aa67ba891067e26eccdf14058373325f521c4e4cbd"
+      "path": "docs/kgg-patient-gpt-source/chunk-041.md",
+      "sha256": "29fca7409bbf314b25a9d9949e66454886af2c8174b9095f08e3d8657ff8a8f4"
     },
     {
-      "characters": 6773,
-      "path": "docs/kgg-patient-gpt-source/chunk-041.md",
-      "sha256": "e59d210631b85d53234b3f4beb06619b8b65da97d55ca3f5192d2d3b8f3308b4"
+      "characters": 7748,
+      "path": "docs/kgg-patient-gpt-source/chunk-042.md",
+      "sha256": "01802e0e3371be724b889ddecd772ffc8c47ae7ae54559051d57df3b172be4b6"
     }
   ],
   "files": [
@@ -219,19 +224,19 @@
       "sha256": "ca04c7a7642ebf72da9651dcb32866acc7c09add698db96181b7fac37df8e8b0"
     },
     {
-      "characters": 29691,
+      "characters": 35956,
       "path": "index.html",
-      "sha256": "be5038c27596ce2ca4b0fce0caf5aa9c6adee63537d2dbfa300eb36a0bad9252"
+      "sha256": "217b81ffbbed019e6ba8e1d2deb5c3400f153a09cc62bc1fa4ba993456e88913"
     },
     {
-      "characters": 8901,
+      "characters": 9004,
       "path": "service-worker.js",
-      "sha256": "7e1473997e087387857a3942c31897686640d03e7c50c844f27c83eda30a9e6d"
+      "sha256": "12ba3d05b1bdb52429d37f27ec65c04b9c8799c34cf3dbd2ed80189e18a53b6b"
     },
     {
       "characters": 6094,
       "path": "update-recovery.html",
-      "sha256": "6180ebe9f1a4c9cb3cf5c6e7bce3eab710290688ee4c5ca9f6cf200f9612e0a5"
+      "sha256": "784a46010f795cf299f75412edd39081bfb532d4e8c8ba51bc905955c458e021"
     },
     {
       "characters": 431,
@@ -259,14 +264,14 @@
       "sha256": "cc6179f83d1a7327f90adc5d12e4cedb47b26edfd6c1d07cf069dc5d48fee557"
     },
     {
-      "characters": 22693,
+      "characters": 22971,
       "path": "patient-card-settings.js",
-      "sha256": "12c88e5d1389d5a5c147ca528230ba5aae7849addc9ea6e1ca6f449c313201f8"
+      "sha256": "04cda8873e9a05bab270f7494a8988ea40c24e909de687ad521ed8aa931b20fd"
     },
     {
-      "characters": 17717,
+      "characters": 17824,
       "path": "patient-day-history.js",
-      "sha256": "c8664dff338e682fbf2df380d05aeee8daeecce5b7afa1beb812fe8d5d5414c0"
+      "sha256": "e73d245fc5c52c7437426860a89bd21a752319b8b06382ec31472560e3358196"
     },
     {
       "characters": 3924,
@@ -274,19 +279,24 @@
       "sha256": "b7d0d0a04242b4086804015008db76cb260127d9a308df36d2d7c206e914edb3"
     },
     {
+      "characters": 3295,
+      "path": "patient-exercise-mismatch-preview.js",
+      "sha256": "a9b014b80912103300fce074f1b8f8bfe27d53c6907d3aaeb33ed36e5dfdc45f"
+    },
+    {
       "characters": 2651,
       "path": "patient-extra-info-display.js",
       "sha256": "1cfd8b62c0f2c929c7cc4de78cede09f8c3a6c87b8aaf563f060ad86f77e1fe0"
     },
     {
-      "characters": 18273,
+      "characters": 18624,
       "path": "patient-i18n.js",
-      "sha256": "efc1a0b7fbc9bce500951b36d35a21d9b615d4294efa7a5f91faf1e06cbaf898"
+      "sha256": "0892a3c5f4e11bed0e913bbb052f62a2055fed2d49133bff562ff9c9ca4e19de"
     },
     {
-      "characters": 8015,
+      "characters": 8081,
       "path": "patient-install-guide.js",
-      "sha256": "0ff8e9e3c7802f2891873762e66770d3c8e38230011cacee0eed4e6a390e8643"
+      "sha256": "0775135023c3a7eef45eade488bbe49ac94ab8de872d272eb1b98dc34bd1dd20"
     },
     {
       "characters": 2938,
@@ -314,9 +324,9 @@
       "sha256": "1ae19634aa7973dbe1546333b7d2e6d0138e04e175290ce2e11310092a4651ca"
     },
     {
-      "characters": 17767,
+      "characters": 17855,
       "path": "patient-multiplan-db.js",
-      "sha256": "4c568e862b244561ecc17ff47c50260816fa03016b721d10c38529a0718d1eca"
+      "sha256": "16e3365852c37fb7ec2a66a014170453f03db6cd96c0f9cdc0004dc316f75967"
     },
     {
       "characters": 1924,
@@ -324,9 +334,9 @@
       "sha256": "3dd3b15729047e5381b05bf327d73c41f16a980d92d210ea3d132b7b6968cdbf"
     },
     {
-      "characters": 19348,
+      "characters": 19464,
       "path": "patient-numpad-visibility-fix.js",
-      "sha256": "a0bd7f770fde5c5f67f9c99d67a6375898a375b2b271fb7f4a4abbf7c5042c49"
+      "sha256": "92c79d501c9e75bda072b95099187444f84282fccfe794eb7a7e51e45d52b72c"
     },
     {
       "characters": 27703,
@@ -334,9 +344,9 @@
       "sha256": "01a567874d8eab44ba96fdbd2bc18119db3914ce1132674337ad16706b6a0532"
     },
     {
-      "characters": 13773,
+      "characters": 13861,
       "path": "patient-plan-delete.js",
-      "sha256": "b0ec927b6ff4070978ca41e3eb4aa29aa80e18d3b25df3ef43aeb53072dba932"
+      "sha256": "b3defe5f8d849e041b6f392aac59482a94fdb7778f1e0791d03fb2899d81dfe4"
     },
     {
       "characters": 10146,
@@ -344,9 +354,9 @@
       "sha256": "786a6663c4eb5ab5fcd8681a940401aa92b4450f1f2f11c0b5f00b9310adee16"
     },
     {
-      "characters": 10380,
+      "characters": 10487,
       "path": "patient-plan-replace-slot-fix.js",
-      "sha256": "fc3bb7afe889cd09b340630c7796211fbfdfa742de5039c04174a19c1c6949a2"
+      "sha256": "f1c88113e6de396248d808466d76c4525961dc098f87ded9099d3a8032b4de18"
     },
     {
       "characters": 9211,
@@ -374,14 +384,14 @@
       "sha256": "505c5aab315c2d4d955c75c17f6514be04b88f24d81289376008e6f2a066974c"
     },
     {
-      "characters": 35314,
+      "characters": 35948,
       "path": "patient-start-scan.js",
-      "sha256": "80d135a09e427c7d4b58164455b037eee1abb8de370b4ea0258e46587eca32ec"
+      "sha256": "effe7d555868a5ba298356d36305be3ecf83f275bcb87c13cc9263ae69c06137"
     },
     {
-      "characters": 3038,
+      "characters": 3201,
       "path": "patient-start-values-day1.js",
-      "sha256": "2030608ef162a12efba9ef29e6fa5802a923bcb7dd76dbb8518b5288cdac5a29"
+      "sha256": "2540055cf0222a439d2647c32703fc4a25fa5fd162d5602bf16254b894dbbb16"
     },
     {
       "characters": 4454,
@@ -394,13 +404,13 @@
       "sha256": "5bce46af62a0b793da0a850121429c704ac8294150aea0c1fcd148e3eda767a2"
     },
     {
-      "characters": 6579,
+      "characters": 7554,
       "path": "patient-version-label.js",
-      "sha256": "29c62531aa71f74420b8def2bc6dae64299b02a5b6fa8cc04fd9107c75a20282"
+      "sha256": "30895a0b3d206b9da883ec72aa5561103539718e5016c58363d8091a3015d6c7"
     }
   ],
   "kind": "kgg_patient_gpt_source_index",
-  "patientVersion": "96",
+  "patientVersion": "99",
   "routes": {
     "patient-camera": [
       "patient-start-scan.js"

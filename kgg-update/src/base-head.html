@@ -117,31 +117,34 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-v2-verified-preview",
     "kgg-v141-preview-version-status",
     "cockpit-photo-dialog",
-    "cockpit-live-camera"
+    "cockpit-live-camera",
+    "shared-catalog",
+    "cockpit-format-b"
   ],
   "currentVersion": {
-    "versionCode": 143,
-    "versionName": "1.0.143-cockpit-live-camera",
-    "lastPatchId": "kgg-v143-cockpit-live-camera",
+    "versionCode": 156,
+    "versionName": "1.0.156-drive-sync",
+    "lastPatchId": "kgg-v156-drive-sync",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v143-cockpit-live-camera",
+  "latestPatchId": "kgg-v156-drive-sync",
   "lastUpdateIntent": {
-    "id": "kgg-v143-cockpit-live-camera",
-    "summary": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
+    "id": "kgg-v145-cockpit-format-b",
+    "summary": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
     "touched": [
-      "Handy-Layout",
-      "Scan/OCR"
+      "Therapie-Cockpit"
     ],
     "notTouched": [
       "PDF",
       "QR/Patienten-App",
+      "Scan/OCR",
       "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
       "Android/APK",
-      "GitHub Manifest"
+      "GitHub Manifest",
+      "Handy-Layout"
     ]
   }
 }

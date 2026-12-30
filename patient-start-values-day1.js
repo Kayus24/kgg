@@ -29,12 +29,12 @@
         if(!pairs.length)return;
         for(let s=1;s<=sets;s++)sides.forEach(side=>pairs.forEach(([field,value])=>{
           const key=k(ei,s,side,field,1);
-          if(isEmptyValue(v[key])){v[key]=value;wrote++}
+          if(isEmptyValue(v[key])){if(typeof mismatchCommitLedger!=='undefined')mismatchCommitLedger.delete(key);v[key]=value;wrote++}
         }))
       });
       if(!wrote){localStorage.setItem(marker,'no-empty-targets');return false}
       if(!done.includes(1))done.push(1);
-      if(p.extendDays!==false||Number(p.days||0)>=2)d=2;else d=1;
+      const targetDay=p.extendDays!==false||Number(p.days||0)>=2?2:1;if(typeof mismatchSetDay==='function')mismatchSetDay(targetDay);else d=targetDay;
       save();
       localStorage.setItem(marker,new Date().toISOString());
       safe(()=>setStatus('Startwerte aus der Therapie wurden als Tag 1 gespeichert.','ok'));

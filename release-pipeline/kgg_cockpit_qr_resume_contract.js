@@ -4,10 +4,11 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), assert = r
 const sourcePath = path.join(__dirname, "../kgg-update/src/patches/v082-therapy-cockpit.html");
 const script = fs.readFileSync(sourcePath, "utf8").match(/<script\b[^>]*id="kgg-therapy-cockpit-script"[^>]*>([\s\S]*?)<\/script>/i)[1];
 const memory = new Map();
-function load() {
-  const window = {location:{href:"https://example.test/admin.html"}, KGG_PATCHES:{}, addEventListener(){}, dispatchEvent(){}, localStorage:{getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,value)}};
+function load(store=memory, fixedNow=null) {
+  const Clock = fixedNow===null?Date:class extends Date { constructor(...args){super(...(args.length?args:[fixedNow]));} static now(){return fixedNow;} };
+  const window = {location:{href:"https://example.test/admin.html"}, KGG_PATCHES:{}, addEventListener(){}, dispatchEvent(){}, localStorage:{getItem:key=>store.get(key)||null,setItem:(key,value)=>store.set(key,value)}};
   const document = {readyState:"loading",body:null,title:"Synthetic",addEventListener(){},getElementById(){return null;}};
-  const context = {window,document,TextEncoder,TextDecoder,URL,URLSearchParams,Uint8Array,Array,Object,Number,String,Math,Date,JSON,Error,RegExp,unescape,encodeURIComponent,decodeURIComponent,btoa:s=>Buffer.from(s,"binary").toString("base64"),atob:s=>Buffer.from(s,"base64").toString("binary"),navigator:{},setTimeout,clearTimeout,console};
+  const context = {window,document,TextEncoder,TextDecoder,URL,URLSearchParams,Uint8Array,Array,Object,Number,String,Math,Date:Clock,JSON,Error,RegExp,unescape,encodeURIComponent,decodeURIComponent,btoa:s=>Buffer.from(s,"binary").toString("base64"),atob:s=>Buffer.from(s,"base64").toString("binary"),navigator:{},setTimeout,clearTimeout,console};
   vm.runInNewContext(script,context,{filename:sourcePath});return window.KGGTherapyCockpit;
 }
 const api=load();
@@ -33,4 +34,26 @@ assert.equal(portable.getSlot(1).exercises[0].today[0][0],"30","different plan s
 const before=JSON.stringify(portable.getState());assert.throws(()=>portable.importPatientPlan(plan("","55")));assert.throws(()=>portable.importPatientPlan({...incoming,exercises:[{id:"??",name:"Bad",sets:1}]}));assert.equal(JSON.stringify(portable.getState()),before,"invalid import must not mutate slots");
 // Explicit clearing also has priority over a later nonblank QR.
 slot=portable.getSlot(0);slot.exercises[0].today[0][0]="";slot.notes="";portable.updateSlot(0,slot,"cockpit_manual_test");portable.importPatientPlan(incoming);assert.equal(portable.getSlot(0).exercises[0].today[0][0],"");assert.equal(portable.getSlot(0).notes,"");
-console.log(JSON.stringify({status:"PASS",checks:["activation","per-cell precedence","manual zero and clearing","notes","portable link","old-link local resume","plan isolation","full-slot reuse","atomic invalid import"]},null,2));
+// Deterministic two-context regression: distinct cells edited from the same
+// baseline at the same logical millisecond must survive in either import order.
+const fixedNow=Date.UTC(2026,11,18,17,0,0);
+function editedContext(field,value) {
+  const store=new Map(),instance=load(store,fixedNow);
+  instance.importCode(initial.link);
+  const edited=instance.getSlot(0);edited.exercises[0].today[0][field]=value;
+  instance.updateSlot(0,edited,"same-time-independent-edit");
+  const persisted=instance.getResumePlan("synthetic-a");
+  assert.equal(persisted.exercises[0].today[0][field],value,"edited value must be read back from localStorage");
+  assert.equal(persisted.exercises[0].manual[0][field],true,"manual-cell provenance must be persisted with the value");
+  return {instance,link:instance.makeLink(instance.getSlot(0)),editedAt:persisted.editedAt};
+}
+const branchA=editedContext(0,"25"),branchB=editedContext(1,"19");
+assert.equal(branchA.editedAt,branchB.editedAt,"fixture must force equal timestamps");
+branchA.instance.importCode(branchB.link);
+assert.deepEqual(branchA.instance.getSlot(0).exercises[0].today[0],["25","19"],"equal-time merge A<-B must union independent manual cells");
+branchB.instance.importCode(branchA.link);
+assert.deepEqual(branchB.instance.getSlot(0).exercises[0].today[0],["25","19"],"reverse equal-time merge B<-A must retain both cells");
+const missingLocal=load(new Map(),fixedNow);missingLocal.importCode(branchB.link);
+assert.deepEqual(missingLocal.getSlot(0).exercises[0].today[0],["10","19"],"without a local saved entry or a portable copy, the missing 25 is not recoverable");
+assert.equal(missingLocal.getSlot(0).exercises[0].manual[0][0],false,"missing local provenance must remain visibly absent");
+console.log(JSON.stringify({status:"PASS",checks:["activation","per-cell precedence","manual zero and clearing","notes","portable link","old-link local resume","plan isolation","full-slot reuse","atomic invalid import","persisted manual value and provenance read-back","same-timestamp independent-cell union in both orders","missing-local-entry boundary"]},null,2));

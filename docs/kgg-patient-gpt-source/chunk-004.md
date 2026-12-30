@@ -2,7 +2,7 @@
 
 - Source file: `update-recovery.html`
 - Characters: 1-6094
-- Full source SHA-256: `6180ebe9f1a4c9cb3cf5c6e7bce3eab710290688ee4c5ca9f6cf200f9612e0a5`
+- Full source SHA-256: `784a46010f795cf299f75412edd39081bfb532d4e8c8ba51bc905955c458e021`
 
 ```
 <!doctype html>
@@ -33,7 +33,7 @@
   </main>
   <script>
   (()=>{
-    const RELEASE='96';
+    const RELEASE='99';
     const CACHE_PREFIX='kgg-handyplan-';
     document.title=window.KGGPatientI18n?KGGPatientI18n.systemText(document.title):document.title;
     const statusEl=document.getElementById('status');
