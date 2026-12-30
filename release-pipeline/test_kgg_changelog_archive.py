@@ -41,10 +41,10 @@ class ChangelogArchiveTests(unittest.TestCase):
         )
         reviewed = json.loads((HERE.parent / "docs/changelog-archive/kgg-therapist-changelog-through-v096.json").read_text(encoding="utf-8"))
         self.assertEqual(37, len(reviewed["entries"]))
-        self.assertEqual(96, len(document["entries"]))
-        previous = json.loads((HERE.parent / "docs/changelog-archive/kgg-therapist-changelog-through-v152.json").read_text(encoding="utf-8"))
-        self.assertEqual([156, 155, 154], [item["versionCode"] for item in document["entries"][:3]])
-        self.assertEqual(previous["entries"], document["entries"][3:])
+        self.assertEqual(97, len(document["entries"]))
+        previous = json.loads((HERE.parent / "docs/changelog-archive/kgg-therapist-changelog-through-v156.json").read_text(encoding="utf-8"))
+        self.assertEqual([157, 156, 155], [item["versionCode"] for item in document["entries"][:3]])
+        self.assertEqual(previous["entries"], document["entries"][1:])
         self.assertEqual(
             "49767017066c2fbecb49bdec329c3c0c18231747883aa9d2fe3e662ca7c1a9cd",
             archive.entries_sha256(reviewed["entries"]),
@@ -54,12 +54,12 @@ class ChangelogArchiveTests(unittest.TestCase):
     def test_legacy_snapshot_remains_referenced_after_current_compaction(self):
         _text, changelog = archive.load_embedded()
         snapshots = changelog["archiveSnapshots"]
-        self.assertEqual(40, len(snapshots))
+        self.assertEqual(41, len(snapshots))
         self.assertIn(archive.archive_reference(), snapshots)
         current = [item for item in snapshots if item != archive.archive_reference()]
-        self.assertEqual(39, len(current))
+        self.assertEqual(40, len(current))
         self.assertEqual(89, current[0]["snapshotVersionCode"])
-        self.assertEqual([*range(89, 97), 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 156], [item["snapshotVersionCode"] for item in current])
+        self.assertEqual([*range(89, 97), 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 156, 157], [item["snapshotVersionCode"] for item in current])
 
     def test_compact_current_recovers_from_previous_compact_window(self):
         _text, current = archive.load_embedded()

@@ -1,7 +1,7 @@
 {
-  "versionCode": 156,
-  "versionName": "1.0.156-drive-sync",
-  "indexUrl": "index.html?v=156",
-  "sha256": "1b8a5665753dfc2cf18d7c917db9709e45d93fdaf0ab14bf9b9a0932dc8c0daa",
-  "notes": "Drive-Abgleich eigener Änderungen bei Lesefehlern"
+  "versionCode": 157,
+  "versionName": "1.0.157-practice-accounts",
+  "indexUrl": "index.html?v=157",
+  "sha256": "c9d8ab41794e2dd1c75d6874fc7dbac4b5ea8536684ec5e2465267e1a2c1386e",
+  "notes": "v157: Kollegen melden sich mit Name, Passwort und Profilbild am Praxis-Computer an und erhalten geteilte Übungen nach Freigabe in der Haupt-App."
 }

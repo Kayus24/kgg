@@ -569,10 +569,13 @@ class ReleasePipelineTests(unittest.TestCase):
 
     def test_release_center_is_explicit_admin_only_block(self):
         admin = pipeline.read_text(pipeline.BASE_ADMIN)
-        self.assertEqual(1, admin.count(pipeline.ADMIN_START))
-        self.assertEqual(1, admin.count(pipeline.ADMIN_END))
-        self.assertIn('id="kgg-release-center-v31-script"', admin)
-        self.assertNotIn("kgg-release-center-v31-script", pipeline.derive_colleague(admin))
+        colleague = pipeline.derive_colleague(admin)
+        admin_only = ("kgg-release-center-v31-script", "kgg-practice-team-script")
+        self.assertEqual(len(admin_only), admin.count(pipeline.ADMIN_START))
+        self.assertEqual(len(admin_only), admin.count(pipeline.ADMIN_END))
+        for script in admin_only:
+            self.assertIn(f'id="{script}"', admin)
+            self.assertNotIn(script, colleague)
 
     def test_colleague_has_no_legacy_release_center_entrypoints(self):
         colleague = pipeline.derive_colleague(pipeline.read_text(pipeline.BASE_ADMIN))

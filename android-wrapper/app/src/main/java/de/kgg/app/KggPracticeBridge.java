@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/** Web access to the practice computer. Answers arrive as "kgg:practice-result" events. */
+/** Web access to the practice computer and the shared exercises in Drive. Answers arrive as "kgg:practice-result" events. */
 final class KggPracticeBridge implements AutoCloseable {
     private final ThreadPoolExecutor worker = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(16));
     private final KggPracticeClient client;
@@ -43,7 +43,7 @@ final class KggPracticeBridge implements AutoCloseable {
 
     @JavascriptInterface public int getVersion() { return 1; }
 
-    /** {"id":"…","operation":"status|configure|disconnect|request", …}. False means the request was not accepted. */
+    /** {"id":"…","operation":"status|configure|disconnect|request|driveList|driveRead|driveWrite", …}. False means the request was not accepted. */
     @JavascriptInterface public boolean send(String header, String body) {
         final JSONObject request;
         final String id;
@@ -53,30 +53,9 @@ final class KggPracticeBridge implements AutoCloseable {
             if (!id.matches("[A-Za-z0-9_-]{1,64}")) return false;
         } catch (Exception invalid) { return false; }
         try {
-            worker.execute(() -> result.accept(answer(id, request, body)));
+            worker.execute(() -> result.accept(client.handle(id, request, body)));
             return true;
         } catch (RejectedExecutionException full) { return false; }
-    }
-
-    private String answer(String id, JSONObject request, String body) {
-        JSONObject answer;
-        try {
-            switch (request.optString("operation")) {
-                case "status": answer = client.status(); break;
-                case "configure":
-                    client.configure(request.getString("address"), request.getString("fingerprint"));
-                    answer = client.status();
-                    break;
-                case "disconnect": client.disconnect(); answer = client.status(); break;
-                case "request": answer = client.request(request.optString("method"), request.optString("path"), body); break;
-                default: throw new IOException("invalid_request");
-            }
-            return answer.put("id", id).toString();
-        } catch (Exception failure) {
-            String code = failure instanceof IOException && failure.getMessage() != null && failure.getMessage().matches("[a-z_]{1,40}")
-                    ? failure.getMessage() : "failed";
-            return "{\"id\":\"" + id + "\",\"error\":\"" + code + "\"}";
-        }
     }
 
     @Override public void close() { worker.shutdownNow(); }

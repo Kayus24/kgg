@@ -91,7 +91,8 @@
     "kgg-v142-cockpit-photo-dialog",
     "kgg-v143-cockpit-live-camera",
     "kgg-v144-shared-catalog",
-    "kgg-v145-cockpit-format-b"
+    "kgg-v145-cockpit-format-b",
+    "kgg-v157-practice-accounts"
   ],
   "parts": [
     "base-head.html",
@@ -200,6 +201,7 @@
     "patches/v143-cockpit-live-camera.html",
     "patches/v144-shared-catalog.html",
     "patches/v145-cockpit-format-b.html",
+    "patches/v157-practice-accounts.html",
     "footer.html"
   ]
 }

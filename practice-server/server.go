@@ -15,7 +15,12 @@ import (
 	"unicode/utf8"
 )
 
-const avatarCount = 24
+const (
+	avatarCount = 24
+	joinPage    = "https://kayus24.github.io/kgg/beitritt/"
+)
+
+type object = map[string]any
 
 type apiError struct {
 	status int
@@ -35,10 +40,8 @@ var (
 	errJoinCode     = &apiError{403, "invalid_join_code"}
 	errNotFound     = &apiError{404, "not_found"}
 	errNameTaken    = &apiError{409, "name_taken"}
-	errDeviceTaken  = &apiError{409, "device_taken"}
 	errAdminFixed   = &apiError{409, "admin_protected"}
 	errTooLarge     = &apiError{413, "too_large"}
-	errBadDocument  = &apiError{422, "invalid_payload"}
 	errTooManyTries = &apiError{429, "try_later"}
 	errQueueFull    = &apiError{429, "too_many_requests_pending"}
 )
@@ -88,7 +91,9 @@ func (l *limiter) reset(key string) {
 
 type Server struct {
 	store       *Store
+	drive       *Drive
 	fingerprint string
+	port        string
 	now         func() time.Time
 	logins      *limiter
 	joins       *limiter
@@ -96,9 +101,9 @@ type Server struct {
 	dummy       Password
 }
 
-func newServer(store *Store, fingerprint string) *Server {
+func newServer(store *Store, drive *Drive, fingerprint, port string) *Server {
 	return &Server{
-		store: store, fingerprint: fingerprint, now: time.Now,
+		store: store, drive: drive, fingerprint: fingerprint, port: port, now: time.Now,
 		logins: newLimiter(15 * time.Minute), joins: newLimiter(time.Hour),
 		hashing: make(chan struct{}, 2), dummy: hashPassword(randomHex(16)),
 	}
@@ -140,9 +145,8 @@ func (s *Server) routes() http.Handler {
 	handle("GET /v1/me", s.signedIn(s.me))
 	handle("POST /v1/logout", s.signedIn(s.logout))
 	handle("POST /v1/me/password", s.signedIn(s.changePassword))
-	handle("GET /v1/sync", s.approved(s.listDocs))
-	handle("PUT /v1/sync", s.approved(s.putDoc))
-	handle("GET /v1/sync/{device}", s.approved(s.getDoc))
+	handle("GET /v1/drive", s.approved(s.driveKey))
+	handle("GET /v1/drive/{refused}", s.approved(s.driveKey))
 	handle("GET /v1/admin/accounts", s.admin(s.listAccounts))
 	handle("POST /v1/admin/accounts/{id}/status", s.admin(s.setStatus))
 	handle("POST /v1/admin/accounts/{id}/password", s.admin(s.resetPassword))
@@ -186,10 +190,6 @@ func respond(w http.ResponseWriter, result any, err error) {
 		json.NewEncoder(w).Encode(object{"error": known.code})
 		return
 	}
-	if raw, ok := result.([]byte); ok {
-		w.Write(raw)
-		return
-	}
 	json.NewEncoder(w).Encode(result)
 }
 
@@ -210,7 +210,7 @@ func (c *call) read(into any) error {
 	if err != nil {
 		return err
 	}
-	if decodeStrict(raw, into) != nil {
+	if json.Unmarshal(raw, into) != nil {
 		return errBadRequest
 	}
 	return nil
@@ -487,49 +487,14 @@ func (s *Server) setPassword(id, password string, expected []byte) (string, erro
 	return token, err
 }
 
-func (s *Server) listDocs(c *call) (any, error) {
-	type entry struct {
-		Device
-		Name string `json:"name"`
-	}
-	documents := []entry{}
-	var room string
-	s.store.view(func(state *State) {
-		room = state.RoomID
-		for _, account := range state.Accounts {
-			if account.Status == statusApproved {
-				for _, device := range account.Devices {
-					documents = append(documents, entry{device, account.Name})
-				}
-			}
-		}
-	})
-	return object{"roomId": room, "documents": documents}, nil
-}
-
-func (s *Server) getDoc(c *call) (any, error) {
-	raw, err := s.store.readDoc(c.PathValue("device"))
+// driveKey is the only link between an account and the exercises. {refused} is the
+// SHA-256 of a key that Google no longer accepts.
+func (s *Server) driveKey(c *call) (any, error) {
+	key, folder, left, err := s.drive.phoneKey(c.PathValue("refused"))
 	if err != nil {
 		return nil, err
 	}
-	return raw, nil
-}
-
-func (s *Server) putDoc(c *call) (any, error) {
-	raw, err := c.body(maxDocBytes)
-	if err != nil {
-		return nil, err
-	}
-	var room string
-	s.store.view(func(state *State) { room = state.RoomID })
-	doc, device, err := parseSyncDoc(raw, room, c.account.Name)
-	if err != nil {
-		return nil, errBadDocument
-	}
-	if err := s.store.putDoc(c.account.ID, device, doc, s.now().UTC()); err != nil {
-		return nil, err
-	}
-	return object{"ok": true}, nil
+	return object{"driveKey": key, "folderId": folder, "validSeconds": int(left.Seconds())}, nil
 }
 
 func (s *Server) listAccounts(*call) (any, error) {
@@ -602,9 +567,19 @@ func (s *Server) deleteAccount(c *call) (any, error) {
 }
 
 func (s *Server) joinInfo(*call) (any, error) {
+	return object{"links": s.joinLinks()}, nil
+}
+
+// joinLinks returns the text for the QR code, one per network address. The part
+// after # stays on the phone; the web server of the join page never receives it.
+func (s *Server) joinLinks() []string {
 	var code string
 	s.store.view(func(state *State) { code = state.JoinCode })
-	return object{"joinCode": code, "fingerprint": s.fingerprint, "addresses": localAddresses()}, nil
+	links := []string{}
+	for _, address := range localAddresses() {
+		links = append(links, joinPage+"#a="+net.JoinHostPort(address, s.port)+"&f="+s.fingerprint+"&c="+code)
+	}
+	return links
 }
 
 func (s *Server) rotateJoin(c *call) (any, error) {

@@ -18,7 +18,6 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -32,11 +31,9 @@ const (
 
 	sessionLifetime  = 180 * 24 * time.Hour
 	maxSessions      = 10
-	maxDevices       = 5
 	maxPending       = 50
 	keepBackups      = 14
 	stateFile        = "state.json"
-	docsDir          = "docs"
 	certFile         = "cert.pem"
 	keyFile          = "key.pem"
 	backupNameLayout = "2006-01-02"
@@ -56,13 +53,6 @@ type Session struct {
 	Expires   time.Time `json:"expires"`
 }
 
-type Device struct {
-	ID        string    `json:"id"`
-	SHA256    string    `json:"sha256"`
-	Size      int       `json:"size"`
-	UpdatedAt time.Time `json:"updatedAt"`
-}
-
 type Account struct {
 	ID        string    `json:"id"`
 	Name      string    `json:"name"`
@@ -72,7 +62,6 @@ type Account struct {
 	CreatedAt time.Time `json:"createdAt"`
 	Password  Password  `json:"password"`
 	Sessions  []Session `json:"sessions"`
-	Devices   []Device  `json:"devices"`
 }
 
 type State struct {
@@ -142,7 +131,7 @@ func tokenHash(token string) string {
 }
 
 // Store keeps the whole state in memory and replaces state.json atomically on
-// every change. Exercise documents live in separate files.
+// every change. Exercises are not here, they live in Google Drive.
 type Store struct {
 	mu    sync.RWMutex
 	dir   string
@@ -150,7 +139,7 @@ type Store struct {
 }
 
 func openStore(dir string) (*Store, error) {
-	if err := os.MkdirAll(filepath.Join(dir, docsDir), 0o700); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
 	store := &Store{dir: dir}
@@ -212,10 +201,6 @@ func (s *Store) view(fn func(*State)) {
 func (s *Store) update(fn func(*State) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.updateLocked(fn)
-}
-
-func (s *Store) updateLocked(fn func(*State) error) error {
 	raw, err := json.Marshal(s.state)
 	if err != nil {
 		return err
@@ -232,80 +217,6 @@ func (s *Store) updateLocked(fn func(*State) error) error {
 	}
 	s.state = next
 	return nil
-}
-
-func (s *Store) docPath(digest string) string { return filepath.Join(s.dir, docsDir, digest+".json") }
-
-// putDoc stores content-addressed: the file exists before the state points to it.
-func (s *Store) putDoc(accountID, device string, doc []byte, now time.Time) error {
-	sum := sha256.Sum256(doc)
-	digest := hex.EncodeToString(sum[:])
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if err := writeAtomic(s.docPath(digest), doc); err != nil {
-		return err
-	}
-	err := s.updateLocked(func(state *State) error {
-		account := state.byID(accountID)
-		if account == nil || account.Status != statusApproved {
-			return errForbidden
-		}
-		for _, other := range state.Accounts {
-			if other.ID == accountID {
-				continue
-			}
-			for _, existing := range other.Devices {
-				if existing.ID == device {
-					return errDeviceTaken
-				}
-			}
-		}
-		devices := []Device{{ID: device, SHA256: digest, Size: len(doc), UpdatedAt: now}}
-		for _, existing := range account.Devices {
-			if existing.ID != device {
-				devices = append(devices, existing)
-			}
-		}
-		sort.SliceStable(devices, func(i, j int) bool { return devices[i].UpdatedAt.After(devices[j].UpdatedAt) })
-		if len(devices) > maxDevices {
-			devices = devices[:maxDevices]
-		}
-		account.Devices = devices
-		return nil
-	})
-	s.removeUnusedDocsLocked()
-	return err
-}
-
-func (s *Store) removeUnusedDocsLocked() {
-	used := map[string]bool{}
-	for _, account := range s.state.Accounts {
-		for _, device := range account.Devices {
-			used[device.SHA256+".json"] = true
-		}
-	}
-	entries, _ := os.ReadDir(filepath.Join(s.dir, docsDir))
-	for _, entry := range entries {
-		if !used[entry.Name()] {
-			os.Remove(filepath.Join(s.dir, docsDir, entry.Name()))
-		}
-	}
-}
-
-func (s *Store) readDoc(device string) ([]byte, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	for _, account := range s.state.Accounts {
-		if account.Status != statusApproved {
-			continue
-		}
-		for _, existing := range account.Devices {
-			if existing.ID == device {
-				return os.ReadFile(s.docPath(existing.SHA256))
-			}
-		}
-	}
-	return nil, errNotFound
 }
 
 // backup writes one complete, dated copy per day and keeps the newest 14.
@@ -325,13 +236,8 @@ func (s *Store) backup(target string, now time.Time) error {
 	}
 	defer os.RemoveAll(temporary)
 	names := []string{stateFile, certFile, keyFile}
-	for _, account := range s.state.Accounts {
-		for _, device := range account.Devices {
-			names = append(names, filepath.Join(docsDir, device.SHA256+".json"))
-		}
-	}
-	if err := os.Mkdir(filepath.Join(temporary, docsDir), 0o700); err != nil {
-		return err
+	if _, err := os.Stat(filepath.Join(s.dir, driveFile)); err == nil {
+		names = append(names, driveFile)
 	}
 	for _, name := range names {
 		raw, err := os.ReadFile(filepath.Join(s.dir, name))

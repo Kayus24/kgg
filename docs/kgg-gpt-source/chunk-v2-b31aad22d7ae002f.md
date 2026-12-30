@@ -3,8 +3,40 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 156,
+  "latestVersionCode": 157,
   "entries": [
+    {
+      "versionCode": 157,
+      "versionName": "1.0.157-practice-accounts",
+      "patchId": "kgg-v157-practice-accounts",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Konten",
+      "reason": "Kollegen melden sich mit Name, Passwort und Profilbild am Praxis-Computer an und erhalten geteilte Übungen nach Freigabe in der Haupt-App.",
+      "whatChanged": [
+        "Kollegen melden sich mit Name, Passwort und Profilbild am Praxis-Computer an und erhalten geteilte Übungen nach Freigabe in der Haupt-App."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek",
+        "Scan/OCR"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Kayus, 30.12.2026: Praxis-QR mit eigenem Konto und Freigabe in der Haupt-App, Umsetzung als Entwurf"
+    },
     {
       "versionCode": 156,
       "versionName": "1.0.156-drive-sync",
@@ -393,40 +425,9 @@
         "certification": "pending"
       },
       "approvalNote": "Freigabe vom 13.12.2026 für THER-COCK-006, nur Darstellung des Fotodialogs im Telefon-Cockpit."
-    },
-    {
-      "versionCode": 141,
-      "versionName": "1.0.141-preview-version-status",
-      "patchId": "kgg-v141-preview-version-status",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Preview-Version und Android-HTML-Status sichtbar",
-      "reason": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
-      "whatChanged": [
-        "Preview-Menü zeigt Preview-Version statt uninitialisierter Admin-Update-Zentrale",
-        "Direkt aus der geladenen HTML-Quelle Version und aus dem nativen Bridge-Status APK, Release-ID, Rollout-Code und Quelle anzeigen",
-        "Nur HTML-Updateprüfung anfordern, nicht deren Erfolg behaupten; kein neuer Android-Build"
-      ],
-      "touchedAreas": [
-        "Therapeuten-UI",
-        "HTML-Preview"
-      ],
-      "notTouched": [
-        "PDF",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "HTML-only Preview; kein APK/Main/Beta-Release."
     }
   ],
-  "latestVersionName": "1.0.144-shared-catalog",
+  "latestVersionName": "1.0.157-practice-accounts",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -747,6 +748,14 @@
       "entriesSha256": "0156203e350c4076a00d57b6343be8367eca940ce61fa69502e28378221a5a97",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v156-drive-sync"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v157.json",
+      "snapshotVersionCode": 157,
+      "entryCount": 97,
+      "entriesSha256": "3c36f99a543036c06a1251558f51310718a17c15be147018dd4751925687b1c0",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v157-practice-accounts"
     }
   ]
 }

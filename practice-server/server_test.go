@@ -2,8 +2,9 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
-	"fmt"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -12,6 +13,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"kgg/practice-server/fakegoogle"
 )
 
 func TestMain(m *testing.M) {
@@ -36,7 +39,11 @@ func newFixture(t *testing.T) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &fixture{t, newServer(store, fingerprint), "192.168.1.20"}
+	drive, err := openDrive(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &fixture{t, newServer(store, drive, fingerprint, "8787"), "192.168.1.20"}
 }
 
 func (f *fixture) send(method, path, token string, body any) (int, object) {
@@ -89,67 +96,6 @@ func (f *fixture) setStatus(admin, id, status string) {
 	f.want(200, "", "POST", "/v1/admin/accounts/"+id+"/status", admin, object{"status": status})
 }
 
-func (f *fixture) doc(device string) object {
-	raw := fmt.Sprintf(`{"kind":"kgg_cross_data_safe_sync","version":2,"schema":"exercise-bank-packages-v2","scopes":["exerciseBank"],
-"appVersion":"v156","exportedAt":"2026-12-30T12:00:00.000Z","roomId":%[2]q,
-"privacy":{"patients":false,"secrets":false,"debugPayloads":false,"rawData":false},
-"origin":{"deviceId":%[1]q,"therapistId":%[1]q,"displayName":"Erfunden","roomId":%[2]q},
-"exerciseBank":[{"id":"ex1","name":"Beinpresse <90°>","aliases":"","sets":3,"unit":"Wdh.","weightUnit":"kg","shared":true,
-"updatedAt":"2026-12-30T12:00:00.000Z","syncRevision":{"counter":4,"deviceId":%[1]q},
-"media":[{"id":"m1","type":"image","mime":"image/png","width":1,"height":1}],
-"progressionVariants":[{"id":"s1","name":"Einbeinig","order":1}]}],
-"packages":[],"tombstones":{"exerciseBank":[{"id":"alt","deleted":true,"updatedAt":"2026-12-30T12:00:00.000Z"}]},
-"mediaBlobs":[{"id":"m1","mime":"image/png","sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","base64":"YWJj"}]}`,
-		device, f.server.store.state.RoomID)
-	doc := object{}
-	if err := json.Unmarshal([]byte(raw), &doc); err != nil {
-		f.t.Fatal(err)
-	}
-	return doc
-}
-
-func TestApprovalGuardsSharedExercises(t *testing.T) {
-	t.Parallel()
-	f := newFixture(t)
-	admin := f.adminToken()
-	anna, annaID := f.register("Anna")
-	ben, benID := f.register("Ben")
-
-	blocked := func(token string) {
-		t.Helper()
-		f.want(403, "not_approved", "GET", "/v1/sync", token, nil)
-		f.want(403, "not_approved", "GET", "/v1/sync/tablet-a", token, nil)
-		f.want(403, "not_approved", "PUT", "/v1/sync", token, f.doc("tablet-x"))
-	}
-	blocked(anna)
-	f.want(401, "not_logged_in", "GET", "/v1/sync", "", nil)
-	f.want(401, "not_logged_in", "GET", "/v1/sync", "falsch", nil)
-	if me := f.want(200, "", "GET", "/v1/me", anna, nil); me["roomId"] != nil {
-		t.Fatal("pending account learns the room")
-	}
-
-	f.setStatus(admin, annaID, statusApproved)
-	f.want(200, "", "PUT", "/v1/sync", anna, f.doc("tablet-a"))
-	blocked(ben)
-	f.setStatus(admin, benID, statusApproved)
-	list := f.want(200, "", "GET", "/v1/sync", ben, nil)["documents"].([]any)
-	if len(list) != 1 || list[0].(object)["name"] != "Anna" {
-		t.Fatalf("unexpected list %v", list)
-	}
-	shared := f.want(200, "", "GET", "/v1/sync/tablet-a", ben, nil)
-	if shared["origin"].(object)["displayName"] != "Anna" || shared["exerciseBank"].([]any)[0].(object)["name"] != "Beinpresse <90°>" {
-		t.Fatalf("unexpected document %v", shared)
-	}
-	f.want(409, "device_taken", "PUT", "/v1/sync", ben, f.doc("tablet-a"))
-	f.want(404, "not_found", "GET", "/v1/sync/fremd", ben, nil)
-
-	f.setStatus(admin, annaID, statusRevoked)
-	blocked(anna)
-	f.want(404, "not_found", "GET", "/v1/sync/tablet-a", ben, nil)
-	f.setStatus(admin, benID, statusRejected)
-	blocked(ben)
-}
-
 func TestOnlyAdminManages(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
@@ -191,8 +137,10 @@ func TestRegistration(t *testing.T) {
 	try(400, "invalid_password", old, "Anna", "kurz", 0)
 	try(400, "bad_request", old, "Anna", "passwort-1", avatarCount)
 	join := f.want(200, "", "POST", "/v1/admin/join/rotate", admin, nil)
-	if join["joinCode"] == old || len(join["fingerprint"].(string)) != 64 {
-		t.Fatalf("unexpected join info %v", join)
+	for _, link := range join["links"].([]any) {
+		if f.joinCode() == old || !strings.HasSuffix(link.(string), "&f="+f.server.fingerprint+"&c="+f.joinCode()) {
+			t.Fatalf("unexpected join link %v", link)
+		}
 	}
 	try(403, "invalid_join_code", old, "Anna", "passwort-1", 0)
 	f.want(200, "", "POST", "/v1/login", "", object{"name": "Jörg Müller", "password": "passwort-1"})
@@ -231,47 +179,6 @@ func TestPasswords(t *testing.T) {
 	f.want(401, "not_logged_in", "GET", "/v1/me", token, nil)
 }
 
-func TestSyncDocumentContract(t *testing.T) {
-	t.Parallel()
-	f := newFixture(t)
-	admin := f.adminToken()
-	f.want(200, "", "PUT", "/v1/sync", admin, f.doc("handy"))
-	exercise := func(d object) object { return d["exerciseBank"].([]any)[0].(object) }
-	for name, change := range map[string]func(object){
-		"patient field":    func(d object) { exercise(d)["patientName"] = "Erika" },
-		"patients at root": func(d object) { d["patients"] = []any{} },
-		"privacy flag":     func(d object) { d["privacy"].(object)["patients"] = true },
-		"packages":         func(d object) { d["packages"] = []any{object{"name": "x"}} },
-		"foreign room":     func(d object) { d["roomId"] = "anderer-raum" },
-		"path as device":   func(d object) { d["origin"].(object)["deviceId"] = "../state" },
-		"secret in video":  func(d object) { exercise(d)["videoUrl"] = "https://x.de/v?token=1" },
-		"script video":     func(d object) { exercise(d)["videoUrl"] = "javascript:alert(1)" },
-		"nested value":     func(d object) { exercise(d)["name"] = object{"a": 1} },
-		"wrong digest":     func(d object) { d["mediaBlobs"].([]any)[0].(object)["base64"] = "YWJk" },
-		"missing image":    func(d object) { delete(d, "mediaBlobs") },
-		"duplicate id": func(d object) {
-			d["exerciseBank"] = append(d["exerciseBank"].([]any), object{"id": "ex1", "name": "B"})
-		},
-	} {
-		doc := f.doc("handy")
-		change(doc)
-		if status, result := f.send("PUT", "/v1/sync", admin, doc); status != 422 {
-			t.Errorf("%s: got %d %v", name, status, result)
-		}
-	}
-	for _, raw := range []string{"", "null", "[]", "{}", `{"kind":`} {
-		f.want(422, "invalid_payload", "PUT", "/v1/sync", admin, []byte(raw))
-	}
-	f.want(413, "too_large", "PUT", "/v1/sync", admin, bytes.Repeat([]byte(" "), maxDocBytes+1))
-	for i := 0; i < maxDevices+2; i++ {
-		f.want(200, "", "PUT", "/v1/sync", admin, f.doc(fmt.Sprintf("geraet-%d", i)))
-	}
-	files, _ := os.ReadDir(filepath.Join(f.server.store.dir, docsDir))
-	if len(files) != maxDevices {
-		t.Fatalf("%d documents kept, want %d", len(files), maxDevices)
-	}
-}
-
 func TestOnlyLocalNetwork(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
@@ -287,7 +194,8 @@ func TestBackupRestoresEverything(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
 	admin := f.adminToken()
-	f.want(200, "", "PUT", "/v1/sync", admin, f.doc("handy"))
+	google := f.connectGoogle()
+	google.Files["file9"] = &fakegoogle.File{ID: "file9", Name: "kgg_handy.json", Parent: f.server.drive.config.FolderID, Content: []byte("{}")}
 	target := filepath.Join(t.TempDir(), "sicherung")
 	start := time.Date(2026, 12, 1, 8, 0, 0, 0, time.UTC)
 	for day := 0; day < keepBackups+3; day++ {
@@ -307,8 +215,11 @@ func TestBackupRestoresEverything(t *testing.T) {
 	if err != nil || fingerprint != f.server.fingerprint {
 		t.Fatalf("fingerprint changed: %v", err)
 	}
-	f.server = newServer(restored, fingerprint)
-	f.want(200, "", "GET", "/v1/sync/handy", admin, nil)
+	f.server = newServer(restored, f.server.drive, fingerprint, "8787")
+	f.want(200, "", "GET", "/v1/me", admin, nil)
+	if raw, _ := os.ReadFile(filepath.Join(restored.dir, driveFile)); !strings.Contains(string(raw), fakegoogle.RefreshToken) {
+		t.Fatal("Google sign-in missing in the backup")
+	}
 }
 
 func TestDamagedStateIsNeverReplaced(t *testing.T) {
@@ -349,10 +260,179 @@ func TestSetupPage(t *testing.T) {
 	if !strings.Contains(send("GET", setupAddress, "").Body.String(), "<form") {
 		t.Fatal("form missing")
 	}
-	if !strings.Contains(send("POST", setupAddress, "http://"+setupAddress).Body.String(), "eingerichtet") || !f.server.store.state.hasAdmin() {
+	if !strings.Contains(send("POST", setupAddress, "http://"+setupAddress).Body.String(), "Das Programm läuft") || !f.server.store.state.hasAdmin() {
 		t.Fatal("admin not created")
 	}
 	if !strings.Contains(send("POST", setupAddress, "http://"+setupAddress).Body.String(), "Es gibt schon") {
 		t.Fatal("second admin possible")
+	}
+}
+
+const testClient = `{"installed":{"client_id":"test.apps.googleusercontent.com","client_secret":"test-secret"}}`
+
+func (f *fixture) setup(method, path, contentType string, body []byte) *httptest.ResponseRecorder {
+	f.t.Helper()
+	request := httptest.NewRequest(method, "http://"+setupAddress+path, bytes.NewReader(body))
+	request.Header.Set("Content-Type", contentType)
+	if method == "POST" {
+		request.Header.Set("Origin", "http://"+setupAddress)
+	}
+	recorder := httptest.NewRecorder()
+	f.server.setupRoutes().ServeHTTP(recorder, request)
+	return recorder
+}
+
+// connectGoogle walks through the setup page like a browser would.
+func (f *fixture) connectGoogle() *fakegoogle.Google {
+	f.t.Helper()
+	google := fakegoogle.New()
+	server := httptest.NewServer(google)
+	f.t.Cleanup(server.Close)
+	if err := f.server.drive.useTestGoogle(server.URL); err != nil {
+		f.t.Fatal(err)
+	}
+	var form bytes.Buffer
+	writer := multipart.NewWriter(&form)
+	part, _ := writer.CreateFormFile("client", "client.json")
+	part.Write([]byte(testClient))
+	writer.Close()
+	if got := f.setup("POST", "/google/client", writer.FormDataContentType(), form.Bytes()); got.Code != 303 {
+		f.t.Fatalf("client file: %d %s", got.Code, got.Body)
+	}
+	browser := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	answer, err := browser.Get(f.setup("GET", "/google/start", "", nil).Header().Get("Location"))
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	callback := strings.TrimPrefix(answer.Header.Get("Location"), "http://"+setupAddress)
+	if got := f.setup("GET", callback, "", nil); got.Code != 303 {
+		f.t.Fatalf("sign-in: %d %s", got.Code, got.Body)
+	}
+	if got := f.setup("GET", callback, "", nil); got.Code == 303 {
+		f.t.Fatal("sign-in link works twice")
+	}
+	return google
+}
+
+func TestOnlyApprovedAccountsGetTheDriveKey(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	admin := f.adminToken()
+	anna, annaID := f.register("Anna")
+	f.want(503, "drive_not_connected", "GET", "/v1/drive", admin, nil)
+	f.connectGoogle()
+
+	f.want(401, "not_logged_in", "GET", "/v1/drive", "", nil)
+	f.want(403, "not_approved", "GET", "/v1/drive", anna, nil)
+	if me := f.want(200, "", "GET", "/v1/me", anna, nil); me["roomId"] != nil {
+		t.Fatal("pending account learns the room")
+	}
+	f.setStatus(admin, annaID, statusApproved)
+	answer := f.want(200, "", "GET", "/v1/drive", anna, nil)
+	if answer["folderId"] != f.server.drive.config.FolderID || answer["validSeconds"].(float64) < minKeyLifetime.Seconds() {
+		t.Fatalf("unexpected answer %v", answer)
+	}
+	if raw, _ := json.Marshal(answer); strings.Contains(string(raw), fakegoogle.RefreshToken) || strings.Contains(string(raw), "secret") {
+		t.Fatal("permanent sign-in leaves the computer")
+	}
+	if again := f.want(200, "", "GET", "/v1/drive", anna, nil); again["driveKey"] != answer["driveKey"] {
+		t.Fatal("key not reused")
+	}
+	refused := tokenHash(answer["driveKey"].(string))
+	renewed := f.want(200, "", "GET", "/v1/drive/"+refused, anna, nil)
+	if renewed["driveKey"] == answer["driveKey"] || f.want(200, "", "GET", "/v1/drive/"+refused, anna, nil)["driveKey"] != renewed["driveKey"] {
+		t.Fatal("a refused key must be replaced exactly once")
+	}
+	answer = renewed
+	f.server.drive.now = func() time.Time { return time.Now().Add(55 * time.Minute) }
+	if later := f.want(200, "", "GET", "/v1/drive", anna, nil); later["driveKey"] == answer["driveKey"] {
+		t.Fatal("ending key handed out")
+	}
+	for _, status := range []string{statusRevoked, statusRejected} {
+		f.setStatus(admin, annaID, status)
+		f.want(403, "not_approved", "GET", "/v1/drive", anna, nil)
+	}
+	f.server.drive.config.RefreshToken = "widerrufen"
+	f.server.drive.key = ""
+	f.want(503, "drive_not_connected", "GET", "/v1/drive", admin, nil)
+}
+
+func TestGoogleSetup(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	drive := f.server.drive
+	for _, base := range []string{"https://evil.example", "http://192.168.1.1", "http://127.0.0.1.evil.example"} {
+		if drive.useTestGoogle(base) == nil {
+			t.Fatalf("%s accepted", base)
+		}
+	}
+	if drive.setClient([]byte(`{"web":{"client_id":"a.apps.googleusercontent.com","client_secret":"x"}}`)) == nil {
+		t.Fatal("wrong client type accepted")
+	}
+	if got := f.setup("GET", driveCallback+"?state=&code=test-code", "", nil); got.Code == 303 {
+		t.Fatal("sign-in without a start accepted")
+	}
+	google := f.connectGoogle()
+	folder := drive.config.FolderID
+	if target, _ := drive.signInURL(); target == "" || drive.finishSignIn(context.Background(), "fremd", "test-code") == nil {
+		t.Fatal("foreign sign-in accepted")
+	}
+	f.connectGoogleAgain(google)
+	if drive.config.FolderID != folder {
+		t.Fatal("signing in again must keep the folder")
+	}
+	reopened, err := openDrive(f.server.store.dir)
+	if err != nil || reopened.config != drive.config {
+		t.Fatalf("sign-in lost after restart: %v", err)
+	}
+}
+
+func (f *fixture) connectGoogleAgain(google *fakegoogle.Google) {
+	f.t.Helper()
+	target, _ := f.server.drive.signInURL()
+	recorder := httptest.NewRecorder()
+	google.ServeHTTP(recorder, httptest.NewRequest("GET", target, nil))
+	if got := f.setup("GET", strings.TrimPrefix(recorder.Header().Get("Location"), "http://"+setupAddress), "", nil); got.Code != 303 {
+		f.t.Fatalf("sign-in: %d %s", got.Code, got.Body)
+	}
+}
+
+func TestExerciseBackupIsOutOfReachForPhones(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t)
+	target, day := t.TempDir(), time.Date(2026, 12, 30, 8, 0, 0, 0, time.UTC)
+	saved := filepath.Join(target, "2026-12-30", exerciseBackup)
+	run := func() error {
+		if err := f.server.store.backup(target, day); err != nil {
+			t.Fatal(err)
+		}
+		return f.server.drive.backup(context.Background(), target, day)
+	}
+	if err := run(); err != nil {
+		t.Fatalf("not connected yet: %v", err)
+	}
+	google := f.connectGoogle()
+	add := func(id, name string) {
+		google.Files[id] = &fakegoogle.File{ID: id, Name: name, Parent: f.server.drive.config.FolderID, Content: []byte(id)}
+	}
+	add("a", "kgg_tablet-a.json")
+	add("b", "../state.json")
+	google.Order("a", "b")
+	good := f.server.drive.api
+	f.server.drive.api = "http://127.0.0.1:1"
+	if run() == nil {
+		t.Fatal("failed backup looks complete")
+	}
+	if _, err := os.Stat(saved); err == nil {
+		t.Fatal("incomplete backup kept")
+	}
+	f.server.drive.api = good
+	if err := run(); err != nil {
+		t.Fatal(err)
+	}
+	files, _ := os.ReadDir(saved)
+	raw, _ := os.ReadFile(filepath.Join(saved, "kgg_tablet-a.json"))
+	if len(files) != 1 || string(raw) != "a" {
+		t.Fatalf("unexpected backup %v %q", files, raw)
 	}
 }

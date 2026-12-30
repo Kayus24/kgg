@@ -25,11 +25,11 @@ import javax.net.ssl.X509TrustManager;
 /**
  * Talks to the practice computer (see practice-server/README.md). It accepts only
  * the certificate whose fingerprint came from the practice QR code, and it keeps
- * the login token on the native side, so web content never sees it.
+ * the login token and the Drive key on the native side, away from web content.
  */
 final class KggPracticeClient {
     static final int MAX_BODY = 8_000_000;
-    private static final int MAX_RESPONSE = 8_100_000;
+    private static final int MAX_RESPONSE = 1_000_000;
     private static final Pattern ADDRESS = Pattern.compile("(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3}):(\\d{1,5})");
     private static final Pattern PATH = Pattern.compile("/v1/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+){0,3}");
 
@@ -40,8 +40,42 @@ final class KggPracticeClient {
     }
 
     private final Vault vault;
+    private final KggPracticeDrive drive;
 
-    KggPracticeClient(Vault vault) { this.vault = vault; }
+    KggPracticeClient(Vault vault) { this(vault, KggPracticeDrive.GOOGLE); }
+
+    KggPracticeClient(Vault vault, String driveBase) {
+        this.vault = vault;
+        this.drive = new KggPracticeDrive(driveBase, this::driveKey);
+    }
+
+    /** Answers one request of the web app; never throws and never returns a secret. */
+    synchronized String handle(String id, JSONObject request, String body) {
+        try {
+            JSONObject answer;
+            switch (request.optString("operation")) {
+                case "status": answer = status(); break;
+                case "configure": configure(request.getString("address"), request.getString("fingerprint")); answer = status(); break;
+                case "disconnect": disconnect(); answer = status(); break;
+                case "request": answer = request(request.optString("method"), request.optString("path"), body); break;
+                case "driveList": answer = drive.list(); break;
+                case "driveRead": answer = drive.read(request.getString("device")); break;
+                case "driveWrite": answer = drive.write(request.getString("device"), body); break;
+                default: throw new IOException("invalid_request");
+            }
+            return answer.put("id", id).toString();
+        } catch (Exception failure) {
+            String code = failure instanceof IOException && failure.getMessage() != null && failure.getMessage().matches("[a-z_]{1,40}")
+                    ? failure.getMessage() : "failed";
+            return "{\"id\":\"" + id + "\",\"error\":\"" + code + "\"}";
+        }
+    }
+
+    private JSONObject driveKey(String refused) throws Exception {
+        JSONObject answer = send("GET", "/v1/drive" + (refused.isEmpty() ? "" : "/" + hex(refused.getBytes(StandardCharsets.UTF_8))), "");
+        if (answer.getInt("status") != 200) throw new IOException(answer.getJSONObject("body").optString("error", "failed"));
+        return answer.getJSONObject("body");
+    }
 
     synchronized JSONObject status() throws Exception {
         JSONObject saved = saved();
@@ -55,18 +89,26 @@ final class KggPracticeClient {
         if (fingerprint == null || !fingerprint.matches("[a-f0-9]{64}")) throw new IOException("invalid_fingerprint");
         JSONObject saved = saved();
         // The same computer can get a new address from the router.
-        if (!fingerprint.equals(saved.optString("fingerprint"))) saved.remove("token");
+        if (!fingerprint.equals(saved.optString("fingerprint"))) { saved.remove("token"); drive.forgetKey(); }
         vault.write(saved.put("address", address).put("fingerprint", fingerprint).toString());
     }
 
-    synchronized void disconnect() throws Exception { vault.write(""); }
+    synchronized void disconnect() throws Exception { drive.forgetKey(); vault.write(""); }
 
     /** Returns {"status":n,"body":{...}}. Failures without an answer throw an IOException with a code. */
     synchronized JSONObject request(String method, String path, String body) throws Exception {
+        if (path != null && path.startsWith("/v1/drive")) throw new IOException("invalid_request"); // The key stays on the native side.
+        JSONObject answer = send(method, path, body);
+        JSONObject account = answer.getJSONObject("body").optJSONObject("account");
+        if (!status().getBoolean("signedIn") || "/v1/me".equals(path) && account != null && !"approved".equals(account.optString("status"))) drive.forgetKey();
+        return answer;
+    }
+
+    private JSONObject send(String method, String path, String body) throws Exception {
         if (!"GET".equals(method) && !"POST".equals(method) && !"PUT".equals(method) && !"DELETE".equals(method)) throw new IOException("invalid_request");
         if (path == null || !PATH.matcher(path).matches() || path.contains("..")) throw new IOException("invalid_request");
         byte[] payload = body == null || body.isEmpty() ? new byte[0] : body.getBytes(StandardCharsets.UTF_8);
-        if (payload.length > MAX_BODY) throw new IOException("too_large");
+        if (payload.length > 16_384) throw new IOException("too_large");
         JSONObject saved = saved();
         if (!saved.has("address")) throw new IOException("not_configured");
 
@@ -86,7 +128,6 @@ final class KggPracticeClient {
             if (payload.length > 0) {
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                connection.setFixedLengthStreamingMode(payload.length);
                 try (OutputStream output = connection.getOutputStream()) { output.write(payload); }
             }
             status = connection.getResponseCode();
@@ -118,7 +159,7 @@ final class KggPracticeClient {
         return value == null || value.isEmpty() ? new JSONObject() : new JSONObject(value);
     }
 
-    /** Only literal addresses of a private network: exercises never leave the practice. */
+    /** Only literal addresses of a private network. */
     static boolean privateAddress(String address) {
         Matcher match = ADDRESS.matcher(address);
         if (!match.matches()) return false;
@@ -142,15 +183,19 @@ final class KggPracticeClient {
         }
     }
 
+    /** SHA-256 in lower-case hex. */
+    private static String hex(byte[] value) throws java.security.NoSuchAlgorithmException {
+        StringBuilder text = new StringBuilder();
+        for (byte part : MessageDigest.getInstance("SHA-256").digest(value)) text.append(String.format(Locale.ROOT, "%02x", part & 255));
+        return text.toString();
+    }
+
     private static SSLContext pinned(String fingerprint) throws Exception {
         X509TrustManager trust = new X509TrustManager() {
             @Override public void checkClientTrusted(X509Certificate[] chain, String type) throws CertificateException { throw new CertificateException("client"); }
             @Override public void checkServerTrusted(X509Certificate[] chain, String type) throws CertificateException {
                 try {
-                    byte[] hash = MessageDigest.getInstance("SHA-256").digest(chain[0].getEncoded());
-                    StringBuilder actual = new StringBuilder();
-                    for (byte value : hash) actual.append(String.format(Locale.ROOT, "%02x", value & 255));
-                    if (!fingerprint.contentEquals(actual)) throw new CertificateException("fingerprint");
+                    if (!fingerprint.equals(hex(chain[0].getEncoded()))) throw new CertificateException("fingerprint");
                 } catch (java.security.NoSuchAlgorithmException impossible) { throw new CertificateException(impossible); }
             }
             @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
