@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [4b58ea98df8f2e3cb67b6a3ba2af6a1f1d8e9c43, 4f0851842bb7d120d9d7b71db854692e53da5a86]
+        ref: [4b58ea981c8a9c01705f878cd5a9e2cd4d9c8b97, 4f0851842bb7d120d9d7b71db854692e53da5a86]
     steps:
       - uses: actions/checkout@v4
         with: { path: probe }
