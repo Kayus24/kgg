@@ -217,3 +217,27 @@ bytes, sensitive fields, and unsafe references fail closed. The existing KGG
 rollback path remains the recovery boundary, and a package-only result reports
 `comparison_ready=false` until Fresh Main and surface evidence are independently
 bound.
+
+## Live release by owner widget (server 1.6.0, opt-in)
+
+`prepare_live_release` and `confirm_live_release` let Kayus approve the
+`patient-live` environment of one waiting `pages-release/*` PR from a ChatGPT
+widget. The host enables them only with `KGG_GITHUB_READS=1` and
+`KGG_LIVE_RELEASE_WIDGET=1`; otherwise both fail with `live_release_disabled`.
+
+- `prepare_live_release` only reads: open, ready PR against `pages-live` from
+  this repository, exactly one waiting KGG Required Gate run for the head SHA,
+  green `pages-gate`, no failed job, `patient-live` pending and approvable by
+  the signed-in user. It returns PR, title, commit and run to the model and a
+  random one-time code only in the result `_meta`, which ChatGPT passes to the
+  widget `ui://kgg/live-release-v1.html` and not to the model.
+- `confirm_live_release` is marked `openai/visibility: private` and is meant
+  for the widget button. The code is single-use (also burned on failure),
+  expires after ten minutes and is bound to PR, head SHA, base SHA, run,
+  attempt and environment. PR and run are re-read before the single
+  `pending_deployments` approval POST.
+- The approval uses the existing gh login on the PC, so GitHub records
+  Kayus24 as approver. The proof of the human click is the one-time code.
+  Merge and Pages build stay with `kgg-pages-publish-approved.yml`.
+- If ChatGPT does not hand `_meta` to the widget, the button stays disabled
+  and nothing is approved.

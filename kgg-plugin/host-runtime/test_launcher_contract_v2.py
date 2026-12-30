@@ -91,5 +91,38 @@ class MigratedLauncherTests(unittest.TestCase):
             launcher.workflow_operations("0" * 64)
 
 
+class LiveReleaseContractTests(unittest.TestCase):
+    """The shipped server must be bootable by the shipped launcher."""
+
+    def setUp(self):
+        self.server = LAUNCHER.parents[1] / "mcp" / "server.py"
+        import runpy
+        tools = runpy.run_path(str(self.server), run_name="contract_check")["tool_catalog"]()
+        self.digest = hashlib.sha256(json.dumps(tools, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+    def test_launcher_and_manager_pin_the_shipped_catalog(self):
+        mspec = importlib.util.spec_from_file_location("kgg_manage_pins", LAUNCHER.with_name("manage_runtime.py"))
+        manage = importlib.util.module_from_spec(mspec)
+        mspec.loader.exec_module(manage)
+        self.assertEqual(launcher.LIVE_RELEASE_TOOL_CONTRACT_SHA256, self.digest)
+        self.assertEqual(manage.LIVE_RELEASE_CONTRACT, self.digest)
+        self.assertEqual(frozenset(manage.APPROVED_CONTRACTS), launcher.APPROVED_TOOL_CONTRACT_SHA256)
+        self.assertEqual(manage.TRUSTED_MIGRATED_LAUNCHER_SHA256, hashlib.sha256(LAUNCHER.read_bytes()).hexdigest())
+
+    def _boot(self, contract):
+        import os
+        seen = {}
+        with patch.dict(os.environ, {"KGG_LIVE_RELEASE_WIDGET": "1"}), \
+                patch.object(launcher, "select_server", return_value=(self.server, contract)), \
+                patch.object(launcher.sys, "stdin"), patch.object(launcher.sys, "stdout"), \
+                patch.object(launcher.runpy, "run_path", side_effect=lambda *a, **k: seen.update(os.environ)):
+            launcher.main()
+        return seen
+
+    def test_widget_opt_in_only_reaches_its_own_contract(self):
+        self.assertEqual(self._boot(self.digest).get("KGG_LIVE_RELEASE_WIDGET"), "1")
+        self.assertNotIn("KGG_LIVE_RELEASE_WIDGET", self._boot(launcher.PREVIEW_TOOL_CONTRACT_SHA256))
+
+
 if __name__ == "__main__":
     unittest.main()
