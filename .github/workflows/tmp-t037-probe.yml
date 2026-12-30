@@ -1,0 +1,38 @@
+name: TMP t037 Linux probe
+on:
+  pull_request:
+    paths: ['.github/workflows/tmp-t037-probe.yml', '.github/probe/**']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [4b58ea98df8f2e3cb67b6a3ba2af6a1f1d8e9c43, 4f0851842bb7d120d9d7b71db854692e53da5a86]
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: probe }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}', path: app, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Install
+        run: cd app/release-pipeline && npm ci && npx playwright install --with-deps chromium
+      - name: Run case and full file repeatedly
+        shell: bash
+        run: |
+          cd app
+          sed -f ../probe/.github/probe/t037-debug.sed release-pipeline/kgg_ticket_037_real_plan_smoke.js > release-pipeline/_probe_t037.js
+          grep -c "dbg:" release-pipeline/_probe_t037.js
+          pass=0; fail=0
+          for i in 1 2 3 4 5 6; do
+            if node release-pipeline/_probe_t037.js > out.log 2>&1; then pass=$((pass+1)); echo "full $i PASS"; else fail=$((fail+1)); echo "full $i FAIL"; grep -o -E "Error: .{0,1500}" out.log | head -2; fi
+          done
+          cp=0; cf=0
+          for i in 1 2 3 4 5 6; do
+            if node release-pipeline/_probe_t037.js --case=phone-cockpit-entry-390 > out.log 2>&1; then cp=$((cp+1)); else cf=$((cf+1)); grep -o -E "Error: .{0,1500}" out.log | head -1; fi
+          done
+          echo "REF ${{ matrix.ref }} full PASS=$pass FAIL=$fail case PASS=$cp FAIL=$cf" | tee -a $GITHUB_STEP_SUMMARY
