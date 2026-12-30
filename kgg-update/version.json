@@ -1,7 +1,7 @@
 {
-  "versionCode": 143,
-  "versionName": "1.0.143-cockpit-live-camera",
-  "indexUrl": "index.html?v=143",
-  "sha256": "0bd8696219aac9c4f1e4911e7fa0982f86b2b2920af16da23aa5ade5e672de74",
-  "notes": "v143: Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben."
+  "versionCode": 156,
+  "versionName": "1.0.156-drive-sync",
+  "indexUrl": "index.html?v=156",
+  "sha256": "1b8a5665753dfc2cf18d7c917db9709e45d93fdaf0ab14bf9b9a0932dc8c0daa",
+  "notes": "Drive-Abgleich eigener Änderungen bei Lesefehlern"
 }

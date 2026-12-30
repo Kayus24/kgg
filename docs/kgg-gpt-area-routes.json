@@ -13,7 +13,7 @@
           "payloadSha256": "6312112f51263fc5aba7e7620a2223782065bf7ed185b96a13f27ba0ca99bf97",
           "sourceLine": 1775,
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "chunk": "chunk-v2-6312112f51263fc5.md",
@@ -24,7 +24,7 @@
           "payloadSha256": "6312112f51263fc5aba7e7620a2223782065bf7ed185b96a13f27ba0ca99bf97",
           "sourceLine": 1714,
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "chunk": "chunk-v2-6312112f51263fc5.md",
@@ -35,7 +35,7 @@
           "payloadSha256": "6312112f51263fc5aba7e7620a2223782065bf7ed185b96a13f27ba0ca99bf97",
           "sourceLine": 1813,
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "chunk": "chunk-v2-22071abd1ef89599.md",
@@ -46,7 +46,7 @@
           "payloadSha256": "22071abd1ef89599df153d78631bc865f0af12f16c4c928d417744d523c47980",
           "sourceLine": 744,
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "chunk": "chunk-v2-dcbb0725a95735b8.md",
@@ -55,9 +55,9 @@
           "payloadBytes": 24677,
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
-          "sourceLine": 7169,
+          "sourceLine": 7271,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-8b9415d4864a23cd.md",
@@ -66,9 +66,9 @@
           "payloadBytes": 30546,
           "payloadLines": 474,
           "payloadSha256": "8b9415d4864a23cd13e35a0851d9503ff2000eb5de1c051eddc6ba0de211a5e9",
-          "sourceLine": 7309,
+          "sourceLine": 7411,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "notes": "Plus/Minus controls scale; horizontal drag controls the left column width.",
@@ -80,7 +80,7 @@
           "payloadLines": 871,
           "payloadSha256": "22071abd1ef89599df153d78631bc865f0af12f16c4c928d417744d523c47980",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-6312112f51263fc5.md",
@@ -89,7 +89,7 @@
           "payloadLines": 581,
           "payloadSha256": "6312112f51263fc5aba7e7620a2223782065bf7ed185b96a13f27ba0ca99bf97",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-48801c41482633dd.md",
@@ -98,7 +98,7 @@
           "payloadLines": 829,
           "payloadSha256": "48801c41482633dd487d057ff928253b4860f3cd2bbffac63834c25e3bbcb63e",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-4e4bba2570e8d879.md",
@@ -107,7 +107,7 @@
           "payloadLines": 255,
           "payloadSha256": "4e4bba2570e8d8799cc50058c4d03b20cf8c89ed1ecbaeb5d4d6ba9ed26d8bf8",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-dcbb0725a95735b8.md",
@@ -116,7 +116,7 @@
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-8b9415d4864a23cd.md",
@@ -125,7 +125,7 @@
           "payloadLines": 474,
           "payloadSha256": "8b9415d4864a23cd13e35a0851d9503ff2000eb5de1c051eddc6ba0de211a5e9",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-6f72c87927a47a34.md",
@@ -134,7 +134,7 @@
           "payloadLines": 494,
           "payloadSha256": "6f72c87927a47a34b819593dcce9a0ca15e644f6b3d96a8d81396e2f329354c7",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "tests": [
@@ -195,39 +195,39 @@
           "payloadSha256": "48801c41482633dd487d057ff928253b4860f3cd2bbffac63834c25e3bbcb63e",
           "sourceLine": 2670,
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
-          "chunk": "chunk-v2-0dc1b041e22fcb6e.md",
+          "chunk": "chunk-v2-ed08eaf0e75c24b9.md",
           "marker": "max-width:759px",
-          "path": "docs/kgg-gpt-source/chunk-v2-0dc1b041e22fcb6e.md",
-          "payloadBytes": 5086,
+          "path": "docs/kgg-gpt-source/chunk-v2-ed08eaf0e75c24b9.md",
+          "payloadBytes": 5083,
           "payloadLines": 134,
-          "payloadSha256": "0dc1b041e22fcb6e607af45ab5ef11a08d21cf6b697bda7f4d98a47c70f9dc6a",
+          "payloadSha256": "ed08eaf0e75c24b97811f631e0857a34647873d913ec1ad82a92d076bea39e85",
           "sourceLine": 118,
           "sourcePath": "kgg-update/src/metadata/patch-rules.html",
-          "sourceSha256": "0dc1b041e22fcb6e607af45ab5ef11a08d21cf6b697bda7f4d98a47c70f9dc6a"
+          "sourceSha256": "ed08eaf0e75c24b97811f631e0857a34647873d913ec1ad82a92d076bea39e85"
         }
       ],
       "notes": "Do not change the 759/760 px breakpoint incidentally.",
       "sourceChunks": [
         {
-          "name": "chunk-v2-0dc1b041e22fcb6e.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-0dc1b041e22fcb6e.md",
-          "payloadBytes": 5086,
+          "name": "chunk-v2-ed08eaf0e75c24b9.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-ed08eaf0e75c24b9.md",
+          "payloadBytes": 5083,
           "payloadLines": 134,
-          "payloadSha256": "0dc1b041e22fcb6e607af45ab5ef11a08d21cf6b697bda7f4d98a47c70f9dc6a",
+          "payloadSha256": "ed08eaf0e75c24b97811f631e0857a34647873d913ec1ad82a92d076bea39e85",
           "sourcePath": "kgg-update/src/metadata/patch-rules.html",
-          "sourceSha256": "0dc1b041e22fcb6e607af45ab5ef11a08d21cf6b697bda7f4d98a47c70f9dc6a"
+          "sourceSha256": "ed08eaf0e75c24b97811f631e0857a34647873d913ec1ad82a92d076bea39e85"
         },
         {
-          "name": "chunk-v2-61d70214f9cdc93d.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-61d70214f9cdc93d.md",
-          "payloadBytes": 24467,
+          "name": "chunk-v2-11ff7c220d54974e.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-11ff7c220d54974e.md",
+          "payloadBytes": 24448,
           "payloadLines": 89,
-          "payloadSha256": "61d70214f9cdc93d4ba2e7dd7e45f1f44685ce6a7a53c81b2ff4f80517211ec8",
+          "payloadSha256": "11ff7c220d54974e320efba953de6beb24cb78b5256ab3f3c8ea59683b9af9fb",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-22071abd1ef89599.md",
@@ -236,7 +236,7 @@
           "payloadLines": 871,
           "payloadSha256": "22071abd1ef89599df153d78631bc865f0af12f16c4c928d417744d523c47980",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-48801c41482633dd.md",
@@ -245,7 +245,7 @@
           "payloadLines": 829,
           "payloadSha256": "48801c41482633dd487d057ff928253b4860f3cd2bbffac63834c25e3bbcb63e",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-7148376ffc56b310.md",
@@ -254,7 +254,7 @@
           "payloadLines": 707,
           "payloadSha256": "7148376ffc56b3103774dc419c0b791194de73cd477ae5e252cdafcf51b3e00b",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-f4b2d210c83d4148.md",
@@ -263,7 +263,7 @@
           "payloadLines": 596,
           "payloadSha256": "f4b2d210c83d414858657cd2ab71f3797fa1763008f13472c7b52432563402c9",
           "sourcePath": "kgg-update/src/document/head-ui.html",
-          "sourceSha256": "14d4c87f55aecc13ca15bb9c93dbbd274ef4b3423368f447cf46a84d757b0d8b"
+          "sourceSha256": "54796e2215044aef26c3a0154687868c682f4c57eb8fbb54abdda4c55df1fe46"
         },
         {
           "name": "chunk-v2-ef0b58c6b5b2bf0a.md",
@@ -310,15 +310,15 @@
       "id": "qr-patient",
       "markers": [
         {
-          "chunk": "chunk-v2-e3eeee1a8a0275be.md",
+          "chunk": "chunk-v2-cf772861f8fca48b.md",
           "marker": "finishWithPatientApp",
-          "path": "docs/kgg-gpt-source/chunk-v2-e3eeee1a8a0275be.md",
-          "payloadBytes": 32743,
+          "path": "docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md",
+          "payloadBytes": 32754,
           "payloadLines": 622,
-          "payloadSha256": "e3eeee1a8a0275bea698f925d1324df2158d8e13813163747d7829b43b152f40",
-          "sourceLine": 5347,
+          "payloadSha256": "cf772861f8fca48ba87211f700941d0fd853daede4d41bac282c69b6680ee3c6",
+          "sourceLine": 5449,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-149070a0516344a4.md",
@@ -332,37 +332,37 @@
           "sourceSha256": "149070a0516344a401737a5993b4742fe214a4ed87cf410e6c96e0bdca59429e"
         },
         {
-          "chunk": "chunk-v2-91a70596533f4f5f.md",
+          "chunk": "chunk-v2-4f490caece7ac785.md",
           "marker": "KGGH3",
-          "path": "docs/kgg-gpt-source/chunk-v2-91a70596533f4f5f.md",
-          "payloadBytes": 25321,
-          "payloadLines": 315,
-          "payloadSha256": "91a70596533f4f5f42d5e4a6f7183b26dc8648a20fcdc5682b797e15ea70854c",
-          "sourceLine": 223,
-          "sourcePath": "kgg-update/src/document/body-shell.html",
-          "sourceSha256": "91a70596533f4f5f42d5e4a6f7183b26dc8648a20fcdc5682b797e15ea70854c"
+          "path": "docs/kgg-gpt-source/chunk-v2-4f490caece7ac785.md",
+          "payloadBytes": 29140,
+          "payloadLines": 754,
+          "payloadSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7",
+          "sourceLine": 82,
+          "sourcePath": "kgg-update/src/metadata/changelog.html",
+          "sourceSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7"
         },
         {
-          "chunk": "chunk-v2-66e77f020a460bad.md",
+          "chunk": "chunk-v2-c16fba869ef95a8f.md",
           "marker": "makeKggH3ShareUrl",
-          "path": "docs/kgg-gpt-source/chunk-v2-66e77f020a460bad.md",
-          "payloadBytes": 20434,
-          "payloadLines": 413,
-          "payloadSha256": "66e77f020a460bada8dbd5494e276e87034208b85fb6c2d4de0e710cdb0de2ca",
-          "sourceLine": 5047,
+          "path": "docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md",
+          "payloadBytes": 20756,
+          "payloadLines": 420,
+          "payloadSha256": "c16fba869ef95a8f96a6351bdb9dbbbf0ac23393fa346107f5354e41b2826bf0",
+          "sourceLine": 5148,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "chunk": "chunk-v2-6b36a55af0849102.md",
+          "chunk": "chunk-v2-a6dfa65d425cc4c6.md",
           "marker": "tryApplyKggSetupFromHash",
-          "path": "docs/kgg-gpt-source/chunk-v2-6b36a55af0849102.md",
-          "payloadBytes": 13137,
-          "payloadLines": 257,
-          "payloadSha256": "6b36a55af08491029d4fabecec1bd0a77740a3471ffadaca3bbb5bc89b4943fa",
-          "sourceLine": 3364,
+          "path": "docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md",
+          "payloadBytes": 17563,
+          "payloadLines": 350,
+          "payloadSha256": "a6dfa65d425cc4c6c1dae2878c07a9f926cd07c720adbbff1314d57ac7a9949b",
+          "sourceLine": 3458,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-6f72c87927a47a34.md",
@@ -371,9 +371,9 @@
           "payloadBytes": 26125,
           "payloadLines": 494,
           "payloadSha256": "6f72c87927a47a34b819593dcce9a0ca15e644f6b3d96a8d81396e2f329354c7",
-          "sourceLine": 7724,
+          "sourceLine": 7826,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-dcbb0725a95735b8.md",
@@ -382,13 +382,22 @@
           "payloadBytes": 24677,
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
-          "sourceLine": 7032,
+          "sourceLine": 7134,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "notes": "Patient output must not expose raw JSON, Base64 or debug payloads.",
       "sourceChunks": [
+        {
+          "name": "chunk-v2-4f490caece7ac785.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-4f490caece7ac785.md",
+          "payloadBytes": 29140,
+          "payloadLines": 754,
+          "payloadSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7",
+          "sourcePath": "kgg-update/src/metadata/changelog.html",
+          "sourceSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7"
+        },
         {
           "name": "chunk-v2-91a70596533f4f5f.md",
           "path": "docs/kgg-gpt-source/chunk-v2-91a70596533f4f5f.md",
@@ -408,40 +417,40 @@
           "sourceSha256": "149070a0516344a401737a5993b4742fe214a4ed87cf410e6c96e0bdca59429e"
         },
         {
-          "name": "chunk-v2-6b36a55af0849102.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-6b36a55af0849102.md",
-          "payloadBytes": 13137,
-          "payloadLines": 257,
-          "payloadSha256": "6b36a55af08491029d4fabecec1bd0a77740a3471ffadaca3bbb5bc89b4943fa",
+          "name": "chunk-v2-a6dfa65d425cc4c6.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md",
+          "payloadBytes": 17563,
+          "payloadLines": 350,
+          "payloadSha256": "a6dfa65d425cc4c6c1dae2878c07a9f926cd07c720adbbff1314d57ac7a9949b",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-66e77f020a460bad.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-66e77f020a460bad.md",
-          "payloadBytes": 20434,
-          "payloadLines": 413,
-          "payloadSha256": "66e77f020a460bada8dbd5494e276e87034208b85fb6c2d4de0e710cdb0de2ca",
+          "name": "chunk-v2-c16fba869ef95a8f.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md",
+          "payloadBytes": 20756,
+          "payloadLines": 420,
+          "payloadSha256": "c16fba869ef95a8f96a6351bdb9dbbbf0ac23393fa346107f5354e41b2826bf0",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-e3eeee1a8a0275be.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-e3eeee1a8a0275be.md",
-          "payloadBytes": 32743,
+          "name": "chunk-v2-cf772861f8fca48b.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md",
+          "payloadBytes": 32754,
           "payloadLines": 622,
-          "payloadSha256": "e3eeee1a8a0275bea698f925d1324df2158d8e13813163747d7829b43b152f40",
+          "payloadSha256": "cf772861f8fca48ba87211f700941d0fd853daede4d41bac282c69b6680ee3c6",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-56f504b12af65b0f.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-56f504b12af65b0f.md",
-          "payloadBytes": 32743,
-          "payloadLines": 675,
-          "payloadSha256": "56f504b12af65b0fccf8636ad84d9733fb9442d9702d31d9b2a35550a4712964",
+          "name": "chunk-v2-2326cf918c4fc7f6.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-2326cf918c4fc7f6.md",
+          "payloadBytes": 32761,
+          "payloadLines": 676,
+          "payloadSha256": "2326cf918c4fc7f69b5345fcf56bea827198c6f756f99e955cb20e5b915e887a",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-dcbb0725a95735b8.md",
@@ -450,7 +459,7 @@
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-8b9415d4864a23cd.md",
@@ -459,7 +468,7 @@
           "payloadLines": 474,
           "payloadSha256": "8b9415d4864a23cd13e35a0851d9503ff2000eb5de1c051eddc6ba0de211a5e9",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-6f72c87927a47a34.md",
@@ -468,7 +477,7 @@
           "payloadLines": 494,
           "payloadSha256": "6f72c87927a47a34b819593dcce9a0ca15e644f6b3d96a8d81396e2f329354c7",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-45550afade9ceee6.md",
@@ -510,9 +519,9 @@
           "payloadBytes": 24677,
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
-          "sourceLine": 6945,
+          "sourceLine": 7047,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-dcbb0725a95735b8.md",
@@ -521,9 +530,9 @@
           "payloadBytes": 24677,
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
-          "sourceLine": 7062,
+          "sourceLine": 7164,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-dcbb0725a95735b8.md",
@@ -532,9 +541,9 @@
           "payloadBytes": 24677,
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
-          "sourceLine": 7032,
+          "sourceLine": 7134,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-32f6f17628f0aeb6.md",
@@ -554,9 +563,9 @@
           "payloadBytes": 24677,
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
-          "sourceLine": 7063,
+          "sourceLine": 7165,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "notes": "Browser QR logic and Android WebView video permission are separate contracts. Never force zoom or audio.",
@@ -568,7 +577,7 @@
           "payloadLines": 482,
           "payloadSha256": "dcbb0725a95735b8e50bd56c4a728764a832ed0b2d54f06aa51a4a7f3705f1fb",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-32f6f17628f0aeb6.md",
@@ -599,15 +608,15 @@
       "id": "pdf",
       "markers": [
         {
-          "chunk": "chunk-v2-e3eeee1a8a0275be.md",
+          "chunk": "chunk-v2-cf772861f8fca48b.md",
           "marker": "finishWithPdf",
-          "path": "docs/kgg-gpt-source/chunk-v2-e3eeee1a8a0275be.md",
-          "payloadBytes": 32743,
+          "path": "docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md",
+          "payloadBytes": 32754,
           "payloadLines": 622,
-          "payloadSha256": "e3eeee1a8a0275bea698f925d1324df2158d8e13813163747d7829b43b152f40",
-          "sourceLine": 5329,
+          "payloadSha256": "cf772861f8fca48ba87211f700941d0fd853daede4d41bac282c69b6680ee3c6",
+          "sourceLine": 5431,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": "chunk-v2-1c7d66f373a9e683.md",
@@ -627,9 +636,9 @@
           "payloadBytes": 32765,
           "payloadLines": 689,
           "payloadSha256": "10ab656515746c5a98a870c3452ba87162f2442744780ed191da136383ca9617",
-          "sourceLine": 4334,
+          "sourceLine": 4428,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "notes": "PDF changes need bounded thumbnail/card behavior.",
@@ -650,25 +659,25 @@
           "payloadLines": 689,
           "payloadSha256": "10ab656515746c5a98a870c3452ba87162f2442744780ed191da136383ca9617",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-66e77f020a460bad.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-66e77f020a460bad.md",
-          "payloadBytes": 20434,
-          "payloadLines": 413,
-          "payloadSha256": "66e77f020a460bada8dbd5494e276e87034208b85fb6c2d4de0e710cdb0de2ca",
+          "name": "chunk-v2-c16fba869ef95a8f.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md",
+          "payloadBytes": 20756,
+          "payloadLines": 420,
+          "payloadSha256": "c16fba869ef95a8f96a6351bdb9dbbbf0ac23393fa346107f5354e41b2826bf0",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-e3eeee1a8a0275be.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-e3eeee1a8a0275be.md",
-          "payloadBytes": 32743,
+          "name": "chunk-v2-cf772861f8fca48b.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md",
+          "payloadBytes": 32754,
           "payloadLines": 622,
-          "payloadSha256": "e3eeee1a8a0275bea698f925d1324df2158d8e13813163747d7829b43b152f40",
+          "payloadSha256": "cf772861f8fca48ba87211f700941d0fd853daede4d41bac282c69b6680ee3c6",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-8b9415d4864a23cd.md",
@@ -677,7 +686,7 @@
           "payloadLines": 474,
           "payloadSha256": "8b9415d4864a23cd13e35a0851d9503ff2000eb5de1c051eddc6ba0de211a5e9",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-2e9fa891c1ef2855.md",
@@ -713,15 +722,15 @@
           "sourceSha256": null
         },
         {
-          "chunk": "chunk-v2-57fb9722c411a800.md",
+          "chunk": "chunk-v2-f260671ce6ecc093.md",
           "marker": "KGGNativeSync",
-          "path": "docs/kgg-gpt-source/chunk-v2-57fb9722c411a800.md",
-          "payloadBytes": 32761,
-          "payloadLines": 526,
-          "payloadSha256": "57fb9722c411a800652fff816bdf51d44ccb43d750f87d1517d77a778e971bcc",
-          "sourceLine": 783,
+          "path": "docs/kgg-gpt-source/chunk-v2-f260671ce6ecc093.md",
+          "payloadBytes": 32324,
+          "payloadLines": 522,
+          "payloadSha256": "f260671ce6ecc093931c7e3ebdc881ad1e46fd018ae9d2070048f87b2e1364d6",
+          "sourceLine": 796,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": null,
@@ -738,40 +747,31 @@
       "notes": "Android/APK is protected unless Max explicitly asks for it.",
       "sourceChunks": [
         {
-          "name": "chunk-v2-57fb9722c411a800.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-57fb9722c411a800.md",
-          "payloadBytes": 32761,
-          "payloadLines": 526,
-          "payloadSha256": "57fb9722c411a800652fff816bdf51d44ccb43d750f87d1517d77a778e971bcc",
+          "name": "chunk-v2-f260671ce6ecc093.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-f260671ce6ecc093.md",
+          "payloadBytes": 32324,
+          "payloadLines": 522,
+          "payloadSha256": "f260671ce6ecc093931c7e3ebdc881ad1e46fd018ae9d2070048f87b2e1364d6",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-3d1532733516ff26.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-3d1532733516ff26.md",
-          "payloadBytes": 32635,
-          "payloadLines": 530,
-          "payloadSha256": "3d1532733516ff2620a2cccb440f166fd5d5ce6a71ba8b711153c4d5563f1504",
+          "name": "chunk-v2-323e681e9d93a5e8.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-323e681e9d93a5e8.md",
+          "payloadBytes": 32681,
+          "payloadLines": 544,
+          "payloadSha256": "323e681e9d93a5e8202a6bfc4147006889fcae9d67534411b408abdbb4b73d65",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-7f0b24b91a46f95c.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-7f0b24b91a46f95c.md",
-          "payloadBytes": 32517,
-          "payloadLines": 359,
-          "payloadSha256": "7f0b24b91a46f95cc25cd4901ab0234570e766731472b4362af4424279381f91",
+          "name": "chunk-v2-1877bc8157937ada.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-1877bc8157937ada.md",
+          "payloadBytes": 32720,
+          "payloadLines": 351,
+          "payloadSha256": "1877bc8157937adafb00069c03d6e61e21fd0bfc5107ea4ad15e876172cfe91d",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
-        },
-        {
-          "name": "chunk-v2-6b36a55af0849102.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-6b36a55af0849102.md",
-          "payloadBytes": 13137,
-          "payloadLines": 257,
-          "payloadSha256": "6b36a55af08491029d4fabecec1bd0a77740a3471ffadaca3bbb5bc89b4943fa",
-          "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "tests": [
@@ -789,26 +789,26 @@
       "id": "sync",
       "markers": [
         {
-          "chunk": "chunk-v2-10d4125b27023258.md",
+          "chunk": "chunk-v2-ac0697f33003b415.md",
           "marker": "KGGDataStore",
-          "path": "docs/kgg-gpt-source/chunk-v2-10d4125b27023258.md",
-          "payloadBytes": 21181,
+          "path": "docs/kgg-gpt-source/chunk-v2-ac0697f33003b415.md",
+          "payloadBytes": 21163,
           "payloadLines": 370,
-          "payloadSha256": "10d4125b2702325805c0239927d8ce4cdf454e2f01d313a564c72e58bf367345",
+          "payloadSha256": "ac0697f33003b415ae25a63c1c050667c471b472067392466387b7ffe984930f",
           "sourceLine": 51,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "chunk": "chunk-v2-6b36a55af0849102.md",
+          "chunk": "chunk-v2-a6dfa65d425cc4c6.md",
           "marker": "kgg_sync_bundle",
-          "path": "docs/kgg-gpt-source/chunk-v2-6b36a55af0849102.md",
-          "payloadBytes": 13137,
-          "payloadLines": 257,
-          "payloadSha256": "6b36a55af08491029d4fabecec1bd0a77740a3471ffadaca3bbb5bc89b4943fa",
-          "sourceLine": 3474,
+          "path": "docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md",
+          "payloadBytes": 17563,
+          "payloadLines": 350,
+          "payloadSha256": "a6dfa65d425cc4c6c1dae2878c07a9f926cd07c720adbbff1314d57ac7a9949b",
+          "sourceLine": 3568,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "chunk": null,
@@ -822,72 +822,72 @@
           "sourceSha256": null
         },
         {
-          "chunk": "chunk-v2-57fb9722c411a800.md",
+          "chunk": "chunk-v2-f260671ce6ecc093.md",
           "marker": "KGGNativeSync",
-          "path": "docs/kgg-gpt-source/chunk-v2-57fb9722c411a800.md",
-          "payloadBytes": 32761,
-          "payloadLines": 526,
-          "payloadSha256": "57fb9722c411a800652fff816bdf51d44ccb43d750f87d1517d77a778e971bcc",
-          "sourceLine": 783,
+          "path": "docs/kgg-gpt-source/chunk-v2-f260671ce6ecc093.md",
+          "payloadBytes": 32324,
+          "payloadLines": 522,
+          "payloadSha256": "f260671ce6ecc093931c7e3ebdc881ad1e46fd018ae9d2070048f87b2e1364d6",
+          "sourceLine": 796,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "notes": "Sync export must exclude patients and secrets.",
       "sourceChunks": [
         {
-          "name": "chunk-v2-10d4125b27023258.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-10d4125b27023258.md",
-          "payloadBytes": 21181,
+          "name": "chunk-v2-ac0697f33003b415.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-ac0697f33003b415.md",
+          "payloadBytes": 21163,
           "payloadLines": 370,
-          "payloadSha256": "10d4125b2702325805c0239927d8ce4cdf454e2f01d313a564c72e58bf367345",
+          "payloadSha256": "ac0697f33003b415ae25a63c1c050667c471b472067392466387b7ffe984930f",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-c399a91bc1a42a84.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-c399a91bc1a42a84.md",
-          "payloadBytes": 24218,
-          "payloadLines": 407,
-          "payloadSha256": "c399a91bc1a42a844aa276f57f0cf86dfc85cbfba3ba6010668c8bf09686768c",
+          "name": "chunk-v2-a0cf3eb36d733d14.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-a0cf3eb36d733d14.md",
+          "payloadBytes": 24905,
+          "payloadLines": 420,
+          "payloadSha256": "a0cf3eb36d733d149e8e18e7094a5841f328cf4321a7149e502b22995ece9a1a",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-57fb9722c411a800.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-57fb9722c411a800.md",
-          "payloadBytes": 32761,
-          "payloadLines": 526,
-          "payloadSha256": "57fb9722c411a800652fff816bdf51d44ccb43d750f87d1517d77a778e971bcc",
+          "name": "chunk-v2-f260671ce6ecc093.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-f260671ce6ecc093.md",
+          "payloadBytes": 32324,
+          "payloadLines": 522,
+          "payloadSha256": "f260671ce6ecc093931c7e3ebdc881ad1e46fd018ae9d2070048f87b2e1364d6",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-3d1532733516ff26.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-3d1532733516ff26.md",
-          "payloadBytes": 32635,
-          "payloadLines": 530,
-          "payloadSha256": "3d1532733516ff2620a2cccb440f166fd5d5ce6a71ba8b711153c4d5563f1504",
+          "name": "chunk-v2-323e681e9d93a5e8.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-323e681e9d93a5e8.md",
+          "payloadBytes": 32681,
+          "payloadLines": 544,
+          "payloadSha256": "323e681e9d93a5e8202a6bfc4147006889fcae9d67534411b408abdbb4b73d65",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-7f0b24b91a46f95c.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-7f0b24b91a46f95c.md",
-          "payloadBytes": 32517,
-          "payloadLines": 359,
-          "payloadSha256": "7f0b24b91a46f95cc25cd4901ab0234570e766731472b4362af4424279381f91",
+          "name": "chunk-v2-1877bc8157937ada.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-1877bc8157937ada.md",
+          "payloadBytes": 32720,
+          "payloadLines": 351,
+          "payloadSha256": "1877bc8157937adafb00069c03d6e61e21fd0bfc5107ea4ad15e876172cfe91d",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
-          "name": "chunk-v2-6b36a55af0849102.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-6b36a55af0849102.md",
-          "payloadBytes": 13137,
-          "payloadLines": 257,
-          "payloadSha256": "6b36a55af08491029d4fabecec1bd0a77740a3471ffadaca3bbb5bc89b4943fa",
+          "name": "chunk-v2-a6dfa65d425cc4c6.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md",
+          "payloadBytes": 17563,
+          "payloadLines": 350,
+          "payloadSha256": "a6dfa65d425cc4c6c1dae2878c07a9f926cd07c720adbbff1314d57ac7a9949b",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-d4ae4133b4e424b4.md",
@@ -896,7 +896,7 @@
           "payloadLines": 401,
           "payloadSha256": "d4ae4133b4e424b429386fad43d3066c93786a9d72c8011ad3f509cadc750391",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "tests": [
@@ -937,27 +937,27 @@
           "sourceSha256": null
         },
         {
-          "chunk": "chunk-v2-37e369501c6c89c9.md",
+          "chunk": "chunk-v2-8f1d65551ab0d7a6.md",
           "marker": "scanState",
-          "path": "docs/kgg-gpt-source/chunk-v2-37e369501c6c89c9.md",
-          "payloadBytes": 32737,
-          "payloadLines": 606,
-          "payloadSha256": "37e369501c6c89c975090b3b8628892fb08be48fd2d4f07e16e8ca7828ad4bc1",
-          "sourceLine": 1972,
+          "path": "docs/kgg-gpt-source/chunk-v2-8f1d65551ab0d7a6.md",
+          "payloadBytes": 32736,
+          "payloadLines": 599,
+          "payloadSha256": "8f1d65551ab0d7a6eb956b8a55f239d46644fef3f41e75b2f71e775c704f52cd",
+          "sourceLine": 1989,
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "notes": "Parser and text-block behavior must not create bogus Satz cards.",
       "sourceChunks": [
         {
-          "name": "chunk-v2-37e369501c6c89c9.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-37e369501c6c89c9.md",
-          "payloadBytes": 32737,
-          "payloadLines": 606,
-          "payloadSha256": "37e369501c6c89c975090b3b8628892fb08be48fd2d4f07e16e8ca7828ad4bc1",
+          "name": "chunk-v2-8f1d65551ab0d7a6.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-8f1d65551ab0d7a6.md",
+          "payloadBytes": 32736,
+          "payloadLines": 599,
+          "payloadSha256": "8f1d65551ab0d7a6eb956b8a55f239d46644fef3f41e75b2f71e775c704f52cd",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         },
         {
           "name": "chunk-v2-6e2d852ba7b6b32b.md",
@@ -966,7 +966,7 @@
           "payloadLines": 401,
           "payloadSha256": "6e2d852ba7b6b32b944c3924dcd98f7e574430af4aff956d5185e885eb920de1",
           "sourcePath": "kgg-update/src/runtime/app-core.html",
-          "sourceSha256": "0641e6923606e6c80ee0b0e148f5dca26d212de94b8c614d009e8cb0e5347723"
+          "sourceSha256": "236e3631cb960f4ca9eeffdb103549ff6d77e8d62bcf807e74670c2db5b95c67"
         }
       ],
       "tests": [
@@ -995,65 +995,65 @@
           "sourceSha256": null
         },
         {
-          "chunk": "chunk-v2-3407870d494fa1d8.md",
+          "chunk": "chunk-v2-bec3a805a50013a6.md",
           "marker": "kgg-source-truth",
-          "path": "docs/kgg-gpt-source/chunk-v2-3407870d494fa1d8.md",
-          "payloadBytes": 4603,
-          "payloadLines": 149,
-          "payloadSha256": "3407870d494fa1d8d85941afa5d41141f6b8982b0c288d65d1f32668d9ae8d28",
+          "path": "docs/kgg-gpt-source/chunk-v2-bec3a805a50013a6.md",
+          "payloadBytes": 4633,
+          "payloadLines": 152,
+          "payloadSha256": "bec3a805a50013a64f157d9453c63243d67c86df51e59e626726e0530e134cb3",
           "sourceLine": 10,
           "sourcePath": "kgg-update/src/base-head.html",
-          "sourceSha256": "3407870d494fa1d8d85941afa5d41141f6b8982b0c288d65d1f32668d9ae8d28"
+          "sourceSha256": "bec3a805a50013a64f157d9453c63243d67c86df51e59e626726e0530e134cb3"
         },
         {
-          "chunk": "chunk-v2-aec2b3798c9d1266.md",
+          "chunk": "chunk-v2-4f490caece7ac785.md",
           "marker": "kgg-changelog",
-          "path": "docs/kgg-gpt-source/chunk-v2-aec2b3798c9d1266.md",
-          "payloadBytes": 28212,
-          "payloadLines": 728,
-          "payloadSha256": "aec2b3798c9d1266b0bb3e1d01135b181025823d2eac00ddd872ee3c44583aab",
+          "path": "docs/kgg-gpt-source/chunk-v2-4f490caece7ac785.md",
+          "payloadBytes": 29140,
+          "payloadLines": 754,
+          "payloadSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7",
           "sourceLine": 2,
           "sourcePath": "kgg-update/src/metadata/changelog.html",
-          "sourceSha256": "aec2b3798c9d1266b0bb3e1d01135b181025823d2eac00ddd872ee3c44583aab"
+          "sourceSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7"
         }
       ],
       "notes": "A missing preview URL is not success; inspect the GitHub run first.",
       "sourceChunks": [
         {
-          "name": "chunk-v2-3407870d494fa1d8.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-3407870d494fa1d8.md",
-          "payloadBytes": 4603,
-          "payloadLines": 149,
-          "payloadSha256": "3407870d494fa1d8d85941afa5d41141f6b8982b0c288d65d1f32668d9ae8d28",
+          "name": "chunk-v2-bec3a805a50013a6.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-bec3a805a50013a6.md",
+          "payloadBytes": 4633,
+          "payloadLines": 152,
+          "payloadSha256": "bec3a805a50013a64f157d9453c63243d67c86df51e59e626726e0530e134cb3",
           "sourcePath": "kgg-update/src/base-head.html",
-          "sourceSha256": "3407870d494fa1d8d85941afa5d41141f6b8982b0c288d65d1f32668d9ae8d28"
+          "sourceSha256": "bec3a805a50013a64f157d9453c63243d67c86df51e59e626726e0530e134cb3"
         },
         {
-          "name": "chunk-v2-f06d2be536f24c68.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-f06d2be536f24c68.md",
-          "payloadBytes": 4289,
-          "payloadLines": 139,
-          "payloadSha256": "f06d2be536f24c6876f74f18eeb1c2ef6c2695e6a3cbfeb10f7eee39d5473d30",
+          "name": "chunk-v2-ed37a55d89e183e7.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-ed37a55d89e183e7.md",
+          "payloadBytes": 4319,
+          "payloadLines": 142,
+          "payloadSha256": "ed37a55d89e183e7915827c6921b7a20b321eeccf0e630ab6b4515f8a4ed36b6",
           "sourcePath": "kgg-update/src/metadata/source-truth.html",
-          "sourceSha256": "f06d2be536f24c6876f74f18eeb1c2ef6c2695e6a3cbfeb10f7eee39d5473d30"
+          "sourceSha256": "ed37a55d89e183e7915827c6921b7a20b321eeccf0e630ab6b4515f8a4ed36b6"
         },
         {
-          "name": "chunk-v2-aec2b3798c9d1266.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-aec2b3798c9d1266.md",
-          "payloadBytes": 28212,
-          "payloadLines": 728,
-          "payloadSha256": "aec2b3798c9d1266b0bb3e1d01135b181025823d2eac00ddd872ee3c44583aab",
+          "name": "chunk-v2-4f490caece7ac785.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-4f490caece7ac785.md",
+          "payloadBytes": 29140,
+          "payloadLines": 754,
+          "payloadSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7",
           "sourcePath": "kgg-update/src/metadata/changelog.html",
-          "sourceSha256": "aec2b3798c9d1266b0bb3e1d01135b181025823d2eac00ddd872ee3c44583aab"
+          "sourceSha256": "4f490caece7ac785998dc9ae809e4d42ef1a3e6128de95e0181c4ae295b9c9d7"
         },
         {
-          "name": "chunk-v2-0dc1b041e22fcb6e.md",
-          "path": "docs/kgg-gpt-source/chunk-v2-0dc1b041e22fcb6e.md",
-          "payloadBytes": 5086,
+          "name": "chunk-v2-ed08eaf0e75c24b9.md",
+          "path": "docs/kgg-gpt-source/chunk-v2-ed08eaf0e75c24b9.md",
+          "payloadBytes": 5083,
           "payloadLines": 134,
-          "payloadSha256": "0dc1b041e22fcb6e607af45ab5ef11a08d21cf6b697bda7f4d98a47c70f9dc6a",
+          "payloadSha256": "ed08eaf0e75c24b97811f631e0857a34647873d913ec1ad82a92d076bea39e85",
           "sourcePath": "kgg-update/src/metadata/patch-rules.html",
-          "sourceSha256": "0dc1b041e22fcb6e607af45ab5ef11a08d21cf6b697bda7f4d98a47c70f9dc6a"
+          "sourceSha256": "ed08eaf0e75c24b97811f631e0857a34647873d913ec1ad82a92d076bea39e85"
         }
       ],
       "tests": [

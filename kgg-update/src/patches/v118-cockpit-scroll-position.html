@@ -13,9 +13,65 @@
 (function(){
   "use strict";
   const PATCH_ID="kgg-v118-cockpit-scroll-position";
-  // Den kleinstmoeglichen Patch hier implementieren. Bestehende Hooks beibehalten.
-  window.KGG_PATCHES=window.KGG_PATCHES||{};
-  window.KGG_PATCHES[PATCH_ID]={installed:true};
+  var saved=Object.create(null),api=null,originalClose=null,observer=null,wasOpen=false;
+  function keyFor(card){var index=Number(card.dataset.tcCard),slot=api&&typeof api.getSlot==="function"?api.getSlot(index):null;return slot&&slot.planId?"plan:"+slot.planId:"slot:"+card.dataset.tcCard;}
+  function capture(){
+    var board=document.getElementById("kggTherapyCockpitBoard");if(!board)return;
+    board.querySelectorAll('.kgg-tc-card[data-tc-card]').forEach(function(card){
+      var scroller=card.querySelector(".kgg-tc-scroll");
+      if(scroller&&scroller.clientHeight>0)saved[keyFor(card)]=scroller.scrollTop;
+    });
+  }
+  function restore(){
+    if(!document.body||!document.body.classList.contains("kggTherapyCockpitOpen"))return;
+    var board=document.getElementById("kggTherapyCockpitBoard");if(!board)return;
+    board.querySelectorAll('.kgg-tc-card[data-tc-card]').forEach(function(card){
+      var scroller=card.querySelector(".kgg-tc-scroll"),value=saved[keyFor(card)];
+      if(scroller&&Number.isFinite(value))scroller.scrollTop=value;
+    });
+  }
+  function scheduleRestore(){requestAnimationFrame(function(){requestAnimationFrame(restore);});}
+  function install(){
+    api=window.KGGTherapyCockpit;
+    if(!api||typeof api.close!=="function"||!document.body){window.setTimeout(install,50);return;}
+    if(originalClose)return;
+    // Resize can rebuild the cards before close() can capture the old offsets.
+    var resizeTimer=0;
+    document.addEventListener("scroll",function(event){
+      var el=event.target;
+      if(resizeTimer||!el.classList||!el.classList.contains("kgg-tc-scroll")||!el.clientHeight)return;
+      var card=el.closest("#kggTherapyCockpitBoard .kgg-tc-card[data-tc-card]");
+      if(card)saved[keyFor(card)]=el.scrollTop;
+    },true);
+    function afterResize(){
+      clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(function(){resizeTimer=0;restore();},320);
+    }
+    window.addEventListener("resize",afterResize,{passive:true});
+    window.addEventListener("orientationchange",afterResize,{passive:true});
+    originalClose=api.close;
+    api.close=function(){capture();return originalClose.apply(this,arguments);};
+    document.addEventListener("click",function(event){
+      var target=event.target&&event.target.closest?event.target.closest('.kgg-tce-mobile-nav [data-tce-action="select"],.kgg-tce-mobile-nav [data-tce-action="previous"],.kgg-tce-mobile-nav [data-tce-action="next"]'):null;
+      if(target){capture();scheduleRestore();}
+    },true);
+    if(window.MutationObserver){
+      wasOpen=document.body.classList.contains("kggTherapyCockpitOpen");
+      observer=new MutationObserver(function(){
+        var isOpen=document.body.classList.contains("kggTherapyCockpitOpen");
+        if(isOpen&&!wasOpen)scheduleRestore();
+        wasOpen=isOpen;
+      });
+      observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+    }
+    document.addEventListener("click",function(event){
+      var target=event.target&&event.target.closest?event.target.closest('#kggTherapyCockpitRoot [data-tc-action="normal"]'):null;
+      if(target&&document.body.classList.contains("kggTherapyCockpitOpen"))capture();
+    },true);
+    window.KGG_PATCHES=window.KGG_PATCHES||{};
+    window.KGG_PATCHES[PATCH_ID]={installed:true,version:3,contract:"phone Cockpit card scroll positions survive hide/show and are restored after the Cockpit becomes visible"};
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
 })();
 </script>
 <!-- KGG PATCH END kgg-v118-cockpit-scroll-position -->

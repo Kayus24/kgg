@@ -14,3 +14,15 @@ assert.deepEqual(saved.m,fixture.m,'settings save dropped English/primary metada
 assert.deepEqual(saved.e[0][11],fixture.e[0][11],'settings save dropped progression tuple');assert.deepEqual(saved.e[0][12],fixture.e[0][12],'settings save dropped future tuple tail');
 assert.equal(saved.sourcePlanId,'synthetic-source');assert.equal(saved.e[0][10],'set');assert.equal(saved.e[0][3],'keine');
 console.log('Patient settings metadata PASS: actual save preserves meta/tuple tails while applying pain/unit choices');
+
+// Reuse the existing synthetic patient context and actual settings closure.
+vm.runInContext(settings.replace("  document.readyState==='loading'","  window.__applySettingsEpoch=applySavedSettings;\n  document.readyState==='loading'"),env.context);
+const epoch=()=>env.context.KGGMismatchPlanTransition.current();
+const override=unit=>env.run("localStorage.setItem('kggPatientExerciseSettingsV1',JSON.stringify({[(p.id+'|'+p.ex[0].n).toLowerCase()]:{unitA:"+JSON.stringify(unit)+"}}))");
+const initial=epoch();
+override('kg');env.run('__applySettingsEpoch()');assert.equal(epoch(),initial+1n);
+env.run('__applySettingsEpoch()');assert.equal(epoch(),initial+1n,'unchanged render must not invalidate');
+override('none');env.run('__applySettingsEpoch()');assert.equal(epoch(),initial+2n);
+override('-');env.run('__applySettingsEpoch()');assert.equal(epoch(),initial+2n,'equivalent normalized unit');
+override('kg');env.run('__applySettingsEpoch()');assert.equal(epoch(),initial+3n,'ABA must advance');
+console.log('Settings epoch PASS: change, unchanged, normalization and ABA (actual scanner and settings closures)');

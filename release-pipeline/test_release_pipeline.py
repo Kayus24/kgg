@@ -585,6 +585,14 @@ class ReleasePipelineTests(unittest.TestCase):
         self.assertIn("stageManualRemoteWebUpdate(webTarget)", admin)
         self.assertNotIn("location.replace(target.url)", admin)
 
+    def test_colleague_does_not_export_removed_qr_functions(self):
+        admin = pipeline.read_text(pipeline.BASE_ADMIN)
+        colleague = pipeline.derive_colleague(admin)
+        for name in ("openKggAdminMenuQr", "openKggTherapistAppOnlyQr"):
+            self.assertIn(f"window.{name}={name};", admin)
+            self.assertNotIn(f"window.{name}={name};", colleague)
+            self.assertNotIn(f"function {name}(", colleague)
+
     def test_colleague_has_no_unconditional_admin_dom_bindings(self):
         colleague = pipeline.derive_colleague(pipeline.read_text(pipeline.BASE_ADMIN))
         forbidden_binding = re.compile(

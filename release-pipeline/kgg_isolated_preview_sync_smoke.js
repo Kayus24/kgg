@@ -85,8 +85,14 @@ async function main(){
     assert.equal(a.storage.getItem(pendingKey),'0');
     state.readFailure=true;await a.event('kgg:native-sync-resume');await a.tick(500);
     assert.equal(a.storage.getItem(pendingKey),'1','provider read error became empty successful mesh');
-    const before=state.providerWrites.length;state.readFailure=false;await a.tick(3000);
-    assert(state.providerWrites.length>before);assert.equal(a.storage.getItem(pendingKey),'0');
+    const before=state.providerWrites.length,reads=state.reads;state.readFailure=false;await a.tick(3000);
+    assert(state.reads>reads,'failed provider read was not retried');
+    assert.equal(state.providerWrites.length,before,'recovered read must not republish unchanged exercises');
+    assert.equal(a.storage.getItem(pendingKey),'0');
+    a.create('After provider recovery');await a.tick(500);
+    assert.equal(state.providerWrites.length,before+1,'next edit must publish once');
+    assert(state.providerWrites.at(-1).exerciseBank.some(ex=>ex.name==='After provider recovery'));
+    assert.equal(a.storage.getItem(pendingKey),'0');
   });
   await test('setup cannot replace an existing legacy bridge or start any network/station operation',async()=>{
     const setup=read('android-wrapper/app/src/preview/assets/android/kgg_isolated_preview_sync_setup.js');

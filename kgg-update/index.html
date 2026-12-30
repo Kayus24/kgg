@@ -117,31 +117,34 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-v2-verified-preview",
     "kgg-v141-preview-version-status",
     "cockpit-photo-dialog",
-    "cockpit-live-camera"
+    "cockpit-live-camera",
+    "shared-catalog",
+    "cockpit-format-b"
   ],
   "currentVersion": {
-    "versionCode": 143,
-    "versionName": "1.0.143-cockpit-live-camera",
-    "lastPatchId": "kgg-v143-cockpit-live-camera",
+    "versionCode": 156,
+    "versionName": "1.0.156-drive-sync",
+    "lastPatchId": "kgg-v156-drive-sync",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v143-cockpit-live-camera",
+  "latestPatchId": "kgg-v156-drive-sync",
   "lastUpdateIntent": {
-    "id": "kgg-v143-cockpit-live-camera",
-    "summary": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
+    "id": "kgg-v145-cockpit-format-b",
+    "summary": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
     "touched": [
-      "Handy-Layout",
-      "Scan/OCR"
+      "Therapie-Cockpit"
     ],
     "notTouched": [
       "PDF",
       "QR/Patienten-App",
+      "Scan/OCR",
       "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
       "Android/APK",
-      "GitHub Manifest"
+      "GitHub Manifest",
+      "Handy-Layout"
     ]
   }
 }
@@ -257,31 +260,34 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-v2-verified-preview",
     "kgg-v141-preview-version-status",
     "cockpit-photo-dialog",
-    "cockpit-live-camera"
+    "cockpit-live-camera",
+    "shared-catalog",
+    "cockpit-format-b"
   ],
   "currentVersion": {
-    "versionCode": 143,
-    "versionName": "1.0.143-cockpit-live-camera",
-    "lastPatchId": "kgg-v143-cockpit-live-camera",
+    "versionCode": 156,
+    "versionName": "1.0.156-drive-sync",
+    "lastPatchId": "kgg-v156-drive-sync",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v143-cockpit-live-camera",
+  "latestPatchId": "kgg-v156-drive-sync",
   "lastUpdateIntent": {
-    "id": "kgg-v143-cockpit-live-camera",
-    "summary": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
+    "id": "kgg-v145-cockpit-format-b",
+    "summary": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
     "touched": [
-      "Handy-Layout",
-      "Scan/OCR"
+      "Therapie-Cockpit"
     ],
     "notTouched": [
       "PDF",
       "QR/Patienten-App",
+      "Scan/OCR",
       "Parser",
       "Plan-State",
       "Medien/Upload",
       "API-Key-Logik",
       "Android/APK",
-      "GitHub Manifest"
+      "GitHub Manifest",
+      "Handy-Layout"
     ]
   }
 }
@@ -291,8 +297,334 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 143,
+  "latestVersionCode": 156,
   "entries": [
+    {
+      "versionCode": 156,
+      "versionName": "1.0.156-drive-sync",
+      "patchId": "kgg-v156-drive-sync",
+      "status": "local",
+      "type": "module-patch",
+      "title": "Drive-Abgleich bei Lesefehlern",
+      "reason": "Eine unerreichbare Partnerdatei blockierte eigene Änderungen.",
+      "whatChanged": [
+        "Gespeicherte Änderungen unabhängig senden und den Empfang erneut versuchen."
+      ]
+    },
+    {
+      "versionCode": 155,
+      "versionName": "1.0.155-cockpit-scroll",
+      "patchId": "kgg-v155-cockpit-scroll",
+      "status": "local",
+      "type": "module-patch",
+      "title": "Leseposition beim Drehen",
+      "reason": "Nach dem Formatwechsel sprang die Karte an den Anfang.",
+      "whatChanged": [
+        "Leseposition je Plan nach Größenwechsel wiederherstellen"
+      ]
+    },
+    {
+      "versionCode": 154,
+      "versionName": "1.0.154-cockpit-format-b",
+      "patchId": "kgg-v154-local-check",
+      "status": "local",
+      "type": "module-patch",
+      "title": "Format B und Handy-Cockpit",
+      "reason": "Verlustbehafteten Fallback verhindern und Scrollposition erhalten",
+      "whatChanged": [
+        "Format-B-Fehlermeldung",
+        "Dock nach Drehung und Scrollposition pro Plan"
+      ]
+    },
+    {
+      "versionCode": 152,
+      "versionName": "1.0.152-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Stabile planPositionIds im Planmodell + echter UI-Export)",
+      "reason": "Stabile, eindeutige planPositionIds bei regulärer Planerstellung erzeugt und persistiert; Eindeutigkeitsprüfung in index.html und Cockpit; echter UI-Export-Rundlauf ohne künstliche IDs und Modal-Blocker-Fix",
+      "whatChanged": [
+        "ensureUiExerciseShape/ensureUniquePlanPositionIds erzeugen und persistieren eindeutige planPositionIds; kggReturnPrimaryMetadata und Cockpit prüfen Eindeutigkeit; E2E nutzt echten UI-Export"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Patienten-App"
+      ],
+      "notTouched": [
+        "PDF",
+        "Scan/OCR",
+        "Parser",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Echter Therapeuten-Export und persistente planPositionIds v152"
+    },
+    {
+      "versionCode": 151,
+      "versionName": "1.0.151-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Echter KGGH3->index.html->KGGD1 posIds-Rundlauf)",
+      "reason": "KGGH3 gibt posIds mit, index.html speichert und spiegelt sie im echten KGGD1-Rückscan; künstliche Test-Ergänzung entfernt; Umsortierung mit und ohne posIds verifiziert",
+      "whatChanged": [
+        "KGGH3 gibt posIds mit, index.html speichert und spiegelt sie im echten KGGD1-Rückscan"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Patienten-App"
+      ],
+      "notTouched": [
+        "PDF",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Echter Patienten-Rückscan posIds v151"
+    },
+    {
+      "versionCode": 150,
+      "versionName": "1.0.150-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Reihenfolge-Entkopplung & Android Chrome AVD)",
+      "reason": "Positionsindex-Fallback in resolveSlotWithCatalog entfernt; Zuordnung nur noch über explizite ID oder planPositionId+Name; Negativtest für umsortierten Rückscan bestanden; KGG_API36_1_QA Chrome HTML-Load PASS",
+      "whatChanged": [
+        "Positionsindex-Fallback in resolveSlotWithCatalog entfernt; Zuordnung nur noch über explizite ID oder planPositionId+Name"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B planPositionId-Absicherung v150"
+    },
+    {
+      "versionCode": 149,
+      "versionName": "1.0.149-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Strikte ID-Auflösung & Vollwert-E2E)",
+      "reason": "Unsichere Namenszuordnung in resolveSlotWithCatalog entfernt; sämtliche Trainingswerte im P0-E2E geprüft",
+      "whatChanged": [
+        "Unsichere Namenszuordnung in resolveSlotWithCatalog entfernt; sämtliche Trainingswerte im P0-E2E geprüft"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B strikte ID-Auflösung v149"
+    },
+    {
+      "versionCode": 148,
+      "versionName": "1.0.148-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (P0 E2E I-001 + P1 Link-Optimierung)",
+      "reason": "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert",
+      "whatChanged": [
+        "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B P0-Integration v148"
+    },
+    {
+      "versionCode": 147,
+      "versionName": "1.0.147-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Editierbare Sätze 9-16 & Endabnahme)",
+      "reason": "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert; Zwei-Profil- und Identical-Fixture-Nachweis",
+      "whatChanged": [
+        "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B Endabnahme v147"
+    },
+    {
+      "versionCode": 146,
+      "versionName": "1.0.146-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (I-001 + Verlustfreiheit)",
+      "reason": "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import",
+      "whatChanged": [
+        "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B Beta (v146) auf Basis KGG-I-001"
+    },
+    {
+      "versionCode": 145,
+      "versionName": "1.0.145-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B",
+      "reason": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
+      "whatChanged": [
+        "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B Beta auf Basis KGG-I-001"
+    },
+    {
+      "versionCode": 144,
+      "versionName": "1.0.144-shared-catalog",
+      "patchId": "kgg-v144-shared-catalog",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Gemeinsame Übungsbibliothek",
+      "reason": "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder",
+      "whatChanged": [
+        "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder"
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "KGG-I-001 lokaler Funktionsauftrag, danach Archiv verdichten"
+    },
     {
       "versionCode": 143,
       "versionName": "1.0.143-cockpit-live-camera",
@@ -386,389 +718,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "HTML-only Preview; kein APK/Main/Beta-Release."
-    },
-    {
-      "versionCode": 140,
-      "versionName": "1.0.140-cockpit-v2-verified-preview",
-      "patchId": "kgg-v140-cockpit-v2-verified-preview",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit-V2-Links und Drive-Nachladung – HTML-Testpreview",
-      "reason": "Cockpit-V2-Links, sichere Bank-Identität und synchronisationsgeschützte Drive-Nachladung; v139-QR-Kamerakorrekturen bleiben erhalten.",
-      "whatChanged": [
-        "Kompakte Cockpit-V2-Links mit stabiler Übungsbank-ID und zusätzlicher Namens-/Cockpit-ID-Prüfung",
-        "Fehlerfester manueller Import, einmaliger freigegebener SAF-Nachladeversuch und Rückwärtskompatibilität zu V1",
-        "Drive-/Peer-Import-Rollbacks und lokale Bearbeitungen vor Datenverlust schützen",
-        "Die bisherigen v139-QR-Kameraänderungen bleiben im HTML-Build enthalten"
-      ],
-      "touchedAreas": [
-        "QR/Patienten-App",
-        "Plan-State",
-        "Medien/Upload"
-      ],
-      "notTouched": [
-        "PDF",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "HTML-only Testpreview; keine neue APK, kein Main- oder Beta-Release."
-    },
-    {
-      "versionCode": 139,
-      "versionName": "1.0.139-admin-qr-full-frame",
-      "patchId": "kgg-v139-admin-qr-full-frame",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Admin-QR mit nativem Kamerabild",
-      "reason": "Beim Admin-QR-Scan ein natives 4:3-Rückkamerabild ohne zusätzlichen WebView-Zuschnitt bevorzugen. Den Teststations-Startknopf kompakt anzeigen und Kameratasten freihalten.",
-      "whatChanged": [
-        "Beim Admin-QR-Scan ein natives 4:3-Rückkamerabild ohne zusätzlichen WebView-Zuschnitt bevorzugen. Den Teststations-Startknopf kompakt anzeigen und Kameratasten freihalten."
-      ],
-      "touchedAreas": [
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Auftrag zur Korrektur des zu engen Bildausschnitts im Admin-QR-Scanner der Prüf-App."
-    },
-    {
-      "versionCode": 138,
-      "versionName": "1.0.138-admin-qr-minimum-zoom",
-      "patchId": "kgg-v138-admin-qr-minimum-zoom",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Admin QR minimum zoom",
-      "reason": "Use the camera track minimum zoom when supported without blocking QR scanning or photo fallback",
-      "whatChanged": [
-        "Use the camera track minimum zoom when supported without blocking QR scanning or photo fallback"
-      ],
-      "touchedAreas": [
-        "admin-camera-qr"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 137,
-      "versionName": "1.0.137-tablet-two-slot-edge-taps",
-      "patchId": "kgg-v137-tablet-two-slot-edge-taps",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Tablet-Zwei-Slot Rand-Taps",
-      "reason": "Scanner- und Fertig-Überlagerung an Paket-/Basis-Rändern im Tablet-Zwei-Slot-Pane ohne Button-Verlust verhindern.",
-      "whatChanged": [
-        "Scanner- und Fertig-Überlagerung an Paket-/Basis-Rändern im Tablet-Zwei-Slot-Pane ohne Button-Verlust verhindern."
-      ],
-      "touchedAreas": [
-        "Tablet-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 136,
-      "versionName": "1.0.136-tablet-scan-flow-collision",
-      "patchId": "kgg-v136-tablet-scan-flow-collision",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Tablet-Scanner kollisionsfrei im Zwei-Slot-Pane",
-      "reason": "Scanner im kompakten Tablet-Zwei-Slot-Pane vor dem Plan im Layoutfluss platzieren, damit Plan-, Paket- und Scanner-Taps frei bleiben.",
-      "whatChanged": [
-        "Scanner im kompakten Tablet-Zwei-Slot-Pane vor dem Plan im Layoutfluss platzieren, damit Plan-, Paket- und Scanner-Taps frei bleiben."
-      ],
-      "touchedAreas": [
-        "Tablet-Cockpit-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 135,
-      "versionName": "1.0.135-tablet-package-1024-tap",
-      "patchId": "kgg-v135-tablet-package-1024-tap",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Tablet-Pakete bei 1024px bedienbar",
-      "reason": "Tablet-Zwei-Slot-Scanbereich verdeckt den Pakete-Tap nicht mehr; Scanner bleibt bedienbar.",
-      "whatChanged": [
-        "Tablet-Zwei-Slot-Scanbereich verdeckt den Pakete-Tap nicht mehr; Scanner bleibt bedienbar."
-      ],
-      "touchedAreas": [
-        "Tablet-Cockpit-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 134,
-      "versionName": "1.0.134-cockpit-qr-explicit-import",
-      "patchId": "kgg-v134-cockpit-qr-explicit-import",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit QR nur nach bewusster Uebernahme",
-      "reason": "QR Scan darf Cockpit Slots nicht automatisch belegen; sichtbarer Import Button ist die einzige Uebernahmeaktion.",
-      "whatChanged": [
-        "QR Scan darf Cockpit Slots nicht automatisch belegen; sichtbarer Import Button ist die einzige Uebernahmeaktion."
-      ],
-      "touchedAreas": [
-        "Cockpit",
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Nutzerauftrag 29.10. und Fortsetzung 04.11.2026; kein automatischer Import"
-    },
-    {
-      "versionCode": 133,
-      "versionName": "1.0.133-phone-dock-owner",
-      "patchId": "kgg-v133-phone-dock-owner",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Phone Cockpit Dock Owner",
-      "reason": "Phone-Button bleibt nach Resize und Cockpit-Wechsel im zentralen Dock und ueberdeckt Fertig nicht.",
-      "whatChanged": [
-        "Phone-Button bleibt nach Resize und Cockpit-Wechsel im zentralen Dock und ueberdeckt Fertig nicht."
-      ],
-      "touchedAreas": [
-        "Handy-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Aktueller KGG-Auftrag: reproduzierter Dock-Fehler #355 muss behoben und getestet werden."
-    },
-    {
-      "versionCode": 132,
-      "versionName": "1.0.132-plan-card-space",
-      "patchId": "kgg-v132-plan-card-space",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Mehr Platz fuer Uebungskarten",
-      "reason": "Bild-Badge bei echter Miniatur ausblenden und Handy-X sowie Zahnrad rechts platzsparend mit getrennten Touchzielen ausrichten.",
-      "whatChanged": [
-        "Bild-Badge bei echter Miniatur ausblenden und Handy-X sowie Zahnrad rechts platzsparend mit getrennten Touchzielen ausrichten."
-      ],
-      "touchedAreas": [
-        "Cockpit",
-        "Handy-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Vom Nutzer am 28.10.2026 mit drei Tab-S9-Screenshots beauftragte UI-Nachbesserung; kein Release."
-    },
-    {
-      "versionCode": 131,
-      "versionName": "1.0.131-qr-cockpit-tablet-integrated",
-      "patchId": "kgg-v131-qr-cockpit-link-fixes",
-      "status": "implemented",
-      "type": "module-patch",
-      "title": "QR-Scantext, kompakte Cockpit-Links und stabiler Tablet-Split",
-      "reason": "Kopierbare Scan- und Abschlussausgaben statt automatischer Cockpit-Oeffnung; installierte Admin-App soll verifizierte HTTPS-Links entgegennehmen.",
-      "whatChanged": [
-        "QR-Scan behaelt seine bisherige Ausgabe und haengt den Cockpit-Link am Ende an, ohne das Cockpit automatisch zu oeffnen.",
-        "Abschlussausgabe enthaelt nur Uebungen/Saetze, optionale Notizen und am Schluss den komprimierten Cockpit-Link; Planquellenwarnungen erscheinen separat.",
-        "Abwaertskompatibler Deflate-Codec fuer Cockpit-Links; Android-Manifest aktiviert autoVerify fuer exakt den bestehenden Deep-Link-Pfad.",
-        "Uebernimmt den auf main integrierten v130-Tablet-Hoehenfix ohne die Cockpit-QR-Aenderungen zu verlieren."
-      ],
-      "touchedAreas": [
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Plan-State",
-        "Cockpit",
-        "Android/APK"
-      ],
-      "notTouched": [
-        "PDF",
-        "Parser",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "v130 QR/Cockpit und v130 Tablet separat PASS; gemeinsame v131-Integration NOT_RUN",
-        "certification": "pending: neue gemeinsame v131-Regression und Android-App-Link-Geraeteabnahme"
-      },
-      "approvalNote": "Max beauftragt am 2026-10-27 KGG QR/Cockpit-Fixes und Android-App-Link-Verifikation samt fortlaufender Drive-Dokumentation; kein produktiver Merge/Release vor Abnahme."
-    },
-    {
-      "versionCode": 130,
-      "versionName": "1.0.130-plan-card-height-stability",
-      "patchId": "kgg-v130-plan-card-height-stability",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Stabile Plan-Karten im Tablet-Split",
-      "reason": "Verhindert hoehenbedingte Ueberlagerungen beim Ziehen der Tablet-Cockpit-Trennlinie; lesbare Namen und getrennte 44px-Aktionen bleiben erhalten.",
-      "whatChanged": [
-        "Verhindert hoehenbedingte Ueberlagerungen beim Ziehen der Tablet-Cockpit-Trennlinie; lesbare Namen und getrennte 44px-Aktionen bleiben erhalten."
-      ],
-      "touchedAreas": [
-        "Cockpit",
-        "Handy-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Vom Nutzer am 27.10.2026 ausdruecklich beauftragter UI-Fix; keine Release-Freigabe."
-    },
-    {
-      "versionCode": 129,
-      "versionName": "1.0.129-cockpit-qr-resume",
-      "patchId": "kgg-v129-cockpit-qr-resume",
-      "status": "implemented",
-      "type": "module-patch",
-      "title": "Cockpit-Link nach Patienten-QR mit manueller Prioritaet",
-      "reason": "Patienten-QR erzeugt einen Cockpit-Link; Notizen und manuell bearbeitete Werte bleiben bei erneuten Scans erhalten.",
-      "whatChanged": [
-        "Patienten-QR erzeugt einen Cockpit-Link; Notizen und manuell bearbeitete Werte bleiben bei erneuten Scans erhalten."
-      ],
-      "touchedAreas": [
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Plan-State",
-        "Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "Parser",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "PASS: QR scan, portable/local resume, field priority, notes and failure recovery",
-        "certification": "pending"
-      },
-      "approvalNote": "Max beauftragt am 2026-10-26 Cockpit-Aktivierungslink nach Patienten-QR und Vorrang eigener Eintraege bei erneutem Scan; nur lokale reversible Umsetzung, kein Release."
     }
   ],
-  "latestVersionName": "1.0.143-cockpit-live-camera",
+  "latestVersionName": "1.0.144-shared-catalog",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -1009,6 +961,86 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "48f3a7f6557918ceb8c49a03833965468e2fadb275c54e93644c011882c673bc",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v143-cockpit-live-camera"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v144.json",
+      "snapshotVersionCode": 144,
+      "entryCount": 85,
+      "entriesSha256": "05c60815facab4c235e0463e98fcc0371e1a83a0cbc4c79cfe4963977743c07d",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v144-shared-catalog"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v145.json",
+      "snapshotVersionCode": 145,
+      "entryCount": 86,
+      "entriesSha256": "9e2f797830f77bd798f66b4b2b0cd4edd582e42df6745cdaae654822ccf156db",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v146.json",
+      "snapshotVersionCode": 146,
+      "entryCount": 87,
+      "entriesSha256": "d6821776968c88de0e295670f3a0378b866bbcbf93ad670459a7f864b219a318",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v147.json",
+      "snapshotVersionCode": 147,
+      "entryCount": 88,
+      "entriesSha256": "c624db27653aa438063f3f36ebd05aa627a87092e11d8c91177d00e0c7c4eca4",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v148.json",
+      "snapshotVersionCode": 148,
+      "entryCount": 89,
+      "entriesSha256": "12bfa6070506ced6fbf8f19c2fc4841aa5bd6517d0aca8d0c6c8cbd18366bd01",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v149.json",
+      "snapshotVersionCode": 149,
+      "entryCount": 90,
+      "entriesSha256": "25fd75129a954ac0ecbe9f8f68ae6c739437e70e4396a8880e1d985c16b346b6",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v150.json",
+      "snapshotVersionCode": 150,
+      "entryCount": 91,
+      "entriesSha256": "9c97cfffd1da0dcb57c597ebef35bf2919d19d1dd0330eaf04aa4fa3d50ef17f",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v151.json",
+      "snapshotVersionCode": 151,
+      "entryCount": 92,
+      "entriesSha256": "927aaf3b5893811050f24b8cffb172bf0d5966163b590949950c9797950fdea7",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v152.json",
+      "snapshotVersionCode": 152,
+      "entryCount": 93,
+      "entriesSha256": "aca8f8a24bfb22c4ac507c966ead52d71a84fb827e1f3ef9f5fe10fab378163a",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v156.json",
+      "snapshotVersionCode": 156,
+      "entryCount": 96,
+      "entriesSha256": "0156203e350c4076a00d57b6343be8367eca940ce61fa69502e28378221a5a97",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v156-drive-sync"
     }
   ]
 }
@@ -1126,7 +1158,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v143-cockpit-live-camera",
+  "lastUpdatedByPatchId": "kgg-v145-cockpit-format-b",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1261,7 +1293,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v143 Livekamera im Telefon-Cockpit</title>
+  <title>KGG Update v156 Drive Sync</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17185,11 +17217,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v143_cockpit_live_camera';
+  const VERSION='KGG_GITHUB_UPDATE_v156_drive_sync';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v143","buildTime":"2026-12-13T20:05:52Z","buildCode":"module-v143-cockpit-live-camera","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v156","buildTime":"2026-12-21T14:06:51Z","buildCode":"module-v156-drive-sync","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -17695,14 +17727,27 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
     };
     return window.KGGDataStore;
   }
+  function isValidPlanPositionId(value){return typeof value==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(value);}
+  function makePlanPositionId(){return 'pos_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);}
   function ensureUiExerciseShape(ex){
     const localId=ex.localId||ex.uiLocalId||(String(ex.id||'').startsWith('p_')?ex.id:makeLocalId());
-    return {...ex, id:localId, localId, side:normalizeSideMode(ex.side||ex.sides||ex.laterality||'BI'), media:ensureExerciseMediaList(ex), sourceId:ex.sourceId||ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:''), bankId:ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:'')};
+    const planPositionId=isValidPlanPositionId(ex.planPositionId)?ex.planPositionId:makePlanPositionId();
+    return {...ex, id:localId, localId, planPositionId, side:normalizeSideMode(ex.side||ex.sides||ex.laterality||'BI'), media:ensureExerciseMediaList(ex), sourceId:ex.sourceId||ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:''), bankId:ex.bankId||(!String(ex.id||'').startsWith('p_')?ex.id:'')};
+  }
+  function ensureUniquePlanPositionIds(list){
+    const seen=new Set();
+    return (Array.isArray(list)?list:[]).map(raw=>{
+      const item=ensureUiExerciseShape(raw||{});
+      let pid=item.planPositionId;
+      while(!isValidPlanPositionId(pid)||seen.has(pid))pid=makePlanPositionId();
+      seen.add(pid);
+      return pid===item.planPositionId?item:{...item,planPositionId:pid};
+    });
   }
   function currentPatientData(){return {name:state.patient&&state.patient.name||'',date:$('planDate')&&$('planDate').value||'',therapist:state.patient&&state.patient.therapist||'',notes:state.patient&&state.patient.notes||''};}
   function syncStatePlanToStore(reason){
     const ds=ensureKGGDataStore();
-    state.plan=Array.isArray(state.plan)?state.plan.map(ensureUiExerciseShape):[];
+    state.plan=ensureUniquePlanPositionIds(state.plan);
     if(!state.planId)state.planId='plan_'+(state.createdAt||Date.now());
     ds.setCurrentPlan({
       id:state.planId,
@@ -17717,7 +17762,7 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
     const ds=ensureKGGDataStore();
     const plan=ds.getCurrentPlan()||{};
     state.patient={...(state.patient||{}),...(plan.patient||{})};
-    state.plan=Array.isArray(plan.exercises)?plan.exercises.map(ensureUiExerciseShape):[];
+    state.plan=ensureUniquePlanPositionIds(plan.exercises);
     return state.plan;
   }
   function getCurrentPlanForOutput(reason){
@@ -18209,7 +18254,7 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
   function savePendingToBank(reason){
     state.plan=(state.plan||[]).map(ex=>{
       const copy={...ex};
-      if(copy.pendingNew||copy.changedByLiveText||copy.needsReview){
+      if(!copy.catalogRevision&&(copy.pendingNew||copy.changedByLiveText||copy.needsReview)){
         const saved=upsertPlanExerciseToBank(copy,reason||'before_output');
         if(saved){
           copy.pendingNew=false;
@@ -18464,7 +18509,7 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
       const pendingNew=!exact;
       const loadUnit=parsed.weightUnit||parsed.loadUnit||base.weightUnit||base.loadUnit||'kg';
       const needsReview=pendingNew||parsed.needsReview;
-      return {...base,id,localId:id,sourceId:exact?exact.id:'',bankId:exact?exact.id:'',name:exact?exact.name:cleanName,sets:(existing&&existing.sets)||base.sets||3,unit:parsed.unit||base.unit||'Wdh',metricUnit:parsed.metricUnit||parsed.unit||base.metricUnit||base.unit||'Wdh',weightUnit:loadUnit,loadUnit,explicitLoadUnit:!!(parsed.weightUnit||parsed.loadUnit),startMetric:parsed.startMetric||(existing&&existing.startMetric)||'',startLoad:parsed.startLoad||(existing&&existing.startLoad)||'',side:parsedSide||normalizeSideMode(existing&&existing.side||'BI'),rawText:raw,liveDraft:false,changedByLiveText:false,textMaster:true,pendingNew,needsReview,customLoadUnit:parsed.customLoadUnit||undefined,sourceFlags:[pendingNew?'textMasterReview':'',needsReview?'needsReview':'',parsed.customLoadUnit?'customUnit':''].filter(Boolean)};
+      return {...base,id,localId:id,...(existing&&typeof existing.planPositionId==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(existing.planPositionId)?{planPositionId:existing.planPositionId}:{}),sourceId:exact?exact.id:'',bankId:exact?exact.id:'',name:exact?exact.name:cleanName,sets:(existing&&existing.sets)||base.sets||3,unit:parsed.unit||base.unit||'Wdh',metricUnit:parsed.metricUnit||parsed.unit||base.metricUnit||base.unit||'Wdh',weightUnit:loadUnit,loadUnit,explicitLoadUnit:!!(parsed.weightUnit||parsed.loadUnit),startMetric:parsed.startMetric||(existing&&existing.startMetric)||'',startLoad:parsed.startLoad||(existing&&existing.startLoad)||'',side:parsedSide||normalizeSideMode(existing&&existing.side||'BI'),rawText:raw,liveDraft:false,changedByLiveText:false,textMaster:true,pendingNew,needsReview,customLoadUnit:parsed.customLoadUnit||undefined,sourceFlags:[pendingNew?'textMasterReview':'',needsReview?'needsReview':'',parsed.customLoadUnit?'customUnit':''].filter(Boolean)};
     }
     const raw=String(text||'').trim();
     const letters=raw.replace(/[^A-Za-zÄÖÜäöüß]/g,'');
@@ -18566,6 +18611,10 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
   function restorePlanFromSavedLiveText(){
     const text=String(state.planText||'');
     if(!text.trim())return false;
+    // Unchanged catalog drafts already carry the exact ID and revision.
+    // Re-parsing their display name would create a new local exercise.
+    if(Array.isArray(state.plan)&&state.plan.some(ex=>ex.catalogRevision&&ex.catalogOwner)&&
+       text===withTrailingExerciseComma(state.plan.map(formatExerciseTextLine).filter(Boolean).join(', ')))return true;
     // Keep the exact saved field value in both cases.  A valid saved master
     // repairs a stale/collapsed persisted state; an incomplete one keeps the
     // previous valid state intact until the therapist finishes editing it.
@@ -19991,6 +20040,21 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
   let nativeExerciseSyncApplying=false;
   let nativeExerciseSyncRunning=null;
   let nativeExerciseSyncDirty=false;
+  // A startup refresh alone must never publish over an unreadable peer.
+  let nativeLocalPublishRequested=false;
+  async function publishNativeLibrary(){
+    const requested=nativeLocalPublishRequested;
+    nativeLocalPublishRequested=false;
+    nativeExerciseSyncDirty=false;
+    try{
+      const doc=await buildNativeExerciseBankSyncTransportDocument();
+      if(!(await resolveNativeSyncValue(window.KGGNativeSync.write(doc))))throw new Error('Schreiben wurde nicht angenommen.');
+    }catch(error){
+      nativeExerciseSyncDirty=true;
+      nativeLocalPublishRequested=nativeLocalPublishRequested||requested;
+      throw error;
+    }
+  }
   let nativeExerciseSyncPersistenceDirty=false;
   let nativeExerciseSyncPullRequested=false;
   let nativeExerciseSyncRetry=0;
@@ -20376,8 +20440,23 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
       let result=null;const wantedPull=nativeExerciseSyncPullRequested;nativeExerciseSyncPullRequested=false;
       try{
         if(nativeExerciseSyncPersistenceDirty){if(persistDeletedBankIds()===false||persistCustomBank()===false)throw new Error('Lokale Bibliothek konnte nicht gespeichert werden.');nativeExerciseSyncPersistenceDirty=false;}
-        if(wantedPull){result=await mergeNativeExerciseBankSyncTransportDocument(normalizeNativeLocalLibraryRead(await resolveNativeSyncValue(window.KGGNativeSync.read())));if(result&&((result.bank&&(result.bank.added||result.bank.updated))||(result.tombstones&&(result.tombstones.added||result.tombstones.removed))))nativeExerciseSyncDirty=true;}
-        if(nativeExerciseSyncDirty){nativeExerciseSyncDirty=false;const doc=await buildNativeExerciseBankSyncTransportDocument();if(!(await resolveNativeSyncValue(window.KGGNativeSync.write(doc)))){nativeExerciseSyncDirty=true;throw new Error('Schreiben wurde nicht angenommen.');}}
+        if(wantedPull){
+          let remote;
+          try{
+            remote=await resolveNativeSyncValue(window.KGGNativeSync.read());
+            if(remote?.kind==='kgg_sync_transport_error')throw new Error('Partnerdatei nicht lesbar');
+          }catch(readError){
+            const status=window.KGGNativeSync.status?.()||{};
+            if(!status.driveConfigured||status.transport!=='saf-document'||readError?.outcomeUnknown)throw readError;
+            if(nativeLocalPublishRequested)await publishNativeLibrary();
+            nativeExerciseSyncPullRequested=true;
+            nativeExerciseSyncRetry=Math.min(nativeExerciseSyncRetry+1,6);
+            setNativeExerciseSyncStatus('Partnerdatei nicht lesbar. Empfang wird erneut versucht. Bitte Partnerdatei und Zugriffsrechte prüfen.',true);
+            scheduleNativeExerciseSync(Math.min(30000,1000*Math.pow(2,nativeExerciseSyncRetry-1)));
+            return false;
+          }
+          result=await mergeNativeExerciseBankSyncTransportDocument(normalizeNativeLocalLibraryRead(remote));if(result&&((result.bank&&(result.bank.added||result.bank.updated))||(result.tombstones&&(result.tombstones.added||result.tombstones.removed))))nativeExerciseSyncDirty=true;}
+        if(nativeExerciseSyncDirty)await publishNativeLibrary();
         nativeExerciseSyncRetry=0;const status=typeof window.KGGNativeSync.status==='function'?window.KGGNativeSync.status()||{}:{};
         setNativeExerciseSyncStatus(status.transport==='saf-document'&&status.driveConfigured?'Bibliothek vom Speicheranbieter angenommen.':'Bibliothek lokal abgeglichen. Drive-Datei bei Bedarf einmal einrichten.',nativeExerciseSyncDirty);
         return result||true;
@@ -20410,8 +20489,10 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
     finally{if(nativeCockpitRefreshRunning===task)nativeCockpitRefreshRunning=null;}
   }
   async function pullNativeExerciseBankSync(reason){nativeExerciseSyncPullRequested=true;return runNativeExerciseBankSync();}
-  async function pushNativeExerciseBankSync(reason){nativeExerciseSyncDirty=true;return runNativeExerciseBankSync();}
-  function queueNativeExerciseBankSync(reason){if(nativeExerciseSyncApplying)return;nativeExerciseSyncDirty=true;try{localStorage.setItem(nativeExerciseSyncPendingKey,'1');}catch(err){}scheduleNativeExerciseSync(350);}
+  async function pushNativeExerciseBankSync(reason){nativeLocalPublishRequested=true;nativeExerciseSyncDirty=true;return runNativeExerciseBankSync();}
+  function queueNativeExerciseBankSync(reason){if(nativeExerciseSyncApplying)return;
+    if(reason==='exercise_bank_changed')nativeLocalPublishRequested=true;
+    nativeExerciseSyncDirty=true;try{localStorage.setItem(nativeExerciseSyncPendingKey,'1');}catch(err){}scheduleNativeExerciseSync(350);}
   function initNativeExerciseBankSync(){
     if(nativeExerciseSyncInitialized)return;nativeExerciseSyncInitialized=true;rememberNativeLibraryState();
     const activate=()=>{nativeExerciseSyncPullRequested=true;nativeExerciseSyncDirty=true;scheduleNativeExerciseSync(350);};
@@ -20421,6 +20502,51 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
     const poll=()=>{if(document.visibilityState!=='hidden'&&nativeExerciseSyncAvailable())refresh();nativeExerciseSyncPollTimer=setTimeout(poll,15000);};nativeExerciseSyncPollTimer=setTimeout(poll,15000);
   }
   window.KGGNativeExerciseSync={build:buildNativeExerciseBankSyncDocument,buildTransport:buildNativeExerciseBankSyncTransportDocument,merge:mergeNativeExerciseBankSyncDocument,mergeTransport:mergeNativeExerciseBankSyncTransportDocument,pull:pullNativeExerciseBankSync,refreshForCockpit:refreshCockpitExerciseBankFromDrive,push:pushNativeExerciseBankSync};
+  let activeI001Catalog=null;
+  window.KGGNativeExerciseSync.getActiveCatalog=()=>activeI001Catalog;
+  // The current SAF bridge has no independent authority for shared ACLs.
+  // Until a verified binding exists the catalog is available only in the lab.
+  window.KGGNativeExerciseSync.openCatalog=function(provider){
+    if(provider?.syntheticOnly!==true)throw new Error('catalog_provider_unverified');
+    const owner=provider.identity();
+    const catalog=window.KGGCreateExerciseCatalog(provider,{
+      open:openMediaDb,store:mediaStoreName,get:getEncryptedMediaBlob,
+      encrypt:encryptMediaBlob,digest:nativeSyncDigest,bank:()=>bank,
+      async decrypt(record){
+        const key=await crypto.subtle.importKey('raw',base64UrlToBytes(record.key),'AES-GCM',false,['decrypt']);
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64UrlToBytes(record.iv)},key,await record.blob.arrayBuffer());
+        return new Uint8Array(plain);
+      },
+      saved(planId,refs){
+        const persisted=JSON.parse(localStorage.getItem(storageKey)||'{}');
+        const entry=persisted.recent?.find(item=>item.id===planId);
+        return !!entry&&refs.every(ref=>entry.exercises.some(ex=>{
+          const rev=ex.catalogRevision||ex.syncRevision;
+          return (ex.sourceId||ex.bankId)===ref.exerciseId&&rev?.counter===ref.syncRevision.counter&&
+            rev.deviceId===ref.syncRevision.deviceId;
+        }));
+      }
+    });
+    const wrapped=Object.freeze({...catalog,
+      async addToPlan(hit){
+        const row=await catalog.getExercise(hit);
+        if(provider.identity()!==owner)throw new Error('identity_changed');
+        addExercise({name:row.displayName,sourceId:row.exerciseId,bankId:row.exerciseId,
+          numericId:row.numericId,sets:row.sets,unit:row.unit,catalogRevision:row.syncRevision,catalogOwner:owner});
+      },
+      async prepareCurrentPlan(){
+        const plan=getCurrentPlanForOutput('catalog_prepare');
+        const refs=plan.exercises.filter(ex=>ex.catalogRevision).map(ex=>{
+          if(ex.catalogOwner!==owner)throw new Error('identity_changed');
+          return {exerciseId:ex.sourceId,revision:ex.catalogRevision};
+        });
+        await catalog.preparePlanSave(plan.id,refs);
+        return plan.id;
+      }
+    });
+    activeI001Catalog=wrapped;
+    return wrapped;
+  };
   const syncPairDeviceIdKey='kgg_sync_pair_device_id_v1';
   const syncPairFallbackConfigKey='kgg_sync_pair_follow_config_v1';
   const syncPairRoomIdKey='kgg_sync_room_id_v1';
@@ -22208,7 +22334,14 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
   }
   function buildKggH3PayloadFromPlan(plan,exercises,patient,mediaMeta){
     const payload=buildKggH2PayloadFromPlan(plan,exercises,patient,mediaMeta);
-    payload.m={...(payload.m||{}),schema:'KGGH3'};
+    const rawPos=(exercises||[]).map(ex=>ex&&ex.planPositionId);
+    const seen=new Set();
+    const validPos=rawPos.length>0&&rawPos.every(id=>{
+      if(typeof id!=='string'||!/^[a-zA-Z0-9_.:-]{1,100}$/.test(id)||seen.has(id))return false;
+      seen.add(id);
+      return true;
+    });
+    payload.m={...(payload.m||{}),schema:'KGGH3',...(validPos?{posIds:rawPos}:{})};
     return payload;
   }
   function buildKggH3PayloadFromInternalPayload(payload){
@@ -22274,6 +22407,7 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
   function buildPatientShareFromCurrentPlan(planOverride,options){
     if(!planOverride)savePendingToBank('ui_make_patient_payload');
     const plan=planOverride||getCurrentPlanForOutput('ui_make_patient_payload');
+    if(!planOverride)save();
     const rawExercises=Array.isArray(plan.exercises)?plan.exercises:[];
     const exercises=rawExercises.map(buildPatientExercisePayload);
     const patient=plan.patient||state.patient||{};
@@ -30041,10 +30175,14 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
     var grid=board.querySelector(".kgg-tc-grid");if(!grid)return;
     var cards=Array.from(grid.querySelectorAll(".kgg-tc-card[data-tc-card]"));if(!cards.length)return;
     cards.forEach(function(card){bindExerciseTools(card,Number(card.dataset.tcCard));});
-    if(isPhone()){grid.classList.add("kgg-tce-mobile-grid");ensureMobileNavigation(cards);}else{grid.classList.remove("kgg-tce-mobile-grid");var nav=board.querySelector(".kgg-tce-mobile-nav");if(nav)nav.remove();cards.forEach(function(card){card.classList.remove("kgg-tce-active-card");});}
+    appliedPhone=isPhone();if(isPhone()){grid.classList.add("kgg-tce-mobile-grid");ensureMobileNavigation(cards);}else{grid.classList.remove("kgg-tce-mobile-grid");var nav=board.querySelector(".kgg-tce-mobile-nav");if(nav)nav.remove();cards.forEach(function(card){card.classList.remove("kgg-tce-active-card");});}
     }finally{enhancing=false;}
   }
-  function refresh(){if(board)window.setTimeout(enhance,0);}
+  // WebKit can report a stale width in the last resize event after rotating back to portrait
+  // and then shrinks without another event. Measure again shortly afterwards and re-run only
+  // when the phone/tablet decision actually changed.
+  var appliedPhone=null;function recheckLayout(){if(board&&appliedPhone!==null&&appliedPhone!==isPhone())enhance();}
+  function refresh(){if(!board)return;window.setTimeout(enhance,0);window.setTimeout(recheckLayout,160);window.setTimeout(recheckLayout,480);}
   function stopObserver(){if(observer){observer.disconnect();observer=null;}}
   function updateSlot(index,next,reason){
     if(!api||typeof api.updateSlot!=="function")return false;
@@ -30151,7 +30289,7 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
     root.querySelectorAll("[data-tce-close]").forEach(function(button){button.addEventListener("click",closeModal);});var save=edit.querySelector("[data-tce-save]");if(save)save.addEventListener("click",saveEdit);var addStageButton=edit.querySelector("[data-tce-add-stage]");if(addStageButton)addStageButton.addEventListener("click",addStage);edit.addEventListener("click",function(event){var t=event.target;if(t&&t.hasAttribute("data-tce-stage-up"))moveStage(Number(t.getAttribute("data-tce-stage-up")),-1);else if(t&&t.hasAttribute("data-tce-stage-down"))moveStage(Number(t.getAttribute("data-tce-stage-down")),1);else if(t&&t.hasAttribute("data-tce-stage-remove")){captureStageDraft();editState.exercise.progressionVariants.splice(Number(t.getAttribute("data-tce-stage-remove")),1);renderStages();}});
   }
   function patch(){
-    if(installed)return;api=window.KGGTherapyCockpit;if(!api||!root||!board)return;installed=true;installModals();root.addEventListener("click",handleCustomClick,true);document.addEventListener("click",interceptCockpitDelete,true);bindCockpitSwipeDelete();observer=new MutationObserver(function(){if(board.dataset.tceRendering==="1")return;enhance();});observer.observe(board,{childList:true,subtree:true});window.addEventListener("resize",refresh,{passive:true});enhance();
+    if(installed)return;api=window.KGGTherapyCockpit;if(!api||!root||!board)return;installed=true;installModals();root.addEventListener("click",handleCustomClick,true);document.addEventListener("click",interceptCockpitDelete,true);bindCockpitSwipeDelete();observer=new MutationObserver(function(){if(board.dataset.tceRendering==="1")return;enhance();});observer.observe(board,{childList:true,subtree:true});window.addEventListener("resize",refresh,{passive:true});if(window.visualViewport)window.visualViewport.addEventListener("resize",refresh,{passive:true});if(window.matchMedia){var phoneQuery=window.matchMedia("(max-width:759px)");if(phoneQuery.addEventListener)phoneQuery.addEventListener("change",refresh);else if(phoneQuery.addListener)phoneQuery.addListener(refresh);}enhance();
     api.selectSlot=function(index){if(!slot(index))return false;activeSlot=Number(index);refresh();return true;};
     window.KGG_PATCHES=window.KGG_PATCHES||{};window.KGG_PATCHES[PATCH_ID]={installed:true,version:1,dependsOn:"kgg-v091-plan-add-exercise-card",contract:"cockpit live plan editing and mobile active-slot navigation"};
   }
@@ -31262,6 +31400,8 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
     document.addEventListener("click",interceptNavigation,true);document.addEventListener("keydown",function(event){if((event.key==="Enter"||event.key===" ")&&event.target&&event.target.closest&&event.target.closest("#kggTherapyCockpitButton"))interceptNavigation(event);},true);
     document.addEventListener("click",interceptFinish,true);
     window.addEventListener("resize",scheduleSync,{passive:true});window.addEventListener("orientationchange",scheduleSync,{passive:true});
+    // v047 applies its final viewport/orientation state after 220ms; reconcile the dock once that settles.
+    window.addEventListener("orientationchange",function(){window.setTimeout(function(){if(typeof window.KGGTherapyCockpitEntryVisibilitySync==="function")window.KGGTherapyCockpitEntryVisibilitySync();else scheduleSync();},280);},{passive:true});
     finishButton=document.getElementById("finishBtn");if(finishButton&&window.MutationObserver)new MutationObserver(scheduleSync).observe(finishButton,{attributes:true,attributeFilter:["class"]});
     sync();window.KGG_PATCHES=window.KGG_PATCHES||{};
     window.KGG_PATCHES[PATCH_ID]={installed:true,version:1,dependsOn:"kgg-v101-cockpit-layout-feedback-polish",contract:"phone keeps the original cockpit and finish buttons in a fixed dock; a Cockpit-only camera control delegates to the existing scan button; view return uses api.close; reduced-motion users get no transition"};
@@ -31842,9 +31982,65 @@ body.kggCockpitOwnModal #kggTherapyCockpitRoot{z-index:2147482500!important;}
 (function(){
   "use strict";
   const PATCH_ID="kgg-v118-cockpit-scroll-position";
-  // Den kleinstmoeglichen Patch hier implementieren. Bestehende Hooks beibehalten.
-  window.KGG_PATCHES=window.KGG_PATCHES||{};
-  window.KGG_PATCHES[PATCH_ID]={installed:true};
+  var saved=Object.create(null),api=null,originalClose=null,observer=null,wasOpen=false;
+  function keyFor(card){var index=Number(card.dataset.tcCard),slot=api&&typeof api.getSlot==="function"?api.getSlot(index):null;return slot&&slot.planId?"plan:"+slot.planId:"slot:"+card.dataset.tcCard;}
+  function capture(){
+    var board=document.getElementById("kggTherapyCockpitBoard");if(!board)return;
+    board.querySelectorAll('.kgg-tc-card[data-tc-card]').forEach(function(card){
+      var scroller=card.querySelector(".kgg-tc-scroll");
+      if(scroller&&scroller.clientHeight>0)saved[keyFor(card)]=scroller.scrollTop;
+    });
+  }
+  function restore(){
+    if(!document.body||!document.body.classList.contains("kggTherapyCockpitOpen"))return;
+    var board=document.getElementById("kggTherapyCockpitBoard");if(!board)return;
+    board.querySelectorAll('.kgg-tc-card[data-tc-card]').forEach(function(card){
+      var scroller=card.querySelector(".kgg-tc-scroll"),value=saved[keyFor(card)];
+      if(scroller&&Number.isFinite(value))scroller.scrollTop=value;
+    });
+  }
+  function scheduleRestore(){requestAnimationFrame(function(){requestAnimationFrame(restore);});}
+  function install(){
+    api=window.KGGTherapyCockpit;
+    if(!api||typeof api.close!=="function"||!document.body){window.setTimeout(install,50);return;}
+    if(originalClose)return;
+    // Resize can rebuild the cards before close() can capture the old offsets.
+    var resizeTimer=0;
+    document.addEventListener("scroll",function(event){
+      var el=event.target;
+      if(resizeTimer||!el.classList||!el.classList.contains("kgg-tc-scroll")||!el.clientHeight)return;
+      var card=el.closest("#kggTherapyCockpitBoard .kgg-tc-card[data-tc-card]");
+      if(card)saved[keyFor(card)]=el.scrollTop;
+    },true);
+    function afterResize(){
+      clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(function(){resizeTimer=0;restore();},320);
+    }
+    window.addEventListener("resize",afterResize,{passive:true});
+    window.addEventListener("orientationchange",afterResize,{passive:true});
+    originalClose=api.close;
+    api.close=function(){capture();return originalClose.apply(this,arguments);};
+    document.addEventListener("click",function(event){
+      var target=event.target&&event.target.closest?event.target.closest('.kgg-tce-mobile-nav [data-tce-action="select"],.kgg-tce-mobile-nav [data-tce-action="previous"],.kgg-tce-mobile-nav [data-tce-action="next"]'):null;
+      if(target){capture();scheduleRestore();}
+    },true);
+    if(window.MutationObserver){
+      wasOpen=document.body.classList.contains("kggTherapyCockpitOpen");
+      observer=new MutationObserver(function(){
+        var isOpen=document.body.classList.contains("kggTherapyCockpitOpen");
+        if(isOpen&&!wasOpen)scheduleRestore();
+        wasOpen=isOpen;
+      });
+      observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+    }
+    document.addEventListener("click",function(event){
+      var target=event.target&&event.target.closest?event.target.closest('#kggTherapyCockpitRoot [data-tc-action="normal"]'):null;
+      if(target&&document.body.classList.contains("kggTherapyCockpitOpen"))capture();
+    },true);
+    window.KGG_PATCHES=window.KGG_PATCHES||{};
+    window.KGG_PATCHES[PATCH_ID]={installed:true,version:3,contract:"phone Cockpit card scroll positions survive hide/show and are restored after the Cockpit becomes visible"};
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
 })();
 </script>
 <!-- KGG PATCH END kgg-v118-cockpit-scroll-position -->
@@ -32451,6 +32647,1607 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
   }
 </style>
 <!-- KGG PATCH END kgg-v143-cockpit-live-camera -->
+<!-- KGG PATCH START kgg-v144-shared-catalog -->
+<!-- Gemeinsame Übungsbibliothek -->
+<script id="kgg-v144-shared-catalog">
+(function(){
+  'use strict';
+  const PATCH_ID="kgg-v144-shared-catalog";
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true};
+
+  // Provider is a trusted capability, never a UI filter. No fallback to a
+  // writable peer snapshot. Only the authenticated personal journal is writable.
+  const fail=code=>{throw new Error(code);};
+  const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(x);
+  const id=x=>validId(x)?x:fail('invalid_id');
+  const label=x=>typeof x==='string'&&x.trim()&&x.length<=180?x.trim():fail('invalid_label');
+  const revision=r=>Number.isSafeInteger(r?.counter)&&r.counter>=0?
+    {counter:r.counter,deviceId:id(r.deviceId)}:fail('invalid_revision');
+  const pin=r=>JSON.stringify([id(r.exerciseId),revision(r.syncRevision)]);
+  const field=(value,allowed)=>{
+    if(!value||typeof value!=='object'||Object.keys(value).some(k=>!allowed.includes(k)))fail('invalid_document');
+  };
+  function row(r){
+    field(r,['exerciseId','numericId','authorId','authorName','displayName','aliases','syncRevision','scope','mediaHash','mediaSize','deleted','sets','unit']);
+    if(r.deleted!==false||r.scope!=='shared'||!Number.isInteger(r.sets)||r.sets<1||r.sets>100)fail('invalid_document');
+    if(r.numericId!==undefined&&r.numericId!==null&&(!Number.isSafeInteger(r.numericId)||r.numericId<1))fail('invalid_numeric_id');
+    if(r.mediaHash!==null&&(!/^[a-f0-9]{64}$/.test(r.mediaHash)||!Number.isInteger(r.mediaSize)||r.mediaSize<1||r.mediaSize>2000000))fail('invalid_media');
+    if(!Array.isArray(r.aliases)||r.aliases.length>50)fail('invalid_document');
+    return {exerciseId:id(r.exerciseId),
+      ...(r.numericId!==undefined&&r.numericId!==null?{numericId:r.numericId}:{}),
+      syncRevision:revision(r.syncRevision),authorId:id(r.authorId),
+      authorName:label(r.authorName),displayName:label(r.displayName),aliases:r.aliases.map(label),
+      sets:r.sets,unit:label(r.unit),mediaHash:r.mediaHash,mediaSize:r.mediaHash?r.mediaSize:0};
+  }
+  function devicePrefix24(deviceId){
+    let h=2166136261;
+    const s=String(deviceId||'local');
+    for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+    return (h&0xffffff)||1;
+  }
+  function allocateNumericId(s,exerciseId,preferredNumericId,deviceId){
+    const exId=id(exerciseId);
+    s.numericMap=s.numericMap||{};
+    s.numericTombstones=s.numericTombstones||{};
+    s.numericCounter=Number.isSafeInteger(s.numericCounter)?s.numericCounter:0;
+    if(Object.prototype.hasOwnProperty.call(s.numericTombstones,exId))fail('exercise_id_tombstoned');
+    if(Object.prototype.hasOwnProperty.call(s.numericMap,exId)){
+      const cur=s.numericMap[exId];
+      if(preferredNumericId!==undefined&&preferredNumericId!==null&&preferredNumericId!==cur)fail('numeric_id_conflict');
+      return cur;
+    }
+    const usedByOther=num=>{
+      for(const [k,v] of Object.entries(s.numericMap))if(v===num&&k!==exId)return true;
+      for(const [k,v] of Object.entries(s.numericTombstones))if(v===num&&k!==exId)return true;
+      return false;
+    };
+    let num;
+    if(preferredNumericId!==undefined&&preferredNumericId!==null){
+      if(!Number.isSafeInteger(preferredNumericId)||preferredNumericId<1)fail('invalid_numeric_id');
+      if(usedByOther(preferredNumericId))fail('numeric_id_collision');
+      num=preferredNumericId;
+    }else{
+      const prefix=devicePrefix24(deviceId);
+      do{
+        s.numericCounter++;
+        num=prefix*1048576+s.numericCounter;
+      }while(!Number.isSafeInteger(num)||usedByOther(num));
+    }
+    s.numericMap[exId]=num;
+    return num;
+  }
+
+  window.KGGCreateExerciseCatalog=function(provider,local){
+    const owner=id(provider.identity());
+    const prefix='kgg:i001:1:'+owner+'/';
+    const stateKey=prefix+'personal';
+    const initial=()=>({id:stateKey,schema:1,excluded:[],owned:[],pending:[],jobs:[],numericMap:{},numericTombstones:{},numericCounter:0,lastSuccess:null,error:null});
+    function active(){if(provider.identity()!==owner)fail('identity_changed');}
+    // Same IndexedDB transaction for pinned revisions, verified media and
+    // pending personal links. No schema upgrade, no writes into the v65 bank.
+    async function transaction(change){
+      active();
+      const db=await local.open();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction(local.store,change?'readwrite':'readonly');
+        const store=tx.objectStore(local.store);
+        const req=store.get(stateKey);
+        let result,reason;
+        req.onsuccess=()=>{
+          try{
+            active();
+            const s=req.result||initial();
+            if(s.schema!==1)fail('unsupported_schema');
+            result=change?change(s,store):s;
+            if(change)store.put(s);
+          }catch(e){reason=e;tx.abort();}
+        };
+        tx.oncomplete=()=>resolve(result);
+        tx.onabort=()=>reject(reason||new Error('storage_failed'));
+      });
+    }
+    const online=()=>{active();return provider.online()===true;};
+    async function colleagues(){
+      if(!online())return [];
+      const list=await provider.list();
+      active();
+      const s=await transaction();
+      return list.filter(c=>c.visible===true&&c.id!==owner).map(c=>({
+        id:id(c.id),name:label(c.name),selected:!s.excluded.includes(c.id)
+      }));
+    }
+    async function include(key,value){
+      if(typeof value!=='boolean'||!(await colleagues()).some(c=>c.id===key))fail('forbidden');
+      return transaction(s=>{s.excluded=s.excluded.filter(x=>x!==key);if(!value)s.excluded.push(key);});
+    }
+    const result=(r,owned,allowed)=>({exerciseId:r.exerciseId,revision:r.syncRevision,displayName:r.displayName,
+      authorId:r.authorId,authorName:r.authorName,owned,offlineAvailable:owned,
+      mediaState:!r.mediaHash?'none':owned?'cached':'remote',adoptionAllowed:allowed});
+    async function search(query){
+      const q=String(query).trim().toLocaleLowerCase('de');
+      const s=await transaction(),hits=new Map();
+      const matches=r=>[r.displayName,...r.aliases].some(v=>v.toLocaleLowerCase('de').includes(q));
+      const own=new Set(s.owned.map(r=>r.exerciseId));
+      // Existing local bank can include D3 peers. Only trust explicit ownership.
+      const mine=new Set(provider.ownIds().map(id));
+      for(const ex of local.bank()){
+        if(!mine.has(ex.id)||own.has(ex.id))continue;
+        own.add(ex.id);
+        const r={exerciseId:ex.id,syncRevision:ex.syncRevision,displayName:ex.name,
+          authorId:owner,authorName:provider.name(),aliases:[String(ex.aliases||'')]};
+        if(matches(r))hits.set(ex.id,{...result(r,true,false),mediaState:ex.media?.length?'local-bank':'none',
+          offlineAvailable:!ex.media?.length});
+      }
+      for(const r of s.owned)if(matches(r))hits.set(r.exerciseId,result(r,true,false));
+      if(online()){
+        const enabled=(await colleagues()).filter(c=>c.selected).map(c=>c.id);
+        const found=await provider.search(q,enabled);
+        if(!online())fail('offline');
+        for(const entry of found){
+          if(entry.visible!==true||!enabled.includes(entry.item?.authorId))continue;
+          const r=row(entry.item);
+          if(own.has(r.exerciseId)||!matches(r))continue;
+          if(hits.has(r.exerciseId))fail('conflict');
+          hits.set(r.exerciseId,result(r,false,entry.fetch===true&&entry.adopt===true));
+        }
+      }
+      active();
+      return [...hits.values()].sort((a,b)=>Number(b.owned)-Number(a.owned)||
+        a.displayName.localeCompare(b.displayName,'de')||a.exerciseId.localeCompare(b.exerciseId,'de'));
+    }
+    const mediaKey=h=>prefix+'image/'+h;
+    async function readMedia(exerciseId){
+      const r=(await transaction()).owned.find(x=>x.exerciseId===exerciseId);
+      if(!r)fail('forbidden');
+      if(!r.mediaHash)return null;
+      const record=await local.get(mediaKey(r.mediaHash));
+      if(!record)fail('missing_media');
+      const bytes=await local.decrypt(record);
+      if(bytes.length!==r.mediaSize||await local.digest(bytes)!==r.mediaHash)fail('invalid_media');
+      active();return bytes;
+    }
+    async function resolve(ref,requireAdoption=true){
+      active();const access=await provider.get(structuredClone(ref));active();
+      if(access?.visible!==true||access.fetch!==true||(requireAdoption&&access.adopt!==true))fail('forbidden');
+      const r=row(access.item);
+      if(pin(r)!==pin(ref))fail('conflict');
+      return r;
+    }
+    async function getExercise(hit){
+      const ref={exerciseId:id(hit.exerciseId),syncRevision:revision(hit.revision)};
+      const cached=(await transaction()).owned.find(r=>r.exerciseId===ref.exerciseId);
+      if(cached){
+        if(pin(cached)!==pin(ref))fail('conflict');
+        return cached;
+      }
+      if(!online())fail('offline');
+      return resolve(ref,false);
+    }
+    // Called after the plan owner has durably saved. Only local opaque IDs
+    // and revisions enter recovery. The provider never receives a plan ID.
+    async function adopt(planId){
+      const job=(await transaction()).jobs.find(j=>j.planId===planId);
+      if(!job)return {status:'unchanged'};
+      if(!local.saved(planId,job.refs))return {status:'not_saved'};
+      const rows=[],images=new Map();
+      for(const ref of job.refs){
+        if(!online())return {status:'offline'};
+        const r=await resolve(ref);
+        if(r.mediaHash&&!images.has(r.mediaHash)){
+          const data=await provider.media({...ref,syncRevision:{...ref.syncRevision}});
+          if(!data)fail('missing_media');
+          if(!(data instanceof Uint8Array)||data.length!==r.mediaSize||await local.digest(data)!==r.mediaHash)fail('invalid_media');
+          images.set(r.mediaHash,await local.encrypt(new Blob([data])));
+        }
+        rows.push(r);
+      }
+      for(const r of rows){
+        const fresh=await resolve({exerciseId:r.exerciseId,syncRevision:r.syncRevision});
+        if(JSON.stringify(fresh)!==JSON.stringify(r))fail('conflict');
+      }
+      if(!online())return {status:'offline'};
+      if(!local.saved(planId,job.refs))return {status:'not_saved'};
+      return transaction((s,store)=>{
+        if(!s.jobs.some(j=>j.planId===planId&&JSON.stringify(j.refs)===JSON.stringify(job.refs)))return {status:'unchanged'};
+        let added=0;
+        for(const r of rows){
+          const old=s.owned.find(x=>x.exerciseId===r.exerciseId);
+          if(old){if(JSON.stringify(old)!==JSON.stringify(r))fail('conflict');continue;}
+          const num=allocateNumericId(s,r.exerciseId,r.numericId,r.syncRevision.deviceId);
+          s.owned.push({...r,numericId:num});added++;
+          s.pending.push({exerciseId:r.exerciseId,syncRevision:r.syncRevision,attempt:0,next:0});
+        }
+        for(const [h,record] of images)store.put({...record,id:mediaKey(h)});
+        s.jobs=s.jobs.filter(j=>j.planId!==planId);
+        return {status:added?'adopted':'unchanged',added};
+      });
+    }
+    async function prepare(planId,refs){
+      id(planId);
+      const unique=new Map();
+      for(const x of refs){
+        const ref={exerciseId:id(x.exerciseId),syncRevision:revision(x.revision)};
+        const old=unique.get(ref.exerciseId);
+        if(old&&pin(old)!==pin(ref))fail('conflict');
+        unique.set(ref.exerciseId,ref);
+      }
+      const list=[...unique.values()];
+      await transaction(s=>{
+        const old=s.jobs.find(j=>j.planId===planId);
+
+        const missing=list.filter(ref=>{
+          const stored=s.owned.find(r=>r.exerciseId===ref.exerciseId);
+          if(stored&&pin(stored)!==pin(ref))fail('conflict');
+          return !stored;
+        });
+        if(old&&JSON.stringify(old.refs)!==JSON.stringify(missing))fail('conflict');
+        if(missing.length&&!old){
+          if(local.saved(planId,missing))fail('stale_receipt');
+          s.jobs.push({planId,refs:missing});
+        }
+      });
+    }
+    async function flush(){
+      if(!online())return;
+      for(const job of (await transaction()).jobs){
+        try{await adopt(job.planId);}catch(err){
+          await transaction(s=>{s.error='recovery_pending';});
+        }
+      }
+      for(const p of (await transaction()).pending){
+        const wait=p.next-Date.now();
+        if(!online()||(wait>0&&wait<=300000))continue;
+        const link={exerciseId:p.exerciseId,syncRevision:revision(p.syncRevision)};
+        let ok=false;
+        try{ok=await provider.link(link)===true;}catch(_){}
+        await transaction(s=>{
+          const i=s.pending.findIndex(x=>pin(x)===pin(p));
+          if(i<0)return;
+          if(ok){s.pending.splice(i,1);s.lastSuccess=Date.now();if(!s.pending.length&&!s.jobs.length)s.error=null;}
+          else{
+            const entry=s.pending[i];entry.attempt++;
+            entry.next=Date.now()+Math.min(300000,1000*2**Math.min(9,entry.attempt));
+            s.error='upload_pending';
+          }
+        });
+        if(!ok)break;
+      }
+    }
+    async function exportFormatBCatalog(){
+      const base=await transaction();
+      const ownIds=new Set(provider.ownIds().map(id));
+      const missing=[];
+      for(const ex of local.bank()){
+        if(!ownIds.has(ex.id))continue;
+        if(!base.numericMap||!Object.prototype.hasOwnProperty.call(base.numericMap,ex.id))missing.push(ex);
+      }
+      for(const r of base.owned){
+        if(!r.numericId||!base.numericMap||!Object.prototype.hasOwnProperty.call(base.numericMap,r.exerciseId))missing.push(r);
+      }
+      const s=missing.length?await transaction(st=>{
+        for(const ex of local.bank()){
+          if(!ownIds.has(ex.id))continue;
+          const dev=ex.syncRevision?.deviceId||owner;
+          allocateNumericId(st,ex.id,ex.numericId||null,dev);
+        }
+        for(const r of st.owned){
+          r.numericId=allocateNumericId(st,r.exerciseId,r.numericId||null,r.syncRevision?.deviceId||owner);
+        }
+        return st;
+      }):base;
+      const out=new Map();
+      for(const ex of local.bank()){
+        if(!ownIds.has(ex.id))continue;
+        const num=s.numericMap[ex.id];
+        if(!num)continue;
+        out.set(ex.id,{
+          exerciseId:ex.id,
+          numericId:num,
+          syncRevision:revision(ex.syncRevision||{counter:0,deviceId:owner}),
+          displayName:label(ex.name),
+          sets:Number.isInteger(ex.sets)?ex.sets:3,
+          unit:String(ex.metricUnit||ex.unit||'Wdh').slice(0,24),
+          loadUnit:String(ex.loadUnit||ex.weightUnit||'kg').slice(0,24),
+          metricUnit:String(ex.metricUnit||ex.unit||'Wdh').slice(0,24),
+          measure:ex.measure==='zeit'?'zeit':'wdh',
+          side:ex.side==='LR'?'LR':'BI',
+          mediaHash:null,mediaSize:0,authorId:owner
+        });
+      }
+      for(const r of s.owned){
+        const num=r.numericId||s.numericMap[r.exerciseId];
+        if(!num)continue;
+        out.set(r.exerciseId,{
+          exerciseId:r.exerciseId,
+          numericId:num,
+          syncRevision:r.syncRevision,
+          displayName:r.displayName,
+          sets:r.sets,
+          unit:r.unit,
+          loadUnit:'kg',
+          metricUnit:r.unit,
+          measure:r.unit==='Zeit'?'zeit':'wdh',
+          side:'BI',
+          mediaHash:r.mediaHash||null,
+          mediaSize:r.mediaSize||0,
+          authorId:r.authorId
+        });
+      }
+      return [...out.values()];
+    }
+    async function refreshForCockpit(){
+      if(!online())return false;
+      const enabled=(await colleagues()).filter(c=>c.selected).map(c=>c.id);
+      const found=await provider.search('',enabled);
+      if(!online())return false;
+      const valid=[];
+      for(const entry of found){
+        if(entry.visible!==true||entry.fetch!==true||!enabled.includes(entry.item?.authorId))continue;
+        valid.push(row(entry.item));
+      }
+      if(!valid.length)return true;
+      await transaction(s=>{
+        for(const r of valid){
+          const num=allocateNumericId(s,r.exerciseId,r.numericId||null,r.syncRevision.deviceId);
+          const idx=s.owned.findIndex(x=>x.exerciseId===r.exerciseId);
+          const next={...r,numericId:num};
+          if(idx>=0)s.owned[idx]=next;
+          else s.owned.push(next);
+        }
+      });
+      return true;
+    }
+    return Object.freeze({searchExercises:search,listEligibleColleagues:colleagues,setColleagueIncluded:include,
+      preparePlanSave:prepare,cancelPlanSave:planId=>transaction(s=>{s.jobs=s.jobs.filter(j=>j.planId!==planId);}),
+      adoptOnPlanSaved:adopt,getExercise,readMedia,flush,
+      isOnline:online,exportFormatBCatalog,refreshForCockpit,
+      assignNumericId:(exerciseId,preferredNumericId,deviceId)=>transaction(s=>allocateNumericId(s,exerciseId,preferredNumericId,deviceId||owner)),
+      tombstoneNumericId:exerciseId=>transaction(s=>{
+        const exId=id(exerciseId);
+        s.numericMap=s.numericMap||{};
+        s.numericTombstones=s.numericTombstones||{};
+        if(Object.prototype.hasOwnProperty.call(s.numericTombstones,exId))return s.numericTombstones[exId];
+        const cur=s.numericMap[exId];
+        if(cur===undefined)fail('missing_entry');
+        delete s.numericMap[exId];
+        s.numericTombstones[exId]=cur;
+        return cur;
+      }),
+      getNumericRegistry:async()=>{const s=await transaction();return {entries:{...(s.numericMap||{})},tombstones:{...(s.numericTombstones||{})},nextCounter:s.numericCounter||0};},
+      getOwned:async key=>(await transaction()).owned.find(r=>r.exerciseId===key)||null,
+      getSyncStatus:async()=>{const s=await transaction();return {pending:s.pending.length,recovery:s.jobs.length,error:s.error,lastSuccess:s.lastSuccess};}
+    });
+  };
+})();
+</script>
+<!-- KGG PATCH END kgg-v144-shared-catalog -->
+<!-- KGG PATCH START kgg-v145-cockpit-format-b -->
+<!-- Cockpit Format B: modularer Codec, persistente numerische IDs, Planpositions-ID und ausgewählte Basisprüfung -->
+<script id="kgg-v145-cockpit-format-b">
+(function(){
+  "use strict";
+  const PATCH_ID="kgg-v145-cockpit-format-b";
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true,version:1,format:"B"};
+
+  const PREFIX="KGGB1:z";
+  const FORMAT_VERSION=1;
+  const MAX_CODE_CHARS=30000;
+  const MAX_PAYLOAD_BYTES=100000;
+  const MAX_EXERCISES=40;
+  const MAX_SETS=16;
+  const VALID_ID_RE=/^[a-zA-Z0-9_.:-]{1,100}$/;
+  const VALID_DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+  const VALID_VALUE_RE=/^(?:\d{1,6}(?:\.\d{1,2})?|\.\d{1,2})$/;
+  const SIDES=["BI","LR","L","R"];
+  const SET_STATES=["empty","performed","skipped","confirmed"];
+  const OVERRIDE_FIELDS=[
+    "name","nameDe","nameEn","loadUnit","metricUnit","unit","weightUnit",
+    "measure","startLoad","startMetric","videoUrl","videoLabel","media",
+    "progressionGroupId","progressionVariants","activeProgressionId","extraSets"
+  ];
+  const MANUAL_FIELDS=[...OVERRIDE_FIELDS,"sets","side"];
+
+  function fail(code,message){
+    const err=new Error(message||code);
+    err.code=code;
+    return err;
+  }
+
+  function utf8Encode(str){
+    return new TextEncoder().encode(String(str));
+  }
+
+  function utf8Decode(bytes){
+    return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  }
+
+  function b64UrlEncode(bytes){
+    let bin="";
+    for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+    return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+  }
+
+  function b64UrlDecode(text){
+    const s=String(text||"");
+    if(!/^[A-Za-z0-9_-]+$/.test(s)||s.length%4===1)throw fail("invalid_base64");
+    let padded=s.replace(/-/g,"+").replace(/_/g,"/");
+    while(padded.length%4)padded+="=";
+    let bin;
+    try{bin=atob(padded);}catch(_){throw fail("invalid_base64");}
+    const out=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+    return out;
+  }
+
+  async function sha256Async(bytes){
+    if(typeof crypto==="undefined"||!crypto.subtle)throw fail("sha256_unavailable");
+    return new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+  }
+
+  function bytesEqual(a,b){
+    if(!a||!b||a.length!==b.length)return false;
+    let diff=0;
+    for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
+    return diff===0;
+  }
+
+  function canonicalize(value){
+    if(Array.isArray(value))return value.map(canonicalize);
+    if(value&&typeof value==="object"){
+      const out={};
+      for(const k of Object.keys(value).sort()){
+        if(value[k]!==undefined)out[k]=canonicalize(value[k]);
+      }
+      return out;
+    }
+    return value;
+  }
+
+  class BW{
+    constructor(){this.bytes=[];this.acc=0;this.bits=0;}
+    put(val,width){
+      for(let i=width-1;i>=0;i--){
+        this.acc=(this.acc<<1)|((val>>>i)&1);
+        this.bits++;
+        if(this.bits===8){this.bytes.push(this.acc&0xff);this.acc=0;this.bits=0;}
+      }
+    }
+    u(n){
+      if(!Number.isSafeInteger(n)||n<0)throw fail("invalid_uint");
+      let v=n;
+      while(v>=0x80){this.put((v&0x7f)|0x80,8);v=Math.floor(v/128);}
+      this.put(v&0x7f,8);
+    }
+    str(s){
+      const b=utf8Encode(s);
+      this.u(b.length);
+      this.raw(b);
+    }
+    raw(bytes){
+      for(let i=0;i<bytes.length;i++)this.put(bytes[i],8);
+    }
+    finish(){
+      if(this.bits>0)this.put(0,8-this.bits);
+      return new Uint8Array(this.bytes);
+    }
+  }
+
+  class BR{
+    constructor(buf){this.buf=buf;this.pos=0;this.acc=0;this.bits=0;}
+    get(width){
+      let val=0;
+      for(let i=0;i<width;i++){
+        if(this.bits===0){
+          if(this.pos>=this.buf.length)throw fail("unexpected_eof");
+          this.acc=this.buf[this.pos++];
+          this.bits=8;
+        }
+        val=(val<<1)|((this.acc>>>(--this.bits))&1);
+      }
+      return val>>>0;
+    }
+    u(){
+      let res=0,shift=1;
+      for(let i=0;i<8;i++){
+        const b=this.get(8);
+        res+=(b&0x7f)*shift;
+        if(!(b&0x80)){
+          if(!Number.isSafeInteger(res))throw fail("uint_overflow");
+          return res;
+        }
+        shift*=128;
+      }
+      throw fail("uint_overflow");
+    }
+    raw(len){
+      if(!Number.isSafeInteger(len)||len<0||len>MAX_PAYLOAD_BYTES)throw fail("invalid_length");
+      const out=new Uint8Array(len);
+      for(let i=0;i<len;i++)out[i]=this.get(8);
+      return out;
+    }
+    str(){
+      const len=this.u();
+      return utf8Decode(this.raw(len));
+    }
+    end(){
+      if(this.bits>0){
+        const rem=this.get(this.bits);
+        if(rem!==0)throw fail("trailing_bits");
+      }
+      if(this.pos!==this.buf.length)throw fail("trailing_bytes");
+    }
+  }
+
+  function validateId(value,code){
+    const s=String(value??"").trim();
+    if(!VALID_ID_RE.test(s))throw fail(code||"invalid_id");
+    return s;
+  }
+
+  function validateRevision(rev){
+    if(!rev||typeof rev!=="object"||!Number.isSafeInteger(rev.counter)||rev.counter<0){
+      throw fail("invalid_revision");
+    }
+    return {counter:rev.counter,deviceId:validateId(rev.deviceId,"invalid_revision")};
+  }
+
+  function cleanValue(value){
+    if(value===null||value===undefined||value==="")return "";
+    if(typeof value==="number"){
+      if(!Number.isFinite(value)||value<0)throw fail("value_out_of_range");
+      const s=String(value);
+      if(!VALID_VALUE_RE.test(s))throw fail("value_out_of_range");
+      return s;
+    }
+    const text=String(value).trim().replace(",",".");
+    if(text==="")return "";
+    if(text.length>12||!VALID_VALUE_RE.test(text))throw fail("value_out_of_range");
+    return text;
+  }
+
+  function cleanPain(value){
+    if(value===null||value===undefined||value==="")return null;
+    if(typeof value==="boolean")throw fail("invalid_pain");
+    const n=Number(value);
+    if(!Number.isInteger(n)||n<0||n>10)throw fail("invalid_pain");
+    return n;
+  }
+
+  function cleanSetState(value,pair){
+    if(value===undefined||value===null){
+      return (pair[0]===""&&pair[1]==="")?"empty":"performed";
+    }
+    if(!SET_STATES.includes(value))throw fail("invalid_set_state");
+    return value;
+  }
+
+  function createNumericIdRegistry(snapshot){
+    const byExercise=new Map();
+    const byNumeric=new Map();
+    const tombstones=new Map();
+    let nextId=1;
+
+    function reserveNumeric(num,exId){
+      if(!Number.isSafeInteger(num)||num<1)throw fail("invalid_numeric_id");
+      const existing=byNumeric.get(num);
+      if(existing!==undefined&&existing!==exId)throw fail("numeric_id_collision");
+      for(const [tId,tNum] of tombstones){
+        if(tNum===num&&tId!==exId)throw fail("numeric_id_collision");
+      }
+      byNumeric.set(num,exId);
+      if(num>=nextId)nextId=num+1;
+    }
+
+    if(snapshot&&typeof snapshot==="object"){
+      if(snapshot.tombstones&&typeof snapshot.tombstones==="object"){
+        for(const [k,v] of Object.entries(snapshot.tombstones)){
+          const exId=validateId(k);
+          if(!Number.isSafeInteger(v)||v<1)throw fail("invalid_numeric_id");
+          tombstones.set(exId,v);
+          if(v>=nextId)nextId=v+1;
+        }
+      }
+      if(snapshot.entries&&typeof snapshot.entries==="object"){
+        for(const [k,v] of Object.entries(snapshot.entries)){
+          const exId=validateId(k);
+          if(tombstones.has(exId))throw fail("exercise_id_tombstoned");
+          reserveNumeric(v,exId);
+          byExercise.set(exId,v);
+        }
+      }
+      if(Number.isSafeInteger(snapshot.nextId)&&snapshot.nextId>nextId)nextId=snapshot.nextId;
+    }
+
+    function assign(exerciseId,preferredNumericId){
+      const exId=validateId(exerciseId);
+      if(tombstones.has(exId))throw fail("exercise_id_tombstoned");
+      const existing=byExercise.get(exId);
+      if(existing!==undefined){
+        if(preferredNumericId!==undefined&&preferredNumericId!==null&&preferredNumericId!==existing){
+          throw fail("numeric_id_conflict");
+        }
+        return existing;
+      }
+      let num;
+      if(preferredNumericId!==undefined&&preferredNumericId!==null){
+        num=preferredNumericId;
+        reserveNumeric(num,exId);
+      }else{
+        while(byNumeric.has(num=nextId)||[...tombstones.values()].includes(num))nextId++;
+        reserveNumeric(num,exId);
+      }
+      byExercise.set(exId,num);
+      return num;
+    }
+
+    function tombstone(exerciseId){
+      const exId=validateId(exerciseId);
+      if(tombstones.has(exId))return tombstones.get(exId);
+      const num=byExercise.get(exId);
+      if(num===undefined)throw fail("missing_entry");
+      byExercise.delete(exId);
+      byNumeric.delete(num);
+      tombstones.set(exId,num);
+      return num;
+    }
+
+    function migrate(entries){
+      if(!Array.isArray(entries))throw fail("invalid_catalog");
+      const seen=new Set();
+      for(const item of entries){
+        const exId=validateId(item?.exerciseId||item?.id);
+        if(seen.has(exId))throw fail("duplicate_catalog_id");
+        seen.add(exId);
+        if(item.deleted===true){
+          if(byExercise.has(exId))tombstone(exId);
+          else if(item.numericId!==undefined&&!tombstones.has(exId)){
+            if(!Number.isSafeInteger(item.numericId)||item.numericId<1)throw fail("invalid_numeric_id");
+            for(const [k,v] of byExercise)if(v===item.numericId&&k!==exId)throw fail("numeric_id_collision");
+            tombstones.set(exId,item.numericId);
+            if(item.numericId>=nextId)nextId=item.numericId+1;
+          }
+          continue;
+        }
+        if(item.numericId!==undefined&&item.numericId!==null)assign(exId,item.numericId);
+      }
+      for(const item of entries){
+        if(item.deleted===true)continue;
+        const exId=validateId(item?.exerciseId||item?.id);
+        if(!byExercise.has(exId))assign(exId);
+      }
+      return exportState();
+    }
+
+    function resolveByExerciseId(exerciseId){
+      const exId=validateId(exerciseId);
+      if(tombstones.has(exId))throw fail("exercise_id_tombstoned");
+      const num=byExercise.get(exId);
+      if(num===undefined)throw fail("missing_entry");
+      return num;
+    }
+
+    function resolveByNumericId(num){
+      if(!Number.isSafeInteger(num)||num<1)throw fail("invalid_numeric_id");
+      const exId=byNumeric.get(num);
+      if(exId===undefined)throw fail("missing_entry");
+      return exId;
+    }
+
+    function exportState(){
+      return {
+        entries:Object.fromEntries([...byExercise.entries()].sort((a,b)=>a[0].localeCompare(b[0]))),
+        tombstones:Object.fromEntries([...tombstones.entries()].sort((a,b)=>a[0].localeCompare(b[0]))),
+        nextId
+      };
+    }
+
+    return Object.freeze({assign,tombstone,migrate,resolveByExerciseId,resolveByNumericId,exportState});
+  }
+
+  function normalizeCatalogEntry(item){
+    if(!item||typeof item!=="object")throw fail("invalid_catalog_entry");
+    if(item.deleted===true)throw fail("entry_deleted");
+    const exerciseId=validateId(item.exerciseId||item.id);
+    const displayName=String(item.displayName||item.name||"").trim();
+    if(!displayName||displayName.length>180)throw fail("invalid_catalog_entry");
+    const syncRevision=validateRevision(item.syncRevision||item.revision);
+    const numericId=item.numericId!==undefined&&item.numericId!==null?item.numericId:null;
+    if(numericId!==null&&(!Number.isSafeInteger(numericId)||numericId<1))throw fail("invalid_numeric_id");
+    const sets=Number(item.sets??3);
+    if(!Number.isInteger(sets)||sets<1||sets>MAX_SETS)throw fail("invalid_catalog_entry");
+    return {
+      exerciseId,numericId,syncRevision,displayName,sets,
+      unit:String(item.unit||item.metricUnit||"Wdh").trim().slice(0,24),
+      loadUnit:String(item.loadUnit||item.weightUnit||"kg").trim().slice(0,24),
+      metricUnit:String(item.metricUnit||item.unit||"Wdh").trim().slice(0,24),
+      measure:item.measure==="zeit"?"zeit":"wdh",
+      side:SIDES.includes(item.side)?item.side:"BI",
+      mediaHash:item.mediaHash??null,
+      mediaSize:Number(item.mediaSize||0),
+      authorId:item.authorId?validateId(item.authorId):null,
+      progressionGroupId:String(item.progressionGroupId||""),
+      progressionVariants:Array.isArray(item.progressionVariants)?item.progressionVariants:[],
+      activeProgressionId:String(item.activeProgressionId||"")
+    };
+  }
+
+  function indexCatalog(catalogEntries){
+    if(!Array.isArray(catalogEntries))throw fail("invalid_catalog");
+    const byExercise=new Map();
+    const byNumeric=new Map();
+    for(const raw of catalogEntries){
+      if(raw&&raw.deleted===true)continue;
+      const entry=normalizeCatalogEntry(raw);
+      if(byExercise.has(entry.exerciseId))throw fail("duplicate_catalog_id");
+      byExercise.set(entry.exerciseId,entry);
+      if(entry.numericId!==null){
+        if(byNumeric.has(entry.numericId))throw fail("numeric_id_collision");
+        byNumeric.set(entry.numericId,entry);
+      }
+    }
+    return {byExercise,byNumeric};
+  }
+
+  function basisProjection(entry){
+    return canonicalize({
+      exerciseId:entry.exerciseId,
+      numericId:entry.numericId,
+      syncRevision:entry.syncRevision,
+      displayName:entry.displayName,
+      sets:entry.sets,
+      unit:entry.unit,
+      loadUnit:entry.loadUnit,
+      metricUnit:entry.metricUnit,
+      measure:entry.measure,
+      side:entry.side,
+      mediaHash:entry.mediaHash,
+      mediaSize:entry.mediaSize,
+      authorId:entry.authorId,
+      progressionGroupId:entry.progressionGroupId,
+      progressionVariants:entry.progressionVariants,
+      activeProgressionId:entry.activeProgressionId
+    });
+  }
+
+  async function computeSelectedBasisAsync(selectedEntries){
+    const canonical=canonicalize(["KGG-FormatB-selected-v1",selectedEntries.map(basisProjection)]);
+    const digest=await sha256Async(utf8Encode(JSON.stringify(canonical)));
+    return digest.subarray(0,16);
+  }
+
+  function defaultValForField(field,cat){
+    if(field==="name")return cat.name||cat.displayName||"";
+    if(field==="weightUnit")return cat.weightUnit||cat.loadUnit||"kg";
+    if(field==="unit")return cat.unit||cat.metricUnit||"Wdh";
+    if(field==="videoLabel")return cat.videoLabel||"Video öffnen";
+    if(field==="media"||field==="progressionVariants")return Array.isArray(cat[field])?cat[field]:[];
+    if(field==="extraSets")return 0;
+    return cat[field]!==undefined?cat[field]:"";
+  }
+
+  function extractOverrides(ex,catalogEntry){
+    const diff={};
+    for(const field of OVERRIDE_FIELDS){
+      if(ex[field]!==undefined){
+        const baseVal=defaultValForField(field,catalogEntry);
+        if(JSON.stringify(canonicalize(ex[field]))!==JSON.stringify(canonicalize(baseVal))){
+          diff[field]=ex[field];
+        }
+      }
+    }
+    return diff;
+  }
+
+  function normalizeExerciseForEncode(ex,index,posIndex,mode){
+    if(!ex||typeof ex!=="object")throw fail("invalid_exercise");
+    let catalogEntry=null;
+    if(ex.exerciseId||ex.bankId||ex.sourceId){
+      const id=validateId(ex.exerciseId||ex.bankId||ex.sourceId);
+      catalogEntry=index.byExercise.get(id)||null;
+    }else if(Number.isSafeInteger(ex.numericId)){
+      catalogEntry=index.byNumeric.get(ex.numericId)||null;
+    }
+    if(!catalogEntry)throw fail("missing_entry");
+    if(mode==="numeric"&&catalogEntry.numericId===null)throw fail("missing_numeric_id");
+
+    const planPositionId=validateId(ex.planPositionId||("pos_"+posIndex),"invalid_plan_position_id");
+    const sets=Number(ex.sets??catalogEntry.sets);
+    if(!Number.isInteger(sets)||sets<1||sets>MAX_SETS)throw fail("sets_invalid");
+    const side=SIDES.includes(ex.side)?ex.side:catalogEntry.side;
+
+    const prevRaw=Array.isArray(ex.previous)?ex.previous:Array.from({length:sets},()=>["",""]);
+    const todayRaw=Array.isArray(ex.today)?ex.today:Array.from({length:sets},()=>["",""]);
+    if(prevRaw.length!==sets||todayRaw.length!==sets)throw fail("set_structure_invalid");
+
+    const previous=prevRaw.map(p=>{
+      if(!Array.isArray(p)||p.length!==2)throw fail("values_invalid");
+      return [cleanValue(p[0]),cleanValue(p[1])];
+    });
+    const today=todayRaw.map(p=>{
+      if(!Array.isArray(p)||p.length!==2)throw fail("values_invalid");
+      return [cleanValue(p[0]),cleanValue(p[1])];
+    });
+
+    const setStates=Array.from({length:sets},(_,i)=>cleanSetState(ex.setStates?.[i],today[i]));
+    const pain=cleanPain(ex.pain);
+    let setPain=null;
+    if(Array.isArray(ex.setPain)){
+      if(ex.setPain.length!==sets)throw fail("set_structure_invalid");
+      setPain=ex.setPain.map(cleanPain);
+    }
+
+    const manual=Array.from({length:sets},(_,i)=>[Boolean(ex.manual?.[i]?.[0]),Boolean(ex.manual?.[i]?.[1])]);
+    const manualFields=Array.isArray(ex.manualFields)?ex.manualFields.filter(f=>MANUAL_FIELDS.includes(f)):[];
+    if(Array.isArray(ex.manualFields)&&manualFields.length!==ex.manualFields.length)throw fail("manual_fields_invalid");
+
+    const sideValues=ex.sideValues&&typeof ex.sideValues==="object"?{
+      L:Array.isArray(ex.sideValues.L)?ex.sideValues.L.map(p=>[cleanValue(p[0]),cleanValue(p[1])]):null,
+      R:Array.isArray(ex.sideValues.R)?ex.sideValues.R.map(p=>[cleanValue(p[0]),cleanValue(p[1])]):null
+    }:null;
+
+    return {
+      catalogEntry,planPositionId,sets,side,previous,today,setStates,pain,setPain,
+      manual,manualFields,sideValues,overrides:extractOverrides(ex,catalogEntry)
+    };
+  }
+
+  function encodeCore(plan,catalogEntries,options,basisDigest){
+    if(!window.fflate||typeof window.fflate.deflateSync!=="function")throw fail("compression_unavailable");
+    const mode=(options&&options.mode)==="string"?"string":"numeric";
+    const items=plan?.exercises;
+    if(!Array.isArray(items)||items.length<1||items.length>MAX_EXERCISES)throw fail("exercise_count_invalid");
+
+    const index=indexCatalog(catalogEntries);
+    const seenPos=new Set();
+    const rows=items.map((ex,idx)=>{
+      const row=normalizeExerciseForEncode(ex,index,idx,mode);
+      if(seenPos.has(row.planPositionId))throw fail("duplicate_plan_position_id");
+      seenPos.add(row.planPositionId);
+      return row;
+    });
+
+    const planId=String(plan.planId||plan.id||"").trim();
+    if(planId.length>100)throw fail("plan_id_invalid");
+    const date=String(plan.date||"").slice(0,10);
+    if(!VALID_DATE_RE.test(date))throw fail("date_invalid");
+    const notes=String(plan.notes||"").replace(/\u0000/g,"").slice(0,2000);
+    const notesManual=Boolean(plan.notesManual);
+    const editedAt=Number(plan.editedAt||0);
+    if(!Number.isFinite(editedAt)||editedAt<0)throw fail("edited_at_invalid");
+    const removedIds=Array.isArray(plan.removedIds)?plan.removedIds.map(x=>validateId(x)).slice(0,MAX_EXERCISES):[];
+
+    const w=new BW();
+    w.put(FORMAT_VERSION,4);
+    w.put(mode==="numeric"?1:0,1);
+    w.put(notes.length>0||notesManual?1:0,1);
+    w.put(removedIds.length>0?1:0,1);
+    w.put(editedAt>0?1:0,1);
+
+    w.str(planId);
+    w.str(date);
+    if(notes.length>0||notesManual){w.str(notes);w.put(notesManual?1:0,1);}
+    if(removedIds.length>0){w.u(removedIds.length);for(const r of removedIds)w.str(r);}
+    if(editedAt>0)w.u(Math.round(editedAt));
+
+    w.raw(basisDigest);
+    w.u(rows.length);
+
+    for(const r of rows){
+      if(mode==="numeric")w.u(r.catalogEntry.numericId);
+      else w.str(r.catalogEntry.exerciseId);
+      w.str(r.planPositionId);
+      w.u(r.sets);
+      w.put(SIDES.indexOf(r.side),2);
+      if(r.pain===null){w.put(0,1);}else{w.put(1,1);w.put(r.pain,4);}
+      if(r.setPain===null){w.put(0,1);}else{
+        w.put(1,1);
+        for(let i=0;i<r.sets;i++){
+          if(r.setPain[i]===null)w.put(0,1);else{w.put(1,1);w.put(r.setPain[i],4);}
+        }
+      }
+      for(let i=0;i<r.sets;i++)w.put(SET_STATES.indexOf(r.setStates[i]),2);
+      const samePrevToday=JSON.stringify(r.previous)===JSON.stringify(r.today);
+      w.put(samePrevToday?1:0,1);
+      for(let i=0;i<r.sets;i++){w.str(r.previous[i][0]);w.str(r.previous[i][1]);}
+      if(!samePrevToday){for(let i=0;i<r.sets;i++){w.str(r.today[i][0]);w.str(r.today[i][1]);}}
+      const hasManual=r.manual.some(p=>p[0]||p[1]);
+      w.put(hasManual?1:0,1);
+      if(hasManual){for(let i=0;i<r.sets;i++){w.put(r.manual[i][0]?1:0,1);w.put(r.manual[i][1]?1:0,1);}}
+      w.u(r.manualFields.length);
+      for(const f of r.manualFields)w.put(MANUAL_FIELDS.indexOf(f),5);
+      const hasSideValues=Boolean(r.sideValues&&(r.sideValues.L||r.sideValues.R));
+      w.put(hasSideValues?1:0,1);
+      if(hasSideValues)w.str(JSON.stringify(r.sideValues));
+      const overrideKeys=Object.keys(r.overrides);
+      w.u(overrideKeys.length);
+      if(overrideKeys.length>0)w.str(JSON.stringify(r.overrides));
+    }
+    return w.finish();
+  }
+
+  async function encodeAsync(plan,catalogEntries,options){
+    const index=indexCatalog(catalogEntries);
+    const mode=(options&&options.mode)==="string"?"string":"numeric";
+    const items=plan?.exercises;
+    if(!Array.isArray(items)||items.length<1||items.length>MAX_EXERCISES)throw fail("exercise_count_invalid");
+    const selectedEntries=items.map((ex,i)=>normalizeExerciseForEncode(ex,index,i,mode).catalogEntry);
+    const basisDigest=await computeSelectedBasisAsync(selectedEntries);
+    const bodyBytes=encodeCore(plan,catalogEntries,options,basisDigest);
+    const integrity=(await sha256Async(bodyBytes)).subarray(0,8);
+    const full=new Uint8Array(bodyBytes.length+8);
+    full.set(bodyBytes,0);full.set(integrity,bodyBytes.length);
+    if(full.length>MAX_PAYLOAD_BYTES)throw fail("link_too_large");
+    const code=PREFIX+b64UrlEncode(window.fflate.deflateSync(full,{level:6}));
+    if(code.length>MAX_CODE_CHARS)throw fail("link_too_large");
+    return code;
+  }
+
+  function extractCode(input){
+    const text=String(input||"").trim();
+    if(text.startsWith(PREFIX))return text;
+    if(/^https?:\/\//i.test(text)){
+      try{
+        const u=new URL(text,window.location.href);
+        const c=u.searchParams.get("cockpit")||u.searchParams.get("kggtc");
+        if(c&&c.startsWith(PREFIX))return c;
+        const h=String(u.hash||"").replace(/^#/,"");
+        if(h.startsWith(PREFIX))return h;
+      }catch(_){}
+    }
+    throw fail("invalid_format");
+  }
+
+  function isFormatB(input){
+    try{extractCode(input);return true;}catch(_){return false;}
+  }
+
+  function parsePayloadAndBody(codeOrUrl){
+    if(!window.fflate||typeof window.fflate.inflateSync!=="function")throw fail("compression_unavailable");
+    const code=extractCode(codeOrUrl);
+    if(code.length>MAX_CODE_CHARS)throw fail("invalid_format");
+    const compressed=b64UrlDecode(code.slice(PREFIX.length));
+    let full;
+    try{
+      full=window.fflate.inflateSync(compressed,{out:new Uint8Array(MAX_PAYLOAD_BYTES+1)});
+    }catch(_){throw fail("invalid_payload");}
+    if(full.length<9||full.length>MAX_PAYLOAD_BYTES)throw fail("invalid_payload");
+    return {bodyBytes:full.subarray(0,full.length-8),integrity:full.subarray(full.length-8)};
+  }
+
+  function decodeBody(bodyBytes,catalogEntries){
+    const r=new BR(bodyBytes);
+    if(r.get(4)!==FORMAT_VERSION)throw fail("unsupported_version");
+    const numeric=r.get(1)===1,hasNotes=r.get(1)===1,hasRemoved=r.get(1)===1,hasEditedAt=r.get(1)===1;
+    const planId=r.str(),date=r.str();
+    if(!VALID_DATE_RE.test(date))throw fail("invalid_payload");
+    const notes=hasNotes?r.str():"",notesManual=hasNotes?r.get(1)===1:false,removedIds=[];
+    if(hasRemoved){
+      const rc=r.u();if(rc>MAX_EXERCISES)throw fail("invalid_payload");
+      for(let i=0;i<rc;i++)removedIds.push(validateId(r.str()));
+    }
+    const editedAt=hasEditedAt?r.u():0;
+    const basisDigest=r.raw(16),count=r.u();
+    if(count<1||count>MAX_EXERCISES)throw fail("exercise_count_invalid");
+    const index=indexCatalog(catalogEntries),seenPos=new Set(),selectedEntries=[],decodedRows=[];
+
+    for(let idx=0;idx<count;idx++){
+      const catalogEntry=numeric?(index.byNumeric.get(r.u())||null):(index.byExercise.get(validateId(r.str()))||null);
+      if(!catalogEntry)throw fail("missing_entry");
+      selectedEntries.push(catalogEntry);
+      const planPositionId=validateId(r.str(),"invalid_plan_position_id");
+      if(seenPos.has(planPositionId))throw fail("duplicate_plan_position_id");
+      seenPos.add(planPositionId);
+      const sets=r.u();if(sets<1||sets>MAX_SETS)throw fail("set_structure_invalid");
+      const side=SIDES[r.get(2)];if(!side)throw fail("set_structure_invalid");
+      const pain=r.get(1)===1?r.get(4):null;if(pain!==null&&pain>10)throw fail("invalid_pain");
+      let setPain=null;
+      if(r.get(1)===1){
+        setPain=[];
+        for(let i=0;i<sets;i++){const p=r.get(1)===1?r.get(4):null;if(p!==null&&p>10)throw fail("invalid_pain");setPain.push(p);}
+      }
+      const setStates=[];
+      for(let i=0;i<sets;i++){const st=SET_STATES[r.get(2)];if(!st)throw fail("invalid_set_state");setStates.push(st);}
+      const samePrevToday=r.get(1)===1,previous=[];
+      for(let i=0;i<sets;i++)previous.push([cleanValue(r.str()),cleanValue(r.str())]);
+      const today=samePrevToday?previous.map(p=>p.slice()):[];
+      if(!samePrevToday)for(let i=0;i<sets;i++)today.push([cleanValue(r.str()),cleanValue(r.str())]);
+      const hasManual=r.get(1)===1,manual=[];
+      for(let i=0;i<sets;i++)manual.push(hasManual?[r.get(1)===1,r.get(1)===1]:[false,false]);
+      const mfCount=r.u();if(mfCount>MANUAL_FIELDS.length)throw fail("manual_fields_invalid");
+      const manualFields=[];
+      for(let i=0;i<mfCount;i++){const f=MANUAL_FIELDS[r.get(5)];if(!f)throw fail("manual_fields_invalid");manualFields.push(f);}
+      let sideValues=null;if(r.get(1)===1)sideValues=JSON.parse(r.str());
+      const ovCount=r.u(),overrides={};
+      if(ovCount>0){
+        const rawOv=JSON.parse(r.str());
+        if(!rawOv||typeof rawOv!=="object"||Array.isArray(rawOv))throw fail("invalid_overrides");
+        for(const k of Object.keys(rawOv)){if(!OVERRIDE_FIELDS.includes(k))throw fail("unknown_override");overrides[k]=rawOv[k];}
+      }
+      decodedRows.push({
+        ...catalogEntry,...overrides,
+        name:overrides.name||catalogEntry.displayName,
+        id:catalogEntry.cockpitId||undefined,
+        exerciseId:catalogEntry.exerciseId,
+        numericId:catalogEntry.numericId,
+        syncRevision:catalogEntry.syncRevision,
+        planPositionId,sets,
+        baseSets:catalogEntry.sets,
+        extraSets:Math.max(0,sets-catalogEntry.sets),
+        side,previous,today,setStates,pain,
+        ...(setPain!==null?{setPain}:{}),
+        manual,manualFields,
+        ...(sideValues!==null?{sideValues}:{})
+      });
+    }
+    r.end();
+    return {
+      plan:{format:"B",version:FORMAT_VERSION,planId,name:"Plan ohne Patientendaten",date,notes,notesManual,editedAt,removedIds,exercises:decodedRows},
+      selectedEntries,basisDigest
+    };
+  }
+
+  async function decodeAsync(codeOrUrl,catalogEntries){
+    const {bodyBytes,integrity}=parsePayloadAndBody(codeOrUrl);
+    if(!bytesEqual((await sha256Async(bodyBytes)).subarray(0,8),integrity))throw fail("integrity_failed");
+    const {plan,selectedEntries,basisDigest}=decodeBody(bodyBytes,catalogEntries);
+    if(!bytesEqual(await computeSelectedBasisAsync(selectedEntries),basisDigest))throw fail("basis_mismatch");
+    return plan;
+  }
+
+  async function decodeWithCatalog(codeOrUrl,catalogAdapter){
+    if(!catalogAdapter||typeof catalogAdapter.readLocal!=="function")throw fail("catalog_adapter_missing");
+    const localEntries=await catalogAdapter.readLocal();
+    let initialError;
+    try{return await decodeAsync(codeOrUrl,localEntries);}
+    catch(err){
+      if(!["missing_entry","basis_mismatch"].includes(err.code||err.message))throw err;
+      initialError=err;
+    }
+    if(typeof catalogAdapter.isOnline==="function"&&catalogAdapter.isOnline()!==true)throw fail("offline");
+    if(typeof catalogAdapter.refresh!=="function")throw initialError;
+    const refreshed=await catalogAdapter.refresh("cockpit_missing_exercise");
+    if(refreshed===false)throw fail("catalog_refresh_unavailable");
+    return decodeAsync(codeOrUrl,await catalogAdapter.readLocal());
+  }
+
+  function makeUrl(code,base){
+    const url=new URL(base||"https://kayus24.github.io/kgg/kgg-update/index.html");
+    if(url.protocol!=="http:"&&url.protocol!=="https:")throw fail("link_base_invalid");
+    url.searchParams.set("cockpit",code);
+    url.hash="";
+    return url.toString();
+  }
+
+  const codec=Object.freeze({
+    PREFIX,FORMAT_VERSION,MAX_CODE_CHARS,MAX_PAYLOAD_BYTES,MAX_EXERCISES,MAX_SETS,
+    createNumericIdRegistry,computeSelectedBasisAsync,
+    encodeAsync,decodeAsync,decodeWithCatalog,makeUrl,extractCode,isFormatB
+  });
+  window.KGGFormatBCodec=codec;
+
+  // Bind onto KGGTherapyCockpit (Beta) without altering Format A (KGGTC1)
+  let customAdapter=null;
+  function defaultCatalogAdapter(){
+    const getCat=()=>{
+      const ns=window.KGGNativeExerciseSync;
+      return ns&&typeof ns.getActiveCatalog==="function"?ns.getActiveCatalog():null;
+    };
+    return {
+      isOnline:()=>{
+        const cat=getCat();
+        if(cat&&typeof cat.isOnline==="function")return cat.isOnline();
+        return typeof navigator!=="undefined"?navigator.onLine!==false:true;
+      },
+      readLocal:async()=>{
+        const cat=getCat();
+        if(!cat||typeof cat.exportFormatBCatalog!=="function")throw fail("catalog_provider_unverified");
+        return cat.exportFormatBCatalog();
+      },
+      refresh:async reason=>{
+        const cat=getCat();
+        if(!cat||typeof cat.refreshForCockpit!=="function")return false;
+        return (await cat.refreshForCockpit(reason))===true;
+      }
+    };
+  }
+
+  const STORAGE_KEY="kgg_cockpit_format_b_slots_v1";
+  function readStoredPlans(){
+    try{
+      const raw=window.localStorage&&window.localStorage.getItem(STORAGE_KEY);
+      const parsed=raw?JSON.parse(raw):null;
+      return parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed:{};
+    }catch(_){return {};}
+  }
+  function writeStoredPlans(map){
+    try{if(window.localStorage)window.localStorage.setItem(STORAGE_KEY,JSON.stringify(map));}catch(_){}
+  }
+  function persistPlan(plan,cockpitIdByPos){
+    const all=readStoredPlans();
+    const byPositionId={};
+    const posByCockpitId={};
+    const posByName={};
+    plan.exercises.forEach((ex,idx)=>{
+      const posId=ex.planPositionId||("pos_"+idx);
+      const cid=cockpitIdByPos[posId]||null;
+      if(cid)posByCockpitId[cid]=posId;
+      if(ex._cockpitName)posByName[ex._cockpitName]=posId;
+      byPositionId[posId]={
+        exerciseId:ex.exerciseId,
+        numericId:ex.numericId,
+        syncRevision:ex.syncRevision,
+        planPositionId:posId,
+        name:ex.name||ex.displayName,
+        sets:ex.sets,
+        baseSets:ex.baseSets,
+        extraSets:ex.extraSets,
+        side:ex.side,
+        previous:ex.previous,
+        today:ex.today,
+        setStates:ex.setStates,
+        pain:ex.pain,
+        ...(ex.setPain!==undefined?{setPain:ex.setPain}:{}),
+        manual:ex.manual,
+        manualFields:ex.manualFields,
+        ...(ex.sideValues!==undefined?{sideValues:ex.sideValues}:{})
+      };
+    });
+    all[plan.planId]={
+      planId:plan.planId,date:plan.date,notes:plan.notes||"",notesManual:!!plan.notesManual,
+      editedAt:plan.editedAt||Date.now(),removedIds:plan.removedIds||[],
+      byPositionId,posByCockpitId,posByName,
+      positionOrder:plan.exercises.map((ex,idx)=>ex.planPositionId||("pos_"+idx))
+    };
+    writeStoredPlans(all);
+  }
+  function deleteStoredPlan(planId){
+    const all=readStoredPlans();
+    if(Object.prototype.hasOwnProperty.call(all,planId)){delete all[planId];writeStoredPlans(all);}
+  }
+  function resolvePosIdForExercise(stored,ex){
+    if(!stored||!ex)return null;
+    if(ex.planPositionId&&stored.byPositionId[ex.planPositionId])return ex.planPositionId;
+    if(ex.id&&stored.posByCockpitId&&stored.posByCockpitId[ex.id])return stored.posByCockpitId[ex.id];
+    if(ex.name&&stored.posByName&&stored.posByName[ex.name])return stored.posByName[ex.name];
+    return null;
+  }
+
+  const api=window.KGGTherapyCockpit;
+  if(api){
+    const origImportCodeAsync=api.importCodeAsync;
+    const origGetSlot=api.getSlot;
+    const origUpdateSlot=api.updateSlot;
+    const origRemove=api.remove;
+    api.formatB=codec;
+    api.isFormatB=isFormatB;
+    api.encodeFormatB=encodeAsync;
+    api.decodeFormatB=decodeAsync;
+    api.decodeFormatBWithCatalog=(codeOrUrl,adapter)=>decodeWithCatalog(codeOrUrl,adapter||customAdapter||defaultCatalogAdapter());
+    api.makeFormatBLink=async(plan,catalogEntries,base,options)=>makeUrl(await encodeAsync(plan,catalogEntries,options),base);
+    api.setFormatBCatalogAdapter=adapter=>{customAdapter=adapter||null;};
+
+    function buildCockpitProjection(plan){
+      const counts=new Map();
+      plan.exercises.forEach(ex=>{
+        const base=ex.name||ex.displayName;
+        counts.set(base,(counts.get(base)||0)+1);
+      });
+      const cockpitIdByPos={};
+      const cockpitExercises=plan.exercises.map((ex,idx)=>{
+        const posId=ex.planPositionId||("pos_"+idx);
+        const base=ex.name||ex.displayName;
+        const cname=counts.get(base)>1?(base+" ("+posId+")"):base;
+        ex._cockpitName=cname;
+        // Projection for v082 internal slot engine only; Format B full sets (up to 16) are preserved in STORAGE_KEY
+        const projSets=Math.min(8,ex.sets);
+        return {
+          ...ex,
+          name:cname,
+          sets:projSets,
+          previous:ex.previous.slice(0,projSets),
+          today:ex.today.slice(0,projSets),
+          manual:ex.manual?ex.manual.slice(0,projSets):undefined
+        };
+      });
+      return {cockpitPlan:{...plan,exercises:cockpitExercises},cockpitIdByPos};
+    }
+
+    function syncExtraSetDom(){
+      const board=document.getElementById("kggTherapyCockpitBoard");
+      if(!board)return;
+      const storedAll=readStoredPlans();
+      const state=api.getState();
+      (state.slots||[]).forEach(slotMeta=>{
+        if(!slotMeta||!storedAll[slotMeta.planId])return;
+        const slot=api.getSlot(slotMeta.slot);
+        if(!slot)return;
+        const card=board.querySelector('.kgg-tc-card[data-tc-card="'+slotMeta.slot+'"]');
+        if(!card)return;
+        slot.exercises.forEach((ex,exIdx)=>{
+          if(ex.sets<=8)return;
+          const setsHost=card.querySelectorAll(".kgg-tc-exercise")[exIdx];
+          if(!setsHost||setsHost.querySelector("[data-tc-formatb-extra]"))return;
+          const extraWrap=document.createElement("div");
+          extraWrap.setAttribute("data-tc-formatb-extra","1");
+          extraWrap.className="kgg-tc-extra-sets";
+          for(let s=8;s<ex.sets;s++){
+            const row=document.createElement("div");
+            row.className="kgg-tc-set-row";
+            const pair=ex.today[s]||["",""];
+            const lbl=document.createElement("span");
+            lbl.textContent="S"+(s+1)+": ";
+            const inLoad=document.createElement("input");
+            inLoad.type="text";
+            inLoad.inputMode="decimal";
+            inLoad.value=pair[0]||"";
+            inLoad.setAttribute("aria-label","Satz "+(s+1)+" "+(ex.loadUnit||"kg"));
+            inLoad.setAttribute("data-tc-fb-slot",String(slotMeta.slot));
+            inLoad.setAttribute("data-tc-fb-pos",String(ex.planPositionId));
+            inLoad.setAttribute("data-tc-fb-set",String(s));
+            inLoad.setAttribute("data-tc-fb-field","0");
+            const inMetric=document.createElement("input");
+            inMetric.type="text";
+            inMetric.inputMode="decimal";
+            inMetric.value=pair[1]||"";
+            inMetric.setAttribute("aria-label","Satz "+(s+1)+" "+(ex.metricUnit||"Wdh"));
+            inMetric.setAttribute("data-tc-fb-slot",String(slotMeta.slot));
+            inMetric.setAttribute("data-tc-fb-pos",String(ex.planPositionId));
+            inMetric.setAttribute("data-tc-fb-set",String(s));
+            inMetric.setAttribute("data-tc-fb-field","1");
+            row.appendChild(lbl);
+            row.appendChild(inLoad);
+            row.appendChild(document.createTextNode(" / "));
+            row.appendChild(inMetric);
+            extraWrap.appendChild(row);
+          }
+          setsHost.appendChild(extraWrap);
+        });
+      });
+    }
+
+    function importFormatBPlanIntoCockpit(plan){
+      const {cockpitPlan,cockpitIdByPos}=buildCockpitProjection(plan);
+      const imported=api.importPatientPlan(cockpitPlan);
+      const slotSnap=origGetSlot.call(api,imported.slot);
+      if(slotSnap&&Array.isArray(slotSnap.exercises)){
+        slotSnap.exercises.forEach((sex,i)=>{
+          const posId=plan.exercises[i]?.planPositionId||("pos_"+i);
+          if(sex.id)cockpitIdByPos[posId]=sex.id;
+        });
+      }
+      persistPlan(plan,cockpitIdByPos);
+      syncExtraSetDom();
+      return imported;
+    }
+
+    api.getSlot=index=>{
+      const snap=origGetSlot.call(api,index);
+      if(!snap)return snap;
+      const stored=readStoredPlans()[snap.planId];
+      if(!stored)return snap;
+      return {
+        ...snap,
+        format:"B",
+        exercises:snap.exercises.map(ex=>{
+          const posId=resolvePosIdForExercise(stored,ex);
+          const meta=posId?stored.byPositionId[posId]:null;
+          if(!meta)return ex;
+          // Preserve edits to the first 8 sets from v082 while keeping sets 9..N losslessly
+          const mergedPrev=meta.previous.slice();
+          const mergedToday=meta.today.slice();
+          for(let s=0;s<Math.min(8,ex.sets);s++){
+            if(ex.previous&&ex.previous[s])mergedPrev[s]=ex.previous[s].slice();
+            if(ex.today&&ex.today[s])mergedToday[s]=ex.today[s].slice();
+          }
+          return {...ex,...meta,sets:meta.sets,previous:mergedPrev,today:mergedToday};
+        })
+      };
+    };
+
+    api.updateSlot=(index,next,reason)=>{
+      const cur=api.getSlot(index);
+      const storedAll=readStoredPlans();
+      const stored=cur&&storedAll[cur.planId];
+      if(!stored||!next||!Array.isArray(next.exercises)){
+        return origUpdateSlot.call(api,index,next,reason);
+      }
+      // Project to v082 (<=8 sets) for v082 state, then persist full lossless Format B exercises by planPositionId
+      const projExercises=next.exercises.map(ex=>{
+        const projSets=Math.min(8,ex.sets||3);
+        const posId=resolvePosIdForExercise(stored,ex)||ex.planPositionId;
+        const meta=posId?stored.byPositionId[posId]:null;
+        return {
+          ...ex,
+          name:meta&&stored.posByName?Object.keys(stored.posByName).find(n=>stored.posByName[n]===posId)||ex.name:ex.name,
+          sets:projSets,
+          previous:(ex.previous||[]).slice(0,projSets),
+          today:(ex.today||[]).slice(0,projSets),
+          manual:ex.manual?ex.manual.slice(0,projSets):undefined
+        };
+      });
+      origUpdateSlot.call(api,index,{...next,exercises:projExercises},reason);
+      const updatedPlan={
+        planId:cur.planId,
+        date:next.date||cur.date,
+        notes:next.notes!=null?next.notes:cur.notes,
+        notesManual:next.notesManual!=null?next.notesManual:cur.notesManual,
+        editedAt:Date.now(),
+        removedIds:cur.removedIds||[],
+        exercises:next.exercises.map((ex,idx)=>{
+          const posId=resolvePosIdForExercise(stored,ex)||ex.planPositionId||("pos_"+idx);
+          const meta=stored.byPositionId[posId]||{};
+          return {...meta,...ex,planPositionId:posId};
+        })
+      };
+      persistPlan(updatedPlan,Object.fromEntries(Object.entries(stored.posByCockpitId||{}).map(([cid,pid])=>[pid,cid])));
+      syncExtraSetDom();
+      return api.getSlot(index);
+    };
+
+    api.remove=index=>{
+      const snap=origGetSlot.call(api,index);
+      if(snap)deleteStoredPlan(snap.planId);
+      return origRemove.call(api,index);
+    };
+
+    api.importCodeAsync=async codeOrUrl=>{
+      if(isFormatB(codeOrUrl)){
+        const plan=await api.decodeFormatBWithCatalog(codeOrUrl);
+        return importFormatBPlanIntoCockpit(plan);
+      }
+      return origImportCodeAsync.call(api,codeOrUrl);
+    };
+
+    function isValidPosId(value){return typeof value==="string"&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(value);}
+    function isValidPosIdList(list,expectedLen){
+      if(!Array.isArray(list)||list.length!==expectedLen)return false;
+      const seen=new Set();
+      for(let i=0;i<list.length;i++){
+        if(!isValidPosId(list[i])||seen.has(list[i]))return false;
+        seen.add(list[i]);
+      }
+      return true;
+    }
+    function findStoredPlanForPosLookup(planId){
+      const pid=String(planId||"");
+      if(!pid)return null;
+      try{
+        const store=window["KGGDataStore"];
+        const cur=store&&typeof store.getCurrentPlan==="function"?store.getCurrentPlan():null;
+        if(cur&&String(cur.id||"")===pid&&Array.isArray(cur.exercises)&&cur.exercises.length)return cur;
+      }catch(_){}
+      try{
+        const raw=window.localStorage&&window.localStorage.getItem("kgg_html_app_v2_state");
+        const parsed=raw?JSON.parse(raw):null;
+        const recent=parsed&&Array.isArray(parsed.recent)?parsed.recent:[];
+        const hit=recent.find(r=>r&&String(r.id||"")===pid&&Array.isArray(r.exercises)&&r.exercises.length);
+        if(hit)return hit;
+      }catch(_){}
+      return null;
+    }
+
+    function resolveSlotWithCatalog(slot,catalog){
+      if(!slot||!Array.isArray(catalog)||!catalog.length)return null;
+      const byId=new Map(catalog.map(c=>[c.exerciseId,c]));
+      let storeByPosId=null;
+      const storedPlan=findStoredPlanForPosLookup(slot.planId);
+      if(storedPlan&&Array.isArray(storedPlan.exercises)){
+        const map=new Map();
+        let dup=false;
+        storedPlan.exercises.forEach(se=>{
+          if(se&&isValidPosId(se.planPositionId)){
+            if(map.has(se.planPositionId))dup=true;
+            map.set(se.planPositionId,se);
+          }
+        });
+        if(!dup)storeByPosId=map;
+      }
+      const seenSlotPos=new Set();
+      const resolved=[];
+      for(let i=0;i<slot.exercises.length;i++){
+        const ex=slot.exercises[i];
+        let explicitId=ex.exerciseId||ex.bankId||ex.sourceId;
+        let posId=ex.planPositionId||null;
+        if(posId!==null){
+          if(!isValidPosId(posId)||seenSlotPos.has(posId))return null;
+          seenSlotPos.add(posId);
+        }
+        if(!explicitId){
+          // Never fall back to array index i: only match stored plan by explicit valid unique planPositionId + name guard
+          if(!posId||!storeByPosId||!storeByPosId.has(posId))return null;
+          const storeEx=storeByPosId.get(posId);
+          const exName=String(ex.name||ex.displayName||"").trim().toLocaleLowerCase("de-DE");
+          const stName=String(storeEx.name||storeEx.displayName||"").trim().toLocaleLowerCase("de-DE");
+          if(exName&&stName&&exName!==stName)return null;
+          explicitId=storeEx.exerciseId||storeEx.bankId||storeEx.sourceId;
+        }
+        if(!explicitId)return null;
+        const cat=byId.get(explicitId)||null;
+        if(!cat)return null;
+        resolved.push({
+          ...ex,
+          exerciseId:cat.exerciseId,
+          numericId:cat.numericId,
+          syncRevision:cat.syncRevision,
+          planPositionId:posId||("pos_"+i)
+        });
+      }
+      return {...slot,exercises:resolved};
+    }
+
+    function canFinishAsFormatB(slot){
+      if(!slot)return false;
+      if(slot.format==="B")return true;
+      const ns=window.KGGNativeExerciseSync;
+      return !!(customAdapter||(ns&&typeof ns.getActiveCatalog==="function"&&ns.getActiveCatalog()));
+    }
+
+    async function finishFormatBSlotFromUi(slotIndex){
+      const slot=api.getSlot(slotIndex);
+      if(!slot)return false;
+      const adapter=customAdapter||defaultCatalogAdapter();
+      let catalog;
+      try{catalog=await adapter.readLocal();}catch(_){return false;}
+      const resolved=slot.format==="B"?slot:resolveSlotWithCatalog(slot,catalog);
+      if(!resolved)return false;
+      const link=await api.makeFormatBLink(resolved,catalog,window.location.href,{mode:"numeric"});
+      const lines=[];
+      slot.exercises.forEach(ex=>{
+        if(lines.length)lines.push("");
+        lines.push(ex.name);
+        ex.today.forEach((pair,i)=>{
+          lines.push("S"+(i+1)+": "+(pair[0]||"0")+" "+(ex.loadUnit||"kg")+" / "+(pair[1]||"0")+" "+(ex.metricUnit||"Wdh"));
+        });
+      });
+      if(slot.notes)lines.push("","Therapienotizen:",slot.notes);
+      lines.push("","Neuer Cockpit-Link:",link);
+      const docText=lines.join("\n");
+      deleteStoredPlan(slot.planId);
+      origRemove.call(api,slotIndex);
+      const modal=document.getElementById("kggTherapyCockpitOutputModal");
+      const output=document.getElementById("kggTherapyCockpitOutput");
+      if(modal&&output){
+        if(document.body&&document.body.classList)document.body.classList.add("kggTherapyCockpitOpen");
+        output.value=docText;
+        modal.hidden=false;
+        if(typeof window.KGGCockpitSetOutputLink==="function")window.KGGCockpitSetOutputLink(link);
+      }
+      return true;
+    }
+
+    function restoreFormatBOnBoot(){
+      const stored=readStoredPlans();
+      const planIds=Object.keys(stored);
+      if(!planIds.length)return;
+      const wasOpen=document.body&&document.body.classList.contains("kggTherapyCockpitOpen");
+      planIds.forEach(pid=>{
+        const rec=stored[pid];
+        if(!rec||!Array.isArray(rec.positionOrder))return;
+        const alreadyLoaded=(api.getState().slots||[]).some(s=>s&&s.planId===pid);
+        if(alreadyLoaded)return;
+        const exercises=rec.positionOrder.map(posId=>rec.byPositionId[posId]).filter(Boolean);
+        if(!exercises.length)return;
+        const plan={planId:rec.planId,name:"Plan ohne Patientendaten",date:rec.date,notes:rec.notes,notesManual:rec.notesManual,editedAt:rec.editedAt,removedIds:rec.removedIds||[],exercises};
+        const {cockpitPlan,cockpitIdByPos}=buildCockpitProjection(plan);
+        const imported=api.importPatientPlan(cockpitPlan);
+        const slotSnap=origGetSlot.call(api,imported.slot);
+        if(slotSnap&&Array.isArray(slotSnap.exercises)){
+          slotSnap.exercises.forEach((sex,i)=>{
+            const posId=exercises[i]?.planPositionId||("pos_"+i);
+            if(sex.id)cockpitIdByPos[posId]=sex.id;
+          });
+        }
+        persistPlan(plan,cockpitIdByPos);
+      });
+      if(!wasOpen)api.close();
+      syncExtraSetDom();
+    }
+
+    const origOpen=api.open;
+    api.open=()=>{origOpen.call(api);syncExtraSetDom();};
+    if(typeof window.KGGCockpitQrImport==="function"){
+      const origQrImport=window.KGGCockpitQrImport;
+      const posIdsByPlan=new Map();
+      const origResolve=resolveSlotWithCatalog;
+      resolveSlotWithCatalog=(slot,catalog)=>{
+        const posList=slot&&posIdsByPlan.get(slot.planId);
+        if(posList&&Array.isArray(slot.exercises)){
+          const patched={...slot,exercises:slot.exercises.map((ex,i)=>ex.planPositionId?ex:{...ex,planPositionId:posList[i]||null})};
+          return origResolve(patched,catalog);
+        }
+        return origResolve(slot,catalog);
+      };
+      window.KGGCockpitQrImport=(result,primaryNames)=>{
+        const imported=origQrImport(result,primaryNames);
+        const posIds=result&&result.json&&result.json.m&&Array.isArray(result.json.m.posIds)?result.json.m.posIds:null;
+        if(imported){
+          const snap=origGetSlot.call(api,imported.slot);
+          if(snap){
+            if(posIds&&isValidPosIdList(posIds,Array.isArray(snap.exercises)?snap.exercises.length:0)){
+              posIdsByPlan.set(snap.planId,posIds.slice());
+            }else{
+              posIdsByPlan.delete(snap.planId);
+            }
+          }
+        }
+        return imported;
+      };
+    }
+    document.addEventListener("click",event=>{
+      if(event.target&&event.target.closest&&event.target.closest("#kggTherapyCockpitBoard [data-tc-action]")){
+        setTimeout(syncExtraSetDom,0);
+      }
+    });
+    document.addEventListener("input",event=>{
+      const inp=event.target;
+      if(!inp||!inp.hasAttribute||!inp.hasAttribute("data-tc-fb-pos"))return;
+      const slotIndex=Number(inp.getAttribute("data-tc-fb-slot"));
+      const posId=inp.getAttribute("data-tc-fb-pos");
+      const setIdx=Number(inp.getAttribute("data-tc-fb-set"));
+      const fieldIdx=Number(inp.getAttribute("data-tc-fb-field"));
+      const snap=origGetSlot.call(api,slotIndex);
+      if(!snap)return;
+      const all=readStoredPlans();
+      const rec=all[snap.planId];
+      const meta=rec&&rec.byPositionId&&rec.byPositionId[posId];
+      if(!meta||!meta.today[setIdx])return;
+      meta.today[setIdx][fieldIdx]=cleanValue(inp.value);
+      if(meta.setStates&&meta.setStates[setIdx]){
+        meta.setStates[setIdx]=(meta.today[setIdx][0]===""&&meta.today[setIdx][1]==="")?"empty":"performed";
+      }
+      rec.editedAt=Date.now();
+      writeStoredPlans(all);
+    });
+    document.addEventListener("click",event=>{
+      const importBtn=event.target&&event.target.closest?event.target.closest('[data-tc-action="import-submit"]'):null;
+      if(importBtn){
+        const input=document.getElementById("kggTherapyCockpitImportInput");
+        const value=input&&input.value||"";
+        if(isFormatB(value)){
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          api.importCodeAsync(value).then(()=>{
+            const modal=document.getElementById("kggTherapyCockpitImportModal");
+            if(modal)modal.hidden=true;
+            if(input)input.value="";
+          }).catch(err=>{
+            const toast=document.getElementById("kggTherapyCockpitToast");
+            if(toast){toast.textContent="Link nicht geladen: "+(err.code||"invalid_format");toast.classList.add("show");}
+          });
+        }
+        return;
+      }
+      const target=event.target&&event.target.closest?event.target.closest('[data-tc-action="finish"]'):null;
+      if(!target)return;
+      const slotIndex=Number(target.getAttribute("data-tc-slot"));
+      const slot=api.getSlot(slotIndex);
+      if(canFinishAsFormatB(slot)){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        finishFormatBSlotFromUi(slotIndex).then(done=>{
+          if(!done){
+            const toast=document.getElementById("kggTherapyCockpitToast");
+            if(toast){toast.textContent="Format-B-Link konnte nicht erstellt werden. Katalog/Übungsidentität prüfen; es wurde kein Link erzeugt.";toast.classList.add("show");}
+          }
+        }).catch(err=>{
+          console.error(err);
+          const toast=document.getElementById("kggTherapyCockpitToast");
+          if(toast){toast.textContent="Format-B-Link fehlgeschlagen. Es wurde kein Legacy-Link erzeugt.";toast.classList.add("show");}
+        });
+      }
+    },true);
+
+    if(document.readyState==="loading"){
+      document.addEventListener("DOMContentLoaded",restoreFormatBOnBoot,{once:true});
+    }else{
+      restoreFormatBOnBoot();
+    }
+  }
+})();
+</script>
+<!-- KGG PATCH END kgg-v145-cockpit-format-b -->
 
 </body>
 </html>

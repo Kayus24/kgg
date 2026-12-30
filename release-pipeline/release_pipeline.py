@@ -616,6 +616,9 @@ def derive_colleague(candidate: str) -> str:
         "openKggAdminMenuQr",
     ):
         html = remove_js_function(html, function_name)
+        # A stale export stops startup before the plan history is rendered.
+        if function_name in ("openKggAdminMenuQr", "openKggTherapistAppOnlyQr"):
+            html = html.replace(f"window.{function_name}={function_name};", "")
     html = re.sub(r"\n\s*const kggAdminMenuQrTargets=\{.*?\n\s*\};", "", html, count=1, flags=re.S)
     html = re.sub(
         r"\n\s*document\.querySelectorAll\('\[data-kgg-admin-menu-qr\]'\)\.forEach\(btn=>\{.*?\n\s*\}\);\s*\n\s*\}\);",

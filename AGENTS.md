@@ -1,5 +1,7 @@
 # AGENTS.md - KGG Physio-App
 
+Aktueller Arbeitsstand und WorkLock im [Arbeitsblatt](ARBEITSBLATT.md).
+
 ## Projekt
 
 KGG/Physio-App für Therapeut:innen: Trainingspläne erstellen, Übungen verwalten, PDFs und QR/Patienten-App erzeugen, Scan/OCR nutzen, Medien verwalten und Releases kontrolliert veröffentlichen.

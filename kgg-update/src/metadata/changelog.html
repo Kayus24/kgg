@@ -3,8 +3,334 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 143,
+  "latestVersionCode": 156,
   "entries": [
+    {
+      "versionCode": 156,
+      "versionName": "1.0.156-drive-sync",
+      "patchId": "kgg-v156-drive-sync",
+      "status": "local",
+      "type": "module-patch",
+      "title": "Drive-Abgleich bei Lesefehlern",
+      "reason": "Eine unerreichbare Partnerdatei blockierte eigene Änderungen.",
+      "whatChanged": [
+        "Gespeicherte Änderungen unabhängig senden und den Empfang erneut versuchen."
+      ]
+    },
+    {
+      "versionCode": 155,
+      "versionName": "1.0.155-cockpit-scroll",
+      "patchId": "kgg-v155-cockpit-scroll",
+      "status": "local",
+      "type": "module-patch",
+      "title": "Leseposition beim Drehen",
+      "reason": "Nach dem Formatwechsel sprang die Karte an den Anfang.",
+      "whatChanged": [
+        "Leseposition je Plan nach Größenwechsel wiederherstellen"
+      ]
+    },
+    {
+      "versionCode": 154,
+      "versionName": "1.0.154-cockpit-format-b",
+      "patchId": "kgg-v154-local-check",
+      "status": "local",
+      "type": "module-patch",
+      "title": "Format B und Handy-Cockpit",
+      "reason": "Verlustbehafteten Fallback verhindern und Scrollposition erhalten",
+      "whatChanged": [
+        "Format-B-Fehlermeldung",
+        "Dock nach Drehung und Scrollposition pro Plan"
+      ]
+    },
+    {
+      "versionCode": 152,
+      "versionName": "1.0.152-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Stabile planPositionIds im Planmodell + echter UI-Export)",
+      "reason": "Stabile, eindeutige planPositionIds bei regulärer Planerstellung erzeugt und persistiert; Eindeutigkeitsprüfung in index.html und Cockpit; echter UI-Export-Rundlauf ohne künstliche IDs und Modal-Blocker-Fix",
+      "whatChanged": [
+        "ensureUiExerciseShape/ensureUniquePlanPositionIds erzeugen und persistieren eindeutige planPositionIds; kggReturnPrimaryMetadata und Cockpit prüfen Eindeutigkeit; E2E nutzt echten UI-Export"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Patienten-App"
+      ],
+      "notTouched": [
+        "PDF",
+        "Scan/OCR",
+        "Parser",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Echter Therapeuten-Export und persistente planPositionIds v152"
+    },
+    {
+      "versionCode": 151,
+      "versionName": "1.0.151-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Echter KGGH3->index.html->KGGD1 posIds-Rundlauf)",
+      "reason": "KGGH3 gibt posIds mit, index.html speichert und spiegelt sie im echten KGGD1-Rückscan; künstliche Test-Ergänzung entfernt; Umsortierung mit und ohne posIds verifiziert",
+      "whatChanged": [
+        "KGGH3 gibt posIds mit, index.html speichert und spiegelt sie im echten KGGD1-Rückscan"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Patienten-App"
+      ],
+      "notTouched": [
+        "PDF",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Echter Patienten-Rückscan posIds v151"
+    },
+    {
+      "versionCode": 150,
+      "versionName": "1.0.150-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Reihenfolge-Entkopplung & Android Chrome AVD)",
+      "reason": "Positionsindex-Fallback in resolveSlotWithCatalog entfernt; Zuordnung nur noch über explizite ID oder planPositionId+Name; Negativtest für umsortierten Rückscan bestanden; KGG_API36_1_QA Chrome HTML-Load PASS",
+      "whatChanged": [
+        "Positionsindex-Fallback in resolveSlotWithCatalog entfernt; Zuordnung nur noch über explizite ID oder planPositionId+Name"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B planPositionId-Absicherung v150"
+    },
+    {
+      "versionCode": 149,
+      "versionName": "1.0.149-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Strikte ID-Auflösung & Vollwert-E2E)",
+      "reason": "Unsichere Namenszuordnung in resolveSlotWithCatalog entfernt; sämtliche Trainingswerte im P0-E2E geprüft",
+      "whatChanged": [
+        "Unsichere Namenszuordnung in resolveSlotWithCatalog entfernt; sämtliche Trainingswerte im P0-E2E geprüft"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B strikte ID-Auflösung v149"
+    },
+    {
+      "versionCode": 148,
+      "versionName": "1.0.148-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (P0 E2E I-001 + P1 Link-Optimierung)",
+      "reason": "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert",
+      "whatChanged": [
+        "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B P0-Integration v148"
+    },
+    {
+      "versionCode": 147,
+      "versionName": "1.0.147-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (Editierbare Sätze 9-16 & Endabnahme)",
+      "reason": "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert; Zwei-Profil- und Identical-Fixture-Nachweis",
+      "whatChanged": [
+        "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B Endabnahme v147"
+    },
+    {
+      "versionCode": 146,
+      "versionName": "1.0.146-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B (I-001 + Verlustfreiheit)",
+      "reason": "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import",
+      "whatChanged": [
+        "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit",
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B Beta (v146) auf Basis KGG-I-001"
+    },
+    {
+      "versionCode": 145,
+      "versionName": "1.0.145-cockpit-format-b",
+      "patchId": "kgg-v145-cockpit-format-b",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Cockpit Format B",
+      "reason": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
+      "whatChanged": [
+        "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge"
+      ],
+      "touchedAreas": [
+        "Therapie-Cockpit"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Cockpit Format B Beta auf Basis KGG-I-001"
+    },
+    {
+      "versionCode": 144,
+      "versionName": "1.0.144-shared-catalog",
+      "patchId": "kgg-v144-shared-catalog",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Gemeinsame Übungsbibliothek",
+      "reason": "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder",
+      "whatChanged": [
+        "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder"
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "KGG-I-001 lokaler Funktionsauftrag, danach Archiv verdichten"
+    },
     {
       "versionCode": 143,
       "versionName": "1.0.143-cockpit-live-camera",
@@ -98,389 +424,9 @@
         "certification": "pending"
       },
       "approvalNote": "HTML-only Preview; kein APK/Main/Beta-Release."
-    },
-    {
-      "versionCode": 140,
-      "versionName": "1.0.140-cockpit-v2-verified-preview",
-      "patchId": "kgg-v140-cockpit-v2-verified-preview",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit-V2-Links und Drive-Nachladung – HTML-Testpreview",
-      "reason": "Cockpit-V2-Links, sichere Bank-Identität und synchronisationsgeschützte Drive-Nachladung; v139-QR-Kamerakorrekturen bleiben erhalten.",
-      "whatChanged": [
-        "Kompakte Cockpit-V2-Links mit stabiler Übungsbank-ID und zusätzlicher Namens-/Cockpit-ID-Prüfung",
-        "Fehlerfester manueller Import, einmaliger freigegebener SAF-Nachladeversuch und Rückwärtskompatibilität zu V1",
-        "Drive-/Peer-Import-Rollbacks und lokale Bearbeitungen vor Datenverlust schützen",
-        "Die bisherigen v139-QR-Kameraänderungen bleiben im HTML-Build enthalten"
-      ],
-      "touchedAreas": [
-        "QR/Patienten-App",
-        "Plan-State",
-        "Medien/Upload"
-      ],
-      "notTouched": [
-        "PDF",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "HTML-only Testpreview; keine neue APK, kein Main- oder Beta-Release."
-    },
-    {
-      "versionCode": 139,
-      "versionName": "1.0.139-admin-qr-full-frame",
-      "patchId": "kgg-v139-admin-qr-full-frame",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Admin-QR mit nativem Kamerabild",
-      "reason": "Beim Admin-QR-Scan ein natives 4:3-Rückkamerabild ohne zusätzlichen WebView-Zuschnitt bevorzugen. Den Teststations-Startknopf kompakt anzeigen und Kameratasten freihalten.",
-      "whatChanged": [
-        "Beim Admin-QR-Scan ein natives 4:3-Rückkamerabild ohne zusätzlichen WebView-Zuschnitt bevorzugen. Den Teststations-Startknopf kompakt anzeigen und Kameratasten freihalten."
-      ],
-      "touchedAreas": [
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Auftrag zur Korrektur des zu engen Bildausschnitts im Admin-QR-Scanner der Prüf-App."
-    },
-    {
-      "versionCode": 138,
-      "versionName": "1.0.138-admin-qr-minimum-zoom",
-      "patchId": "kgg-v138-admin-qr-minimum-zoom",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Admin QR minimum zoom",
-      "reason": "Use the camera track minimum zoom when supported without blocking QR scanning or photo fallback",
-      "whatChanged": [
-        "Use the camera track minimum zoom when supported without blocking QR scanning or photo fallback"
-      ],
-      "touchedAreas": [
-        "admin-camera-qr"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 137,
-      "versionName": "1.0.137-tablet-two-slot-edge-taps",
-      "patchId": "kgg-v137-tablet-two-slot-edge-taps",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Tablet-Zwei-Slot Rand-Taps",
-      "reason": "Scanner- und Fertig-Überlagerung an Paket-/Basis-Rändern im Tablet-Zwei-Slot-Pane ohne Button-Verlust verhindern.",
-      "whatChanged": [
-        "Scanner- und Fertig-Überlagerung an Paket-/Basis-Rändern im Tablet-Zwei-Slot-Pane ohne Button-Verlust verhindern."
-      ],
-      "touchedAreas": [
-        "Tablet-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 136,
-      "versionName": "1.0.136-tablet-scan-flow-collision",
-      "patchId": "kgg-v136-tablet-scan-flow-collision",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Tablet-Scanner kollisionsfrei im Zwei-Slot-Pane",
-      "reason": "Scanner im kompakten Tablet-Zwei-Slot-Pane vor dem Plan im Layoutfluss platzieren, damit Plan-, Paket- und Scanner-Taps frei bleiben.",
-      "whatChanged": [
-        "Scanner im kompakten Tablet-Zwei-Slot-Pane vor dem Plan im Layoutfluss platzieren, damit Plan-, Paket- und Scanner-Taps frei bleiben."
-      ],
-      "touchedAreas": [
-        "Tablet-Cockpit-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 135,
-      "versionName": "1.0.135-tablet-package-1024-tap",
-      "patchId": "kgg-v135-tablet-package-1024-tap",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Tablet-Pakete bei 1024px bedienbar",
-      "reason": "Tablet-Zwei-Slot-Scanbereich verdeckt den Pakete-Tap nicht mehr; Scanner bleibt bedienbar.",
-      "whatChanged": [
-        "Tablet-Zwei-Slot-Scanbereich verdeckt den Pakete-Tap nicht mehr; Scanner bleibt bedienbar."
-      ],
-      "touchedAreas": [
-        "Tablet-Cockpit-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      }
-    },
-    {
-      "versionCode": 134,
-      "versionName": "1.0.134-cockpit-qr-explicit-import",
-      "patchId": "kgg-v134-cockpit-qr-explicit-import",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit QR nur nach bewusster Uebernahme",
-      "reason": "QR Scan darf Cockpit Slots nicht automatisch belegen; sichtbarer Import Button ist die einzige Uebernahmeaktion.",
-      "whatChanged": [
-        "QR Scan darf Cockpit Slots nicht automatisch belegen; sichtbarer Import Button ist die einzige Uebernahmeaktion."
-      ],
-      "touchedAreas": [
-        "Cockpit",
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Nutzerauftrag 29.10. und Fortsetzung 04.11.2026; kein automatischer Import"
-    },
-    {
-      "versionCode": 133,
-      "versionName": "1.0.133-phone-dock-owner",
-      "patchId": "kgg-v133-phone-dock-owner",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Phone Cockpit Dock Owner",
-      "reason": "Phone-Button bleibt nach Resize und Cockpit-Wechsel im zentralen Dock und ueberdeckt Fertig nicht.",
-      "whatChanged": [
-        "Phone-Button bleibt nach Resize und Cockpit-Wechsel im zentralen Dock und ueberdeckt Fertig nicht."
-      ],
-      "touchedAreas": [
-        "Handy-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Aktueller KGG-Auftrag: reproduzierter Dock-Fehler #355 muss behoben und getestet werden."
-    },
-    {
-      "versionCode": 132,
-      "versionName": "1.0.132-plan-card-space",
-      "patchId": "kgg-v132-plan-card-space",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Mehr Platz fuer Uebungskarten",
-      "reason": "Bild-Badge bei echter Miniatur ausblenden und Handy-X sowie Zahnrad rechts platzsparend mit getrennten Touchzielen ausrichten.",
-      "whatChanged": [
-        "Bild-Badge bei echter Miniatur ausblenden und Handy-X sowie Zahnrad rechts platzsparend mit getrennten Touchzielen ausrichten."
-      ],
-      "touchedAreas": [
-        "Cockpit",
-        "Handy-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Vom Nutzer am 28.10.2026 mit drei Tab-S9-Screenshots beauftragte UI-Nachbesserung; kein Release."
-    },
-    {
-      "versionCode": 131,
-      "versionName": "1.0.131-qr-cockpit-tablet-integrated",
-      "patchId": "kgg-v131-qr-cockpit-link-fixes",
-      "status": "implemented",
-      "type": "module-patch",
-      "title": "QR-Scantext, kompakte Cockpit-Links und stabiler Tablet-Split",
-      "reason": "Kopierbare Scan- und Abschlussausgaben statt automatischer Cockpit-Oeffnung; installierte Admin-App soll verifizierte HTTPS-Links entgegennehmen.",
-      "whatChanged": [
-        "QR-Scan behaelt seine bisherige Ausgabe und haengt den Cockpit-Link am Ende an, ohne das Cockpit automatisch zu oeffnen.",
-        "Abschlussausgabe enthaelt nur Uebungen/Saetze, optionale Notizen und am Schluss den komprimierten Cockpit-Link; Planquellenwarnungen erscheinen separat.",
-        "Abwaertskompatibler Deflate-Codec fuer Cockpit-Links; Android-Manifest aktiviert autoVerify fuer exakt den bestehenden Deep-Link-Pfad.",
-        "Uebernimmt den auf main integrierten v130-Tablet-Hoehenfix ohne die Cockpit-QR-Aenderungen zu verlieren."
-      ],
-      "touchedAreas": [
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Plan-State",
-        "Cockpit",
-        "Android/APK"
-      ],
-      "notTouched": [
-        "PDF",
-        "Parser",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "v130 QR/Cockpit und v130 Tablet separat PASS; gemeinsame v131-Integration NOT_RUN",
-        "certification": "pending: neue gemeinsame v131-Regression und Android-App-Link-Geraeteabnahme"
-      },
-      "approvalNote": "Max beauftragt am 2026-10-27 KGG QR/Cockpit-Fixes und Android-App-Link-Verifikation samt fortlaufender Drive-Dokumentation; kein produktiver Merge/Release vor Abnahme."
-    },
-    {
-      "versionCode": 130,
-      "versionName": "1.0.130-plan-card-height-stability",
-      "patchId": "kgg-v130-plan-card-height-stability",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Stabile Plan-Karten im Tablet-Split",
-      "reason": "Verhindert hoehenbedingte Ueberlagerungen beim Ziehen der Tablet-Cockpit-Trennlinie; lesbare Namen und getrennte 44px-Aktionen bleiben erhalten.",
-      "whatChanged": [
-        "Verhindert hoehenbedingte Ueberlagerungen beim Ziehen der Tablet-Cockpit-Trennlinie; lesbare Namen und getrennte 44px-Aktionen bleiben erhalten."
-      ],
-      "touchedAreas": [
-        "Cockpit",
-        "Handy-Layout"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Vom Nutzer am 27.10.2026 ausdruecklich beauftragter UI-Fix; keine Release-Freigabe."
-    },
-    {
-      "versionCode": 129,
-      "versionName": "1.0.129-cockpit-qr-resume",
-      "patchId": "kgg-v129-cockpit-qr-resume",
-      "status": "implemented",
-      "type": "module-patch",
-      "title": "Cockpit-Link nach Patienten-QR mit manueller Prioritaet",
-      "reason": "Patienten-QR erzeugt einen Cockpit-Link; Notizen und manuell bearbeitete Werte bleiben bei erneuten Scans erhalten.",
-      "whatChanged": [
-        "Patienten-QR erzeugt einen Cockpit-Link; Notizen und manuell bearbeitete Werte bleiben bei erneuten Scans erhalten."
-      ],
-      "touchedAreas": [
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Plan-State",
-        "Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "Parser",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "PASS: QR scan, portable/local resume, field priority, notes and failure recovery",
-        "certification": "pending"
-      },
-      "approvalNote": "Max beauftragt am 2026-10-26 Cockpit-Aktivierungslink nach Patienten-QR und Vorrang eigener Eintraege bei erneutem Scan; nur lokale reversible Umsetzung, kein Release."
     }
   ],
-  "latestVersionName": "1.0.143-cockpit-live-camera",
+  "latestVersionName": "1.0.144-shared-catalog",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -721,6 +667,86 @@
       "entriesSha256": "48f3a7f6557918ceb8c49a03833965468e2fadb275c54e93644c011882c673bc",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v143-cockpit-live-camera"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v144.json",
+      "snapshotVersionCode": 144,
+      "entryCount": 85,
+      "entriesSha256": "05c60815facab4c235e0463e98fcc0371e1a83a0cbc4c79cfe4963977743c07d",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v144-shared-catalog"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v145.json",
+      "snapshotVersionCode": 145,
+      "entryCount": 86,
+      "entriesSha256": "9e2f797830f77bd798f66b4b2b0cd4edd582e42df6745cdaae654822ccf156db",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v146.json",
+      "snapshotVersionCode": 146,
+      "entryCount": 87,
+      "entriesSha256": "d6821776968c88de0e295670f3a0378b866bbcbf93ad670459a7f864b219a318",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v147.json",
+      "snapshotVersionCode": 147,
+      "entryCount": 88,
+      "entriesSha256": "c624db27653aa438063f3f36ebd05aa627a87092e11d8c91177d00e0c7c4eca4",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v148.json",
+      "snapshotVersionCode": 148,
+      "entryCount": 89,
+      "entriesSha256": "12bfa6070506ced6fbf8f19c2fc4841aa5bd6517d0aca8d0c6c8cbd18366bd01",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v149.json",
+      "snapshotVersionCode": 149,
+      "entryCount": 90,
+      "entriesSha256": "25fd75129a954ac0ecbe9f8f68ae6c739437e70e4396a8880e1d985c16b346b6",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v150.json",
+      "snapshotVersionCode": 150,
+      "entryCount": 91,
+      "entriesSha256": "9c97cfffd1da0dcb57c597ebef35bf2919d19d1dd0330eaf04aa4fa3d50ef17f",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v151.json",
+      "snapshotVersionCode": 151,
+      "entryCount": 92,
+      "entriesSha256": "927aaf3b5893811050f24b8cffb172bf0d5966163b590949950c9797950fdea7",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v152.json",
+      "snapshotVersionCode": 152,
+      "entryCount": 93,
+      "entriesSha256": "aca8f8a24bfb22c4ac507c966ead52d71a84fb827e1f3ef9f5fe10fab378163a",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v145-cockpit-format-b"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v156.json",
+      "snapshotVersionCode": 156,
+      "entryCount": 96,
+      "entriesSha256": "0156203e350c4076a00d57b6343be8367eca940ce61fa69502e28378221a5a97",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v156-drive-sync"
     }
   ]
 }
