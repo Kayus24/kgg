@@ -1,0 +1,27 @@
+name: Practice Server Check
+
+on:
+  pull_request:
+    paths:
+      - 'practice-server/**'
+      - '.github/workflows/practice-server-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: practice-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: false
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build -trimpath -o kgg-praxis.exe .
