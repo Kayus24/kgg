@@ -2,12 +2,13 @@
 
 Kleines Programm für einen Windows-Computer in der Praxis. Es speichert Konten und geteilte Übungen und prüft bei jeder Anfrage, ob die Person freigegeben ist. Es nutzt nur die Go-Standardbibliothek.
 
-**Stand:** Entwurf. Die Apps sprechen noch nicht mit diesem Programm.
+**Stand:** Entwurf. Die Android-App enthält die Verbindung (`KggPracticeBridge.java`), aber noch keine Bedienoberfläche dafür.
 
 ## Bauen und testen
 
 ```
 go test ./...
+python client_test.py --json-jar <org.json-Jar>   # App-Verbindung gegen das echte Programm
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o kgg-praxis.exe .
 ```
 

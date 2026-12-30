@@ -132,6 +132,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private KggDriveSyncBridge driveSyncBridge;
     private KggAsyncSyncBridge asyncSyncBridge;
+    private KggPracticeBridge practiceBridge;
     private ValueCallback<Uri[]> filePathCallback;
     private WebChromeClient.FileChooserParams pendingFileChooserParams;
     private PermissionRequest pendingWebCameraRequest;
@@ -259,6 +260,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy(){
         if(asyncSyncBridge!=null)asyncSyncBridge.close();
+        if(practiceBridge!=null)practiceBridge.close();
         super.onDestroy();
     }
 
@@ -322,6 +324,8 @@ public class MainActivity extends Activity {
             asyncSyncBridge=new KggAsyncSyncBridge(localSync,driveSyncBridge,this::dispatchNativeSyncResult,
                     ()->dispatchNativeSyncEvent("kgg:native-sync-ready"));
             webView.addJavascriptInterface(asyncSyncBridge,"KGGAndroidSyncAsync");
+            practiceBridge=new KggPracticeBridge(this,this::dispatchPracticeResult);
+            webView.addJavascriptInterface(practiceBridge,"KGGAndroidPractice");
         }
         webView.addJavascriptInterface(new KggAppBridge(), "KGGAndroidApp");
         webView.addJavascriptInterface(new KggPdfBridge(), "KGGAndroidPdf");
@@ -1754,9 +1758,11 @@ public class MainActivity extends Activity {
         webView.post(() -> webView.evaluateJavascript(
                 "window.dispatchEvent(new CustomEvent(" + JSONObject.quote(event) + "));", null));
     }
-    private void dispatchNativeSyncResult(String response){
+    private void dispatchNativeSyncResult(String response){dispatchNativeResult("kgg:native-sync-result",response);}
+    private void dispatchPracticeResult(String response){dispatchNativeResult("kgg:practice-result",response);}
+    private void dispatchNativeResult(String event,String response){
         if(webView==null)return;
-        String script="window.dispatchEvent(new CustomEvent('kgg:native-sync-result',{detail:"+JSONObject.quote(response)+"}));";
+        String script="window.dispatchEvent(new CustomEvent('"+event+"',{detail:"+JSONObject.quote(response)+"}));";
         webView.post(()->{if(!isDestroyed())webView.evaluateJavascript(script,null);});
     }
 
