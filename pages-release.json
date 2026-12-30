@@ -1,10 +1,10 @@
 {
-  "channel": "admin",
-  "live_sha": "b271cd29b889077bfac70ad100eae144514875d9",
-  "operation": "stage_admin",
-  "prepared_at": "2026-12-10T10:57:36Z",
-  "release_id": "r0440",
+  "channel": "patient",
+  "live_sha": "851976bbc9b31dabf5a1343d6f18daa08a82ee79",
+  "operation": "stage_patient",
+  "prepared_at": "2026-12-30T19:25:01Z",
+  "release_id": "",
   "schema": 1,
-  "source_sha": "be3c97955b89190982f39944b107c9543939f4a9",
-  "tool_sha": "be3c97955b89190982f39944b107c9543939f4a9"
+  "source_sha": "043b52f302a52099e00a9811d4fe1ac915735202",
+  "tool_sha": "043b52f302a52099e00a9811d4fe1ac915735202"
 }
