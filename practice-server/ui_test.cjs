@@ -13,10 +13,12 @@ const shots=option('shots'),SETUP='http://127.0.0.1:8788/',GOOGLE='http://127.0.
 assert(address,'Kein privates Netz gefunden');
 
 // One device's native side: the app's own Java client in its own process.
+const nativeSides=[];
 function nativeSide(java){
   const child=spawn('java',java,{stdio:['pipe','pipe','ignore']}),waiting=[];
+  nativeSides.push(child);
   readline.createInterface({input:child.stdout}).on('line',line=>waiting.shift()(line));
-  return {ask:(header,body)=>new Promise(resolve=>{waiting.push(resolve);child.stdin.write(JSON.stringify([header,body])+'\n');}),end:()=>child.stdin.end()};
+  return {ask:(header,body)=>new Promise(resolve=>{waiting.push(resolve);child.stdin.write(JSON.stringify([header,body])+'\n');})};
 }
 
 async function device(browser,html,viewport,java){
@@ -150,6 +152,6 @@ async function main(){
     assert((await admin.names()).includes('Ohne Praxis-Computer geteilt'),'admin must receive it from Drive');
     assert.deepEqual([...anna.errors,...admin.errors],[],'page errors');
     console.log('Practice UI: PASS');
-  }finally{await browser.close();server.kill();standIn.kill();}
+  }finally{await browser.close();for(const child of [server,standIn,...nativeSides])child.kill();}
 }
 main().catch(error=>{console.error(error);process.exit(1);});
