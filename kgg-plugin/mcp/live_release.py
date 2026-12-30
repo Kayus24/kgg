@@ -231,9 +231,14 @@ button:disabled{background:#999;cursor:default}
     go.onclick=function(){
       if(go.dataset.used) return; go.dataset.used='1'; go.disabled=true; msg.textContent='Freigabe wird gesendet …';
       o.callTool('confirm_live_release',{code:code}).then(function(res){
-        var sc=(res&&res.structuredContent)||{};
-        msg.textContent = sc.status==='APPROVAL_SUBMITTED' ? 'Freigegeben. Der Rest läuft automatisch.' : 'Nicht freigegeben: '+(sc.error_class||'Fehler');
-      },function(){msg.textContent='Nicht freigegeben (Fehler). Nichts wurde veröffentlicht.';});
+        var sc=(res&&res.structuredContent)||{}, err='';
+        if(sc.status==='APPROVAL_SUBMITTED'){msg.textContent='Freigegeben. Der Rest läuft automatisch.';return;}
+        try{err=JSON.parse(res.content[0].text).error_class||'';}catch(e){}
+        // Only a typed error raised before or by a rejected approval proves that nothing was approved.
+        if(/^live_release_/.test(err)&&err!=='live_release_approval_unknown'){msg.textContent='Nicht freigegeben: '+err;}
+        else{unknown();}
+      },unknown);
+      function unknown(){msg.textContent='Status UNKNOWN: Die Freigabe kann trotzdem angekommen sein. Bitte zuerst den Prüflauf auf GitHub ansehen, nicht erneut freigeben: '+(r.run_id?'https://github.com/Kayus24/kgg/actions/runs/'+r.run_id:(r.pr_url||''));}
     };
   }
   render();

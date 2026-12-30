@@ -7,6 +7,9 @@ from copy import deepcopy
 import importlib.util
 import json
 from pathlib import Path
+import re
+import shutil
+import subprocess
 import unittest
 
 MCP = Path(__file__).resolve().parents[1] / "kgg-plugin" / "mcp"
@@ -153,6 +156,32 @@ class LiveReleaseTests(unittest.TestCase):
         tools = {t["name"]: t for t in server.tool_catalog()}
         self.assertEqual(tools["confirm_live_release"]["_meta"]["openai/visibility"], "private")
         self.assertEqual(tools["prepare_live_release"]["_meta"]["openai/outputTemplate"], live.WIDGET_URI)
+
+    def test_widget_never_claims_failure_when_the_outcome_is_unknown(self) -> None:
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not available")
+        script = re.search(r"<script>(.*?)</script>", live.WIDGET_HTML, re.S).group(1)
+        harness = """
+const cases=JSON.parse(process.argv[1]),src=process.argv[2];
+(async()=>{const out=[];for(const c of cases){const els={};
+const document={getElementById:i=>els[i]||(els[i]={dataset:{},textContent:''})};
+const window={addEventListener(){},openai:{toolOutput:{release:{pr:413,run_id:77}},toolResponseMetadata:{'kgg/liveReleaseCode':'x'},
+callTool:()=>c==='reject'?Promise.reject(new Error('lost')):Promise.resolve(c)}};
+new Function('window','document',src)(window,document);els.go.onclick();await new Promise(r=>setTimeout(r,0));out.push(els.msg.textContent);}
+console.log(JSON.stringify(out));})();
+"""
+        def failed(code):
+            return {"isError": True, "content": [{"type": "text", "text": json.dumps({"status": "FAIL", "error_class": code})}]}
+        cases = ["reject", failed("live_release_approval_unknown"), failed("internal_error"), {},
+                 failed("live_release_code_expired"), {"structuredContent": {"status": "APPROVAL_SUBMITTED"}}]
+        done = subprocess.run([node, "-e", harness, json.dumps(cases), script], capture_output=True, text=True, encoding="utf-8", check=True)
+        texts = json.loads(done.stdout)
+        for text in texts[:4]:
+            self.assertIn("UNKNOWN", text)
+            self.assertIn("actions/runs/77", text)
+        self.assertIn("Nicht freigegeben: live_release_code_expired", texts[4])
+        self.assertIn("Freigegeben.", texts[5])
 
     def test_widget_resource_is_served(self) -> None:
         runtime = server.Runtime()

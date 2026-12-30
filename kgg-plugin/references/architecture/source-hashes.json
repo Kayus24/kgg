@@ -201,7 +201,7 @@
     },
     {
       "path": "kgg-plugin/mcp/live_release.py",
-      "sha256": "07d91ac872f363a07944340d77eadba1dc7bbabcee164f8882c777e9431f9146"
+      "sha256": "73a9da9cbadd6282ab9a55d07fa64b8a13daa8567b5455dd0a1cd16ce0a7dc4b"
     },
     {
       "path": "kgg-plugin/mcp/kgg_action_routes.json",
