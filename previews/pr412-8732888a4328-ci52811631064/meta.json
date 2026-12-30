@@ -1,0 +1,21 @@
+{
+  "kind": "kgg_gpt_preview",
+  "sourceType": "verified-pr",
+  "requestId": "pr412-8732888a4328-ci52811631064",
+  "patchHash": "f7b25151c0eb3ff395fc20b3cba6b80dda3a01cdba955e84f244953979b898ce",
+  "sourceSha": "8732888a4328ecd318756356352ee57b289c3709",
+  "baseSha": "8732888a4328ecd318756356352ee57b289c3709",
+  "commitSha": "8732888a4328ecd318756356352ee57b289c3709",
+  "baseVersionCode": 158,
+  "rolloutCode": 1798654807,
+  "title": "Verified PR #412 test preview",
+  "summary": "Exact pinned PR HTML; source and GitHub CI independently verified; no new patch created.",
+  "versionName": "1.0.158-practice-link",
+  "createdAt": "2026-12-30T18:20:07Z",
+  "url": "https://raw.githubusercontent.com/Kayus24/kgg/gpt-preview/previews/pr412-8732888a4328-ci52811631064/admin.html",
+  "sha256": "47fae3abbb58a8eaeeaca94f11545b98b7545bb2b90482c2521fe6fbf904edc9",
+  "sourcePr": 412,
+  "sourcePrUrl": "https://github.com/Kayus24/kgg/pull/412",
+  "verificationRunId": 52811631064,
+  "verificationRunUrl": "https://github.com/Kayus24/kgg/actions/runs/52811631064"
+}
