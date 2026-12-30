@@ -22251,7 +22251,12 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
   function buildPatientPrimaryNames(exercises,rows){
     const map=Object.create(null),add=item=>{if(!item||typeof item.name!=='string')return;const label=patientExerciseDisplayName(item);if(label===item.name)return;if(Object.prototype.hasOwnProperty.call(map,label)&&map[label]!==item.name){const error=new Error('Mehrdeutige deutsche Übungsnamen. Bitte Namen eindeutig pflegen.');error.kggPrimaryMetadataError=true;throw error;}map[label]=item.name;};
     (exercises||[]).forEach(ex=>{add(ex);(Array.isArray(ex&&ex.progressionVariants)?ex.progressionVariants:[]).forEach(add)});
-    if(Object.keys(map).length)patientPrimaryNames({e:rows,m:{exercisePrimaryNames:map}});return map;
+    if(Object.keys(map).length){
+      const norm=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9äöüß]+/g,' ').replace(/\s+/g,' ').trim(),seen=new Set();
+      for(const row of rows||[]){const label=Array.isArray(row)?row[0]:'',primary=Object.prototype.hasOwnProperty.call(map,label)?map[label]:label,key=norm(label)+'\u0000'+norm(primary);if(norm(label)&&seen.has(key)){const error=new Error('„'+label+'“ steht zweimal im Plan. Bitte eine davon entfernen, dann App erzeugen.');error.kggPrimaryMetadataError=true;throw error;}if(norm(label))seen.add(key);}
+      patientPrimaryNames({e:rows,m:{exercisePrimaryNames:map}});
+    }
+    return map;
   }
   function compactKggH2Exercise(ex){
     const media=lastPatientMediaBundleManifest?buildExerciseMediaRefsForPatient(ex):buildExerciseMediaManifestForPatient(ex);
@@ -22671,7 +22676,7 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
       archiveAndCloseCurrentPlan('ui_finish_patient_app');
     }catch(err){
       console.warn('Patienten-Ausgabe konnte nicht erzeugt werden:',err);
-      if(notice)notice.textContent=err&&err.kggEnglishNameConflict?err.message:'Ausgabe fehlgeschlagen. Plan bleibt offen.';
+      if(notice)notice.textContent=err&&(err.kggEnglishNameConflict||err.kggPrimaryMetadataError)?err.message:'Ausgabe fehlgeschlagen. Plan bleibt offen.';
     }
   }
 
