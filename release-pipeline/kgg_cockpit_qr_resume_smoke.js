@@ -7,11 +7,13 @@
 const assert = require("assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { pathToFileURL } = require("url");
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..");
-const HTML_URL = pathToFileURL(path.join(ROOT, "kgg-update", "index.html")).href;
+const HTML_FILE = path.join(ROOT, "kgg-update", "index.html");
+// A real web origin, as in the hosted app. With file:// Chromium can reopen a page
+// before it sees the previous page's localStorage writes, which loses edits.
+const HTML_URL = "http://kgg.test/index.html";
 const OUTPUT = path.join(ROOT, "tmp", "cockpit-qr-resume");
 const DAY = "2026-10-26";
 const PLAN_A = "synthetic-qr-resume-a";
@@ -67,6 +69,7 @@ async function makePage(browser, contextOptions = {}) {
 }
 
 async function open(page, href = HTML_URL) {
+  await page.route(url => url.href.startsWith(HTML_URL), route => route.fulfill({ path: HTML_FILE, contentType: "text/html; charset=utf-8" }));
   await page.goto(href, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForFunction(() => !!window.KGGScan && !!window.KGGTherapyCockpit);
   // Fresh admin contexts intentionally have no real API key. Their existing
@@ -120,6 +123,30 @@ async function setLoadWithNumpad(page, value, setIndex = 0) {
   }
 }
 
+// Read memory and the actual resume code independently before navigating away.
+// A failure here separates a missing edit from failed persistence and a bad merge.
+async function assertManualLoadSaved(page, planId, setIndex, value, notes) {
+  const { current, persisted } = await page.evaluate(({ id, row }) => {
+    const cockpit = window.KGGTherapyCockpit;
+    function load(plan) {
+      const exercise = plan?.exercises[0];
+      return { id: plan?.planId, value: exercise?.today[row]?.[0], manual: exercise?.manual?.[row]?.[0],
+        metric: exercise?.today[row]?.[1], notes: plan?.notes };
+    }
+    return { current: load(cockpit.getSlot(0)), persisted: load(cockpit.getResumePlan(id)) };
+  }, { id: planId, row: setIndex });
+  for (const [source, cell] of Object.entries({ current, persisted })) {
+    const label = source + " load before reload (set " + (setIndex + 1) + ")";
+    assert.equal(cell.id, planId, label + " must belong to the scanned plan");
+    assert.equal(cell.value, value, label + " must match the numpad entry");
+    assert.equal(cell.manual, true, label + " must be marked manual");
+    if (notes !== undefined) {
+      assert.equal(cell.notes, notes, label + " must include the therapist notes");
+      assert.equal(cell.metric, "8", label + " must retain the original repetition count");
+    }
+  }
+}
+
 async function verifyIndependentPortableEdits(browser) {
   const older = await makePage(browser);
   const newer = await makePage(browser);
@@ -137,7 +164,9 @@ async function verifyIndependentPortableEdits(browser) {
     await open(newer.page, localLink(initial.cockpit.link));
     await setLoadWithNumpad(newer.page, "19", 1);
     assert.ok((await slot(newer.page, 0)).editedAt > olderTime, "independent second-cell edit must be newer for the portable-link conflict test");
+    await assertManualLoadSaved(newer.page, "synthetic-portable-union", 1, "19");
     let newerLink = await newer.page.evaluate(() => window.KGGTherapyCockpit.makeLink(window.KGGTherapyCockpit.getSlot(0)));
+    await assertManualLoadSaved(older.page, "synthetic-portable-union", 0, "25");
     await open(older.page, localLink(newerLink));
     let combined = await slot(older.page, 0);
     assert.deepEqual(combined.exercises[0].today, [["25", "8"], ["19", "8"]], "newer portable link must retain independent older manual cells");
@@ -146,6 +175,7 @@ async function verifyIndependentPortableEdits(browser) {
     await setLoadWithNumpad(newer.page, "30");
     await newer.page.locator('textarea[data-tc-notes]').first().fill("Synthetische neuere Notiz");
     await newer.page.locator('textarea[data-tc-notes]').first().blur();
+    await assertManualLoadSaved(newer.page, "synthetic-portable-union", 0, "30");
     newerLink = await newer.page.evaluate(() => window.KGGTherapyCockpit.makeLink(window.KGGTherapyCockpit.getSlot(0)));
     await open(older.page, localLink(newerLink));
     combined = await slot(older.page, 0);
@@ -336,6 +366,7 @@ async function main() {
     await notes.fill(MANUAL_NOTES);
     await notes.blur();
     await page.waitForFunction(value => window.KGGTherapyCockpit.getSlot(0)?.notes === value, MANUAL_NOTES);
+    await assertManualLoadSaved(page, PLAN_A, 0, "25", MANUAL_NOTES);
     await screenshot(page, "02-manual-load-and-notes");
 
     phase = "finish link export";
@@ -352,6 +383,12 @@ async function main() {
     const transferWarning = await page.locator("#kggTherapyCockpitOutputModal p").innerText();
     assert.match(transferWarning, /Planquelle nicht übernommen/i, "failed plan-source transfer must remain clearly visible in the app, outside copied text");
     await screenshot(page, "03-finish-documentation");
+    // Finishing intentionally empties the active slot and promotes today's values.
+    assert.equal(await slot(page, 0), null, "finish must release the slot");
+    const finished = await page.evaluate(id => window.KGGTherapyCockpit.getResumePlan(id), PLAN_A);
+    assert.equal(finished.planId, PLAN_A);
+    assert.equal(finished.notes, MANUAL_NOTES, "stored notes before reopening");
+    assert.deepEqual(finished.exercises[0].previous[0], ["25", "8"], "stored baseline before reopening");
 
     phase = "old activation link and fresh return scan";
     await open(page, localLink(activationLink));
@@ -460,6 +497,11 @@ async function main() {
       };
     });
     await setLoadWithNumpad(storagePage, "35");
+    await assert.rejects(
+      assertManualLoadSaved(storagePage, "synthetic-qr-storage-failure", 0, "35"),
+      { code: "ERR_ASSERTION", message: /persisted load before reload .*must match the numpad entry/ },
+      "the readback must distinguish a retained in-memory edit from a failed local write"
+    );
     const storageNotes = "Synthetische Notiz trotz Speicherfehler.";
     await storagePage.locator('textarea[data-tc-notes]').first().fill(storageNotes);
     await storagePage.locator('textarea[data-tc-notes]').first().blur();
@@ -488,7 +530,7 @@ async function main() {
     assert.deepEqual(storageCase.errors, [], "storage failure must be handled without uncaught page errors");
     assert.deepEqual(storagePortable.errors, [], "portable recovery must not raise page errors");
     const result = {
-      status: "PASS", checks: ["real KGGH2/KGGD1 scanner", "scan text and compact link without auto-open", "visible numpad edit", "manual notes", "old link resume", "finish promotes today to previous", "fresh QR merge per cell", "portable finish link and priority", "independent portable manual-cell union and newer conflicts", "same-name plan isolation", "same-plan QR and link reuse at three slots", "partial blank QR supplements values", "missing identity and invalid QR are side-effect free", "phone activation selects scanned patient without overflow", "custom left/right values and derived registry survive old and new portable links", "visible storage failure warning", "portable recovery without local saving"],
+      status: "PASS", checks: ["real KGGH2/KGGD1 scanner", "scan text and compact link without auto-open", "visible numpad edit", "manual notes", "old link resume", "finish promotes today to previous", "fresh QR merge per cell", "portable finish link and priority", "manual load and marker read back before reload", "failed write detected by readback", "independent portable manual-cell union and newer conflicts", "same-name plan isolation", "same-plan QR and link reuse at three slots", "partial blank QR supplements values", "missing identity and invalid QR are side-effect free", "phone activation selects scanned patient without overflow", "custom left/right values and derived registry survive old and new portable links", "visible storage failure warning", "portable recovery without local saving"],
       screenshots: path.relative(ROOT, OUTPUT),
     };
     fs.writeFileSync(path.join(OUTPUT, "result.json"), JSON.stringify(result, null, 2) + "\n");

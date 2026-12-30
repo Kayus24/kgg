@@ -84,7 +84,7 @@
     if(main&&origin&&origin.main===main)restoreScroll(origin,start,padding);
     else if(main)main.style.paddingBottom='';
   }
-  function commitEditingInPlace(notify=true){if(!open()||!editingInput||!editingMeta||typeof window.put!=='function')return false;if(!editingDirty)return true;const value=padValue()||'0';try{editingInput.value=value;window.put(editingMeta.ei,editingMeta.s,editingMeta.side,editingMeta.key,value);editingDirty=false;if(notify)syncEditingSnapshot();return true}catch(e){return false}}
+  function commitEditingInPlace(notify=true){if(!open()||!editingInput||!editingMeta||typeof window.put!=='function')return false;if(!editingDirty)return true;const value=padValue()||'0';try{editingInput.value=value;if(typeof window.mismatchConfirmedPut==='function')window.mismatchConfirmedPut(editingInput,editingMeta,value);else window.put(editingMeta.ei,editingMeta.s,editingMeta.side,editingMeta.key,value);editingDirty=false;if(notify)syncEditingSnapshot();return true}catch(e){return false}}
   function closeByOutsideTap(){if(!open()||typeof window.closePad!=='function')return;try{window.closePad(true)}catch(e){try{window.closePad(false)}catch(_){}}}
   function closeAfterLast(){if(!open()||typeof window.closePad!=='function')return;setTimeout(()=>{try{window.closePad(true)}catch(e){}},0)}
   function inputTarget(t){if(!t||!t.closest)return null;const input=t.closest('input.num');if(input)return input;const proxy=t.closest('.kggCompactTapProxy');return proxy&&proxy.__kggInput?proxy.__kggInput:null}function isInputTarget(t){return !!inputTarget(t)}

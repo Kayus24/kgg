@@ -127,14 +127,14 @@
       };
       if(typeof v!=='undefined')v={};
       if(typeof done!=='undefined')done=[];
-      if(typeof d!=='undefined')d=1;
+      if(typeof d!=='undefined'){if(typeof mismatchSetDay==='function')mismatchSetDay(1);else d=1;}
     }catch(e){}
   }
   function writeAddedCurrent(key){
     if(!addSession||!addSession.captured)return null;
     if(!addSession.added)addSession.added=normalizeAddedPlan(addSession.captured,Date.now());
     const wrapper={plan:addSession.added,importedAt:new Date().toISOString(),source:'add'};
-    nativeSetItem.call(window.localStorage,key,JSON.stringify(wrapper));
+    window.KGGMismatchPlanTransition?.advance();nativeSetItem.call(window.localStorage,key,JSON.stringify(wrapper));
     setRuntimeFromPlan(addSession.added);
     return addSession.added;
   }

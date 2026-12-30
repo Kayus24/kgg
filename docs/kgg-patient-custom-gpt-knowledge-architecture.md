@@ -1,6 +1,6 @@
 # KGG Patient GPT Knowledge: Architecture
 
-Generated retrieval pack. Source digest: `7735cfbc247981ed`.
+Generated retrieval pack. Source digest: `fbe67629731613c5`.
 
 Live GitHub context and source files override this static Knowledge pack.
 
@@ -17,7 +17,7 @@ Reload before every diagnosis involving current code and before every Preview, P
 
 - Repository: `https://github.com/Kayus24/kgg`, branch `main`.
 - Live patient app: `https://kayus24.github.io/kgg/`.
-- Current patient PWA version from `service-worker.js`: `v96`.
+- Current patient PWA version from `service-worker.js`: `v99`.
 - Recovery: `https://kayus24.github.io/kgg/update-recovery.html`.
 - Isolated preview host: `https://kayus24.github.io/kgg-patient-preview/`.
 - Pre-authorized Patient Preview workflow: `.github/workflows/kgg-patient-gpt-preview-only.yml`.
@@ -41,6 +41,7 @@ Reload before every diagnosis involving current code and before every Preview, P
 - `patient-card-settings.js`
 - `patient-day-history.js`
 - `patient-exercise-media-sources.js`
+- `patient-exercise-mismatch-preview.js`
 - `patient-extra-info-display.js`
 - `patient-i18n.js`
 - `patient-install-guide.js`

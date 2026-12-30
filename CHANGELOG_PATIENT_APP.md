@@ -1,11 +1,27 @@
 # Patient App Changelog
 
+## v99 - 2026-12-28
+
+- Lokaler Kandidat. Bei verspäteter Aktivierung bleiben offene Eingaben erhalten. Unmittelbar vor dem Neuladen prüft die App noch einmal den aktuellen Speicherstand. Ein erneuter Versuch nach einem Speicherfehler nutzt den bereits aktivierten Worker.
+- Guarded request: `pat-upd-002-late`.
+
+
+## v98 - 2026-12-28
+
+- Lokaler Kandidat. Die App startet ein wartendes Update erst nach erfolgreichem Speichern. Bei einem Fehler bleiben Plan und Eingabe geöffnet. Nach dem Freigeben von Speicherplatz lässt sich die Aktualisierung erneut anstoßen.
+- Guarded request: `pat-upd-002`.
+
+
 ## Unreleased - Installations-Pop-up mit Planübernahme
 
 - Zeigt Patient:innen mit gespeichertem Plan ein Pop-up „KGG als App installieren?“, aber nur, wenn der Browser eine echte Installation anbietet (`beforeinstallprompt`, z. B. Chrome/Samsung Internet auf Android). Ohne echtes Angebot erscheint nichts.
 - Hintergrund: Im Browser-Tab können Plan und Werte gelöscht werden (Safari nach 7 Tagen ohne Besuch, Android bei Speicherdruck oder Gerätewartung). Installierte Apps sind ausgenommen bzw. deutlich besser geschützt.
 - Nach der Installation und beim Start der installierten App wird `navigator.storage.persist()` erneut angefragt; die App bestätigt einmalig, dass der Plan übernommen wurde, oder bittet um einen QR-Scan.
 - iPhone: verlustfreie Übernahme aller Pläne und Werte über `ios-start.html?install=1#kggt=…` vorbereitet (nur fehlende Einträge, einmal pro Bündel). Das iPhone-Pop-up bleibt bis zum Realgerätetest aus und lässt sich mit `?iosinstall=1` testen.
+
+## v97 – lokaler Kandidat vom 28.12.2026
+
+- Zeigt vor einer möglichen Übungsverwechslung einen Hinweis und schützt vorhandene Eingaben bei fehlgeschlagenem Speichern. Die Wiederherstellungsseite prüft dieselbe Version wie der Service Worker.
 
 ## v95 - 2026-10-18
 
