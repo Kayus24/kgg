@@ -164,12 +164,12 @@
     {
       "characters": 24199,
       "path": "docs/kgg-patient-gpt-source/chunk-032.md",
-      "sha256": "0307fd70f94302eca8f9743f7bb339a80f1dbaafbfa8b5dfa2da90440af9066c"
+      "sha256": "41b0b1332fc5f7506e539b889f0e6bfa407cf6256b76c72b1d4cd8c0fc5a2dc8"
     },
     {
-      "characters": 5597,
+      "characters": 5750,
       "path": "docs/kgg-patient-gpt-source/chunk-033.md",
-      "sha256": "ab2750891627c1332e9dcdbdff977a25e7a7f009bdfa6623dbbc4c7ef09a3d43"
+      "sha256": "abc776a90712309f89705a3ff52faead8194793c98196a2d474216cddae9f886"
     },
     {
       "characters": 8697,
@@ -369,9 +369,9 @@
       "sha256": "0485f687e98c3e03a45414f0459ac1b8958dfab9ad795fd07f76409e07160c07"
     },
     {
-      "characters": 29395,
+      "characters": 29548,
       "path": "patient-set-compact-view.js",
-      "sha256": "625197b361f44136e97e830e1e4db00dcc8cddd52883b06e2bcda7992efc969c"
+      "sha256": "c649c16e025aef8246a5e56a64454e160bf50dafb178b36bfc08c5e7cac64d00"
     },
     {
       "characters": 8496,
