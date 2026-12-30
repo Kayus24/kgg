@@ -640,10 +640,10 @@ def _live_release_tool(name: str, description: str, properties: Mapping[str, Any
     item = _tool(name, description, properties, required, **hints)
     uri = _load_live_release_module().WIDGET_URI
     if widget_template:
-        item["_meta"] = {"openai/outputTemplate": uri, "openai/widgetAccessible": False}
+        item["_meta"] = {"ui": {"resourceUri": uri, "visibility": ["model"]}, "openai/outputTemplate": uri, "openai/widgetAccessible": False}
     else:
         # Callable from the widget only; ChatGPT hides private tools from the model.
-        item["_meta"] = {"openai/visibility": "private", "openai/widgetAccessible": True}
+        item["_meta"] = {"ui": {"visibility": ["app"]}, "openai/visibility": "private", "openai/widgetAccessible": True}
     return item
 
 

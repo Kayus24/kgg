@@ -125,7 +125,7 @@
     },
     {
       "path": "kgg-plugin/mcp/server.py",
-      "sha256": "ce1e6e78544280210ee79c66d20b482dd1eb26965b7fda6149af1f5a82fb76ee"
+      "sha256": "863eb6ab53dcfeee12a731020bbe7238a4cd24918a974fe03abdea22239ff5ca"
     },
     {
       "path": "kgg-plugin/mcp/flow_store.py",
