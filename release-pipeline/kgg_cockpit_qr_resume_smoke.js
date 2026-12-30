@@ -7,11 +7,13 @@
 const assert = require("assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { pathToFileURL } = require("url");
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..");
-const HTML_URL = pathToFileURL(path.join(ROOT, "kgg-update", "index.html")).href;
+const HTML_FILE = path.join(ROOT, "kgg-update", "index.html");
+// A real web origin, as in the hosted app. With file:// Chromium can reopen a page
+// before it sees the previous page's localStorage writes, which loses edits.
+const HTML_URL = "http://kgg.test/index.html";
 const OUTPUT = path.join(ROOT, "tmp", "cockpit-qr-resume");
 const DAY = "2026-10-26";
 const PLAN_A = "synthetic-qr-resume-a";
@@ -67,6 +69,7 @@ async function makePage(browser, contextOptions = {}) {
 }
 
 async function open(page, href = HTML_URL) {
+  await page.route(url => url.href.startsWith(HTML_URL), route => route.fulfill({ path: HTML_FILE, contentType: "text/html; charset=utf-8" }));
   await page.goto(href, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForFunction(() => !!window.KGGScan && !!window.KGGTherapyCockpit);
   // Fresh admin contexts intentionally have no real API key. Their existing
