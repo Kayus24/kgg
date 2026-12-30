@@ -16,6 +16,9 @@ server = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(server)
 
 
+from test_kgg_ui_lab_live_release import LiveReleaseTests  # noqa: F401  (runs with this module in the battery)
+
+
 SHA = "4" * 40
 
 
@@ -98,6 +101,8 @@ class KggUiLabMcpServerTests(unittest.TestCase):
                 "run_flow": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True},
                 "create_new_version": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
                 "deprecate_flow": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
+                "prepare_live_release": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": False, "openWorldHint": True},
+                "confirm_live_release": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True},
             },
         )
 
