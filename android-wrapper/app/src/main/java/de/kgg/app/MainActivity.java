@@ -133,6 +133,7 @@ public class MainActivity extends Activity {
     private KggDriveSyncBridge driveSyncBridge;
     private KggAsyncSyncBridge asyncSyncBridge;
     private KggPracticeBridge practiceBridge;
+    private KggPracticeLink pendingPracticeLink;
     private ValueCallback<Uri[]> filePathCallback;
     private WebChromeClient.FileChooserParams pendingFileChooserParams;
     private PermissionRequest pendingWebCameraRequest;
@@ -192,6 +193,10 @@ public class MainActivity extends Activity {
         if (initialCockpitCode == null && hasCockpitParameter(getIntent())) {
             webView.post(() -> showCockpitLinkError());
         }
+        // Reopening from the recent apps list repeats the old intent; do not ask again then.
+        if (savedInstanceState == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            openPracticeLink(getIntent());
+        }
         checkForWebAppUpdate();
         if (isPreviewProfile()) {
             configurePreviewStatusMonitoring();
@@ -204,6 +209,9 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (openPracticeLink(intent)) {
+            return;
+        }
         String cockpitCode = extractCockpitCode(intent);
         if (cockpitCode == null) {
             if (hasCockpitParameter(intent)) {
@@ -212,6 +220,48 @@ public class MainActivity extends Activity {
             return;
         }
         queueCockpitCode(cockpitCode);
+    }
+
+    private boolean openPracticeLink(Intent intent) {
+        String raw = intent == null ? null : intent.getDataString();
+        if (!KggPracticeLink.isPracticeLink(raw)) {
+            return false;
+        }
+        KggPracticeLink link = KggPracticeLink.parse(raw);
+        if (link == null) {
+            showPracticeLinkError();
+        } else {
+            pendingPracticeLink = link;
+            deliverPracticeLink(link, 60);
+        }
+        return true;
+    }
+
+    /** The web app may still be loading, so the link is offered again for up to 15 seconds. */
+    private void deliverPracticeLink(KggPracticeLink link, int attemptsLeft) {
+        if (webView == null || isDestroyed() || pendingPracticeLink != link) {
+            return;
+        }
+        String script = "(function(){var api=window.KGGPractice;"
+                + "return document.readyState==='complete'&&api&&api.offerInvite?api.offerInvite("
+                + JSONObject.quote(link.invite) + "," + JSONObject.quote(link.choice) + "):false;})()";
+        webView.evaluateJavascript(script, result -> {
+            if (pendingPracticeLink != link) {
+                return;
+            }
+            if ("true".equals(result)) {
+                pendingPracticeLink = null;
+            } else if (attemptsLeft > 1 && webView != null) {
+                webView.postDelayed(() -> deliverPracticeLink(link, attemptsLeft - 1), 250L);
+            } else {
+                pendingPracticeLink = null;
+                showPracticeLinkError();
+            }
+        });
+    }
+
+    private void showPracticeLinkError() {
+        Toast.makeText(this, "Praxis-Link konnte nicht geöffnet werden. Bitte den QR-Code in der App scannen.", Toast.LENGTH_LONG).show();
     }
 
     private void configureBackHandling() {

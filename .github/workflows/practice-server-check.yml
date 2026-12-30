@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'practice-server/**'
+      - 'beitritt/**'
       - 'kgg-update/src/patches/v157-practice-accounts.html'
       - 'android-wrapper/app/src/main/java/de/kgg/app/KggPractice*.java'
       - 'android-wrapper/app/src/main/java/de/kgg/app/KggDriveSyncTransport.java'

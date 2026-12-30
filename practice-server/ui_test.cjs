@@ -58,6 +58,37 @@ async function device(browser,html,viewport,java){
     add:name=>page.evaluate(label=>window.KGGSharedBank.merge({exercises:[{id:'test-'+label.length,name:label,sets:3,unit:'Wdh.',weightUnit:'kg',updatedAt:new Date().toISOString()}]}),name)};
 }
 
+// The page behind the printed QR code.
+async function joinPage(browser,link,viewport){
+  const base='https://kayus24.github.io/kgg/',html=fs.readFileSync(path.join(root,'beitritt/index.html'),'utf8');
+  const visit=async(url,version,userAgent)=>{
+    const context=await browser.newContext({viewport,userAgent:userAgent||'Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile',deviceScaleFactor:2}),page=await context.newPage();
+    const apk=base+'therapist-app/releases/v'+version+'/android/KGG_ANDROID_KOLLEGEN.apk';
+    await context.route('**/*',route=>{const asked=new URL(route.request().url());
+      if(asked.pathname==='/kgg/beitritt/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+      if(asked.pathname==='/kgg/therapist-app/android_update_manifest.json')return route.fulfill({json:{colleagueAndroidApkUrl:apk}});
+      return route.fulfill({status:204,body:''});});
+    await page.goto(url);return {page,apk,done:()=>context.close()};
+  };
+  assert(link.startsWith(base+'beitritt/#'),'QR code must lead to the join page');
+  let now=await visit(link,408);
+  if(shots)await now.page.screenshot({path:path.join(shots,'j1-auswahl.png')});
+  await now.page.getByRole('button',{name:'Nein, neues Konto erstellen'}).click();
+  await now.page.locator('#download').waitFor();
+  assert.equal(await now.page.locator('#download').getAttribute('href'),now.apk);
+  const open=await now.page.locator('#openApp').getAttribute('href');
+  assert(open.startsWith('intent://beitritt?'+link.split('#')[1]+'&k=neu#Intent;scheme=kggpraxis;package=de.kgg.app;'),open);
+  const fallback=decodeURIComponent(/browser_fallback_url=([^;]+);/.exec(open)[1]);
+  assert(await now.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'join page must fit the phone');
+  if(shots)await now.page.screenshot({path:path.join(shots,'j2-schritte.png'),fullPage:true});
+  await now.done();
+  now=await visit(fallback,406);
+  await now.page.getByText('Die App fehlt noch oder ist zu alt.').waitFor();await now.page.getByText('Die neue App ist noch nicht freigegeben.').waitFor();
+  assert(await now.page.locator('#download').isHidden(),'an app without practice accounts must not be offered');await now.done();
+  now=await visit(link,408,'Mozilla/5.0 (iPhone) Safari');await now.page.getByText('nur für Android').waitFor();assert(await now.page.locator('#choice').isHidden());await now.done();
+  now=await visit(link.slice(0,-3),408);await now.page.getByText('Dieser Link ist nicht vollständig.').waitFor();await now.done();
+}
+
 async function main(){
   const work=fs.mkdtempSync(path.join(os.tmpdir(),'kgg-praxis-'));
   const program=path.join(work,process.platform==='win32'?'praxis.exe':'praxis'),colleagueHtml=path.join(work,'colleague.html'),adminHtml=path.join(root,'kgg-update','index.html');
@@ -67,7 +98,7 @@ async function main(){
   assert(!/kggPracticeTeam|\/v1\/admin/.test(fs.readFileSync(colleagueHtml,'utf8')),'colleague app must not contain the approval list');
   const google=path.join(work,process.platform==='win32'?'google.exe':'google'),app=path.join(root,'android-wrapper/app/src/main/java/de/kgg/app');
   execFileSync('go',['build','-o',google,'./fakegoogle/run'],{cwd:__dirname});
-  execFileSync('javac',['-encoding','UTF-8','-cp',jar,'-d',work,...['KggPracticeClient','KggPracticeDrive','KggDriveSyncTransport'].map(name=>path.join(app,name+'.java')),
+  execFileSync('javac',['-encoding','UTF-8','-cp',jar,'-d',work,...['KggPracticeClient','KggPracticeDrive','KggPracticeLink','KggDriveSyncTransport'].map(name=>path.join(app,name+'.java')),
     path.join(root,'release-pipeline/tests/java/de/kgg/app/KggPracticeClientTest.java')],{stdio:'ignore'});
   const java=['-Dfile.encoding=UTF-8','-cp',work+path.delimiter+jar,'de.kgg.app.KggPracticeClientTest','serve',GOOGLE];
   const inGoogle=async()=>(await fetch(GOOGLE+'/test/requests')).json();
@@ -100,10 +131,17 @@ async function main(){
     const phone={width:390,height:844};
     const anna=await device(browser,colleagueHtml,phone,java),admin=await device(browser,adminHtml,{width:1280,height:900},java);
     
+    await joinPage(browser,link,phone);
     const jobs=await anna.page.evaluate(()=>(window.scanJobsState||[]).length);
     assert.deepEqual(await anna.scan(link),{type:'practiceInvite',accepted:true});
     assert.equal(await anna.page.evaluate(()=>(window.scanJobsState||[]).length),jobs,'practice QR must not become a scan job');
     await anna.says('Hast du schon ein Konto?');await anna.shot('1-konto-frage');
+    const fromPage=choice=>anna.page.evaluate(([raw,pick])=>window.KGGPractice.offerInvite(raw,pick),[link,choice]);
+    anna.traffic.length=0;
+    assert.equal(await fromPage('alt'),true);await anna.says('Mit dem Praxis-Computer verbinden?');await anna.shot('1b-verbinden');
+    assert.deepEqual(anna.traffic,[],'a link from a web page must not connect without a tap');
+    await anna.click('Abbrechen');await fromPage('alt');await anna.click('Verbinden');await anna.page.getByRole('button',{name:'Anmelden',exact:true}).waitFor();
+    await fromPage('neu');await anna.click('Verbinden');await anna.page.locator('#kggPracticeAgain').waitFor();await anna.click('Zurück');
     await anna.click('Neues Konto erstellen');
     await anna.page.fill('#kggPracticeName','Anna');await anna.page.fill('#kggPracticePass','passwort-1');await anna.page.fill('#kggPracticeAgain','passwort-2');
     await anna.page.locator('.kggPracticeFaces label').nth(9).click();

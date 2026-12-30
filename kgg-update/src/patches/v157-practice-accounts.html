@@ -51,7 +51,7 @@
   const available=!!(bridge&&typeof bridge.send==='function');
   const byId=id=>document.getElementById(id);
   const pending=new Map();
-  let sequence=0,connection=null,account=null,mode='',running=null,lastSync='',syncProblem='',room='';
+  let sequence=0,connection=null,account=null,mode='',running=null,lastSync='',syncProblem='',room='',offered=null;
 
   function make(tag,props,...children){
     const node=document.createElement(tag);
@@ -139,7 +139,11 @@
     const entry=byId('kggPracticeOpen');
     const label=!account?(connection&&connection.signedIn?'Praxis-Bibliothek: gerade nicht verbunden':'Praxis-Bibliothek verbinden'):account.status==='approved'?'Praxis-Bibliothek: '+(syncProblem?'gerade nicht verbunden':'verbunden'):account.status==='pending'?'Praxis-Bibliothek: wartet auf Freigabe':'Praxis-Bibliothek: kein Zugriff';
     if(entry)entry.textContent=label;
-    if(!connection||!connection.configured){
+    if(offered){
+      const {invite,choice}=offered;
+      view.append(make('p',{className:'notice',textContent:'Mit dem Praxis-Computer verbinden? Bestätige nur, wenn du gerade den QR-Code im Aufenthaltsraum gescannt hast.'}),
+        make('div',{className:'grid2'},button('Abbrechen',()=>{close();draw();}),button('Verbinden',()=>acceptInvite(invite,choice),true)));
+    }else if(!connection||!connection.configured){
       const invite=make('input',{id:'kggPracticeInvite',type:'url',autocomplete:'off'});
       view.append(make('p',{className:'notice',textContent:'Scanne den QR-Code aus dem Aufenthaltsraum mit „Plan scannen“. Dein Handy muss im Praxis-WLAN sein.'}),
         make('div',{className:'field'},make('label',{htmlFor:'kggPracticeInvite',textContent:'Oder den Link einfügen'}),invite),
@@ -170,15 +174,23 @@
     byId('kggPracticeModal').classList.add('open');say('');draw();
     refresh().then(()=>{draw();sync();}).catch(error=>{say(errorText(error));draw();});
   }
-  function close(){byId('kggPracticeModal').classList.remove('open');}
+  function close(){offered=null;byId('kggPracticeModal').classList.remove('open');}
 
   function isInvite(raw){return available&&INVITE.test(String(raw||'').trim());}
-  function acceptInvite(raw){
+  // Diesen Weg kann jede Webseite auslösen. Darum wird erst nach dem Antippen verbunden.
+  function offerInvite(raw,choice){
     if(!isInvite(raw))return false;
+    offered={invite:raw,choice};
+    byId('kggPracticeModal').classList.add('open');say('');draw();
+    return true;
+  }
+  function acceptInvite(raw,choice){
+    if(!isInvite(raw))return false;
+    offered=null;
     const [,address,fingerprint,code]=INVITE.exec(String(raw).trim());
     remember(JOIN_KEY,code);
     byId('kggPracticeModal').classList.add('open');say('Einen Moment …');
-    native({operation:'configure',address,fingerprint}).then(refresh).then(()=>{say('');draw();sync();})
+    native({operation:'configure',address,fingerprint}).then(refresh).then(()=>{if(!account&&!connection.signedIn)mode=choice==='neu'?'new':choice==='alt'?'login':'';say('');draw();sync();})
       .catch(error=>{say(errorText(error));draw();});
     return true;
   }
@@ -250,7 +262,7 @@
     window.addEventListener('kgg:native-sync-resume',sync);
     setInterval(()=>{if(document.visibilityState!=='hidden')sync();},60000);
   }
-  window.KGGPractice={available,open,close,isInvite,acceptInvite,sync,kit:{call,make,button,face,withMessage,account:()=>account}};
+  window.KGGPractice={available,open,close,isInvite,acceptInvite,offerInvite,sync,kit:{call,make,button,face,withMessage,account:()=>account}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
 </script>

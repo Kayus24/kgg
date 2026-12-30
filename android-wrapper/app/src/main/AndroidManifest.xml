@@ -36,6 +36,12 @@
                     android:host="kayus24.github.io"
                     android:path="/kgg/kgg-update/index.html" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kggpraxis" android:host="beitritt" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

@@ -120,25 +120,26 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-live-camera",
     "shared-catalog",
     "cockpit-format-b",
-    "practice-accounts"
+    "practice-accounts",
+    "practice-link"
   ],
   "currentVersion": {
-    "versionCode": 157,
-    "versionName": "1.0.157-practice-accounts",
-    "lastPatchId": "kgg-v157-practice-accounts",
+    "versionCode": 158,
+    "versionName": "1.0.158-practice-link",
+    "lastPatchId": "kgg-v158-practice-link",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v157-practice-accounts",
+  "latestPatchId": "kgg-v158-practice-link",
   "lastUpdateIntent": {
-    "id": "kgg-v157-practice-accounts",
-    "summary": "Kollegen melden sich mit Name, Passwort und Profilbild am Praxis-Computer an und erhalten geteilte Übungen nach Freigabe in der Haupt-App.",
+    "id": "kgg-v158-practice-link",
+    "summary": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
     "touched": [
-      "Übungsbibliothek",
-      "Scan/OCR"
+      "Übungsbibliothek"
     ],
     "notTouched": [
       "PDF",
       "QR/Patienten-App",
+      "Scan/OCR",
       "Parser",
       "Plan-State",
       "Medien/Upload",
@@ -264,25 +265,26 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-live-camera",
     "shared-catalog",
     "cockpit-format-b",
-    "practice-accounts"
+    "practice-accounts",
+    "practice-link"
   ],
   "currentVersion": {
-    "versionCode": 157,
-    "versionName": "1.0.157-practice-accounts",
-    "lastPatchId": "kgg-v157-practice-accounts",
+    "versionCode": 158,
+    "versionName": "1.0.158-practice-link",
+    "lastPatchId": "kgg-v158-practice-link",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v157-practice-accounts",
+  "latestPatchId": "kgg-v158-practice-link",
   "lastUpdateIntent": {
-    "id": "kgg-v157-practice-accounts",
-    "summary": "Kollegen melden sich mit Name, Passwort und Profilbild am Praxis-Computer an und erhalten geteilte Übungen nach Freigabe in der Haupt-App.",
+    "id": "kgg-v158-practice-link",
+    "summary": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
     "touched": [
-      "Übungsbibliothek",
-      "Scan/OCR"
+      "Übungsbibliothek"
     ],
     "notTouched": [
       "PDF",
       "QR/Patienten-App",
+      "Scan/OCR",
       "Parser",
       "Plan-State",
       "Medien/Upload",
@@ -299,8 +301,39 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 157,
+  "latestVersionCode": 158,
   "entries": [
+    {
+      "versionCode": 158,
+      "versionName": "1.0.158-practice-link",
+      "patchId": "kgg-v158-practice-link",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Link",
+      "reason": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
+      "whatChanged": [
+        "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 157,
       "versionName": "1.0.157-practice-accounts",
@@ -690,40 +723,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "Lokale Fehlerkorrektur THER-COCK-006 nach Nutzerfreigabe zur Fortsetzung und Emulatorprüfung am 13.12.2026. Am 14.12.2026 ergänzt um den getesteten Auslöser-Fix für dieselbe Kamera."
-    },
-    {
-      "versionCode": 142,
-      "versionName": "1.0.142-cockpit-photo-dialog",
-      "patchId": "kgg-v142-cockpit-photo-dialog",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Fotodialog im Telefon-Cockpit",
-      "reason": "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation.",
-      "whatChanged": [
-        "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation."
-      ],
-      "touchedAreas": [
-        "Handy-Layout",
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Freigabe vom 13.12.2026 für THER-COCK-006, nur Darstellung des Fotodialogs im Telefon-Cockpit."
     }
   ],
-  "latestVersionName": "1.0.157-practice-accounts",
+  "latestVersionName": "1.0.158-practice-link",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -1052,6 +1054,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "3c36f99a543036c06a1251558f51310718a17c15be147018dd4751925687b1c0",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v157-practice-accounts"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v158.json",
+      "snapshotVersionCode": 158,
+      "entryCount": 98,
+      "entriesSha256": "b6ce6361cf59bf890442282ffe598328e9d7d228029a151ac1a57d509dfbc8d0",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v158-practice-link"
     }
   ]
 }
@@ -1169,7 +1179,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v157-practice-accounts",
+  "lastUpdatedByPatchId": "kgg-v158-practice-link",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1304,7 +1314,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v157 Praxis-Konten</title>
+  <title>KGG Update v158 Praxis-Link</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17228,11 +17238,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v157_practice_accounts';
+  const VERSION='KGG_GITHUB_UPDATE_v158_practice_link';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v157","buildTime":"2026-12-30T16:17:24Z","buildCode":"module-v157-practice-accounts","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v158","buildTime":"2026-12-30T18:04:37Z","buildCode":"module-v158-practice-link","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -34314,7 +34324,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
   const available=!!(bridge&&typeof bridge.send==='function');
   const byId=id=>document.getElementById(id);
   const pending=new Map();
-  let sequence=0,connection=null,account=null,mode='',running=null,lastSync='',syncProblem='',room='';
+  let sequence=0,connection=null,account=null,mode='',running=null,lastSync='',syncProblem='',room='',offered=null;
 
   function make(tag,props,...children){
     const node=document.createElement(tag);
@@ -34402,7 +34412,11 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     const entry=byId('kggPracticeOpen');
     const label=!account?(connection&&connection.signedIn?'Praxis-Bibliothek: gerade nicht verbunden':'Praxis-Bibliothek verbinden'):account.status==='approved'?'Praxis-Bibliothek: '+(syncProblem?'gerade nicht verbunden':'verbunden'):account.status==='pending'?'Praxis-Bibliothek: wartet auf Freigabe':'Praxis-Bibliothek: kein Zugriff';
     if(entry)entry.textContent=label;
-    if(!connection||!connection.configured){
+    if(offered){
+      const {invite,choice}=offered;
+      view.append(make('p',{className:'notice',textContent:'Mit dem Praxis-Computer verbinden? Bestätige nur, wenn du gerade den QR-Code im Aufenthaltsraum gescannt hast.'}),
+        make('div',{className:'grid2'},button('Abbrechen',()=>{close();draw();}),button('Verbinden',()=>acceptInvite(invite,choice),true)));
+    }else if(!connection||!connection.configured){
       const invite=make('input',{id:'kggPracticeInvite',type:'url',autocomplete:'off'});
       view.append(make('p',{className:'notice',textContent:'Scanne den QR-Code aus dem Aufenthaltsraum mit „Plan scannen“. Dein Handy muss im Praxis-WLAN sein.'}),
         make('div',{className:'field'},make('label',{htmlFor:'kggPracticeInvite',textContent:'Oder den Link einfügen'}),invite),
@@ -34433,15 +34447,23 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     byId('kggPracticeModal').classList.add('open');say('');draw();
     refresh().then(()=>{draw();sync();}).catch(error=>{say(errorText(error));draw();});
   }
-  function close(){byId('kggPracticeModal').classList.remove('open');}
+  function close(){offered=null;byId('kggPracticeModal').classList.remove('open');}
 
   function isInvite(raw){return available&&INVITE.test(String(raw||'').trim());}
-  function acceptInvite(raw){
+  // Diesen Weg kann jede Webseite auslösen. Darum wird erst nach dem Antippen verbunden.
+  function offerInvite(raw,choice){
     if(!isInvite(raw))return false;
+    offered={invite:raw,choice};
+    byId('kggPracticeModal').classList.add('open');say('');draw();
+    return true;
+  }
+  function acceptInvite(raw,choice){
+    if(!isInvite(raw))return false;
+    offered=null;
     const [,address,fingerprint,code]=INVITE.exec(String(raw).trim());
     remember(JOIN_KEY,code);
     byId('kggPracticeModal').classList.add('open');say('Einen Moment …');
-    native({operation:'configure',address,fingerprint}).then(refresh).then(()=>{say('');draw();sync();})
+    native({operation:'configure',address,fingerprint}).then(refresh).then(()=>{if(!account&&!connection.signedIn)mode=choice==='neu'?'new':choice==='alt'?'login':'';say('');draw();sync();})
       .catch(error=>{say(errorText(error));draw();});
     return true;
   }
@@ -34513,7 +34535,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     window.addEventListener('kgg:native-sync-resume',sync);
     setInterval(()=>{if(document.visibilityState!=='hidden')sync();},60000);
   }
-  window.KGGPractice={available,open,close,isInvite,acceptInvite,sync,kit:{call,make,button,face,withMessage,account:()=>account}};
+  window.KGGPractice={available,open,close,isInvite,acceptInvite,offerInvite,sync,kit:{call,make,button,face,withMessage,account:()=>account}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
 </script>
@@ -34590,6 +34612,18 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 </script>
 <!-- KGG_ADMIN_ONLY_END -->
 <!-- KGG PATCH END kgg-v157-practice-accounts -->
+<!-- KGG PATCH START kgg-v158-practice-link -->
+<!-- Praxis-Link -->
+<script id="kgg-v158-practice-link">
+(function(){
+  "use strict";
+  const PATCH_ID="kgg-v158-practice-link";
+  // Die Nachfrage selbst steht bei der Anmeldung: KGGPractice.offerInvite in v157-practice-accounts.html.
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true};
+})();
+</script>
+<!-- KGG PATCH END kgg-v158-practice-link -->
 
 </body>
 </html>

@@ -13,6 +13,13 @@ node ui_test.cjs --json-jar <org.json-Jar>        # Haupt-App und Kollegen-App g
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o kgg-praxis.exe .
 ```
 
+## Seite hinter dem QR-Code
+
+`beitritt/index.html` fragt nach einem vorhandenen Konto, bietet die Kollegen-App zum Laden an und öffnet sie über `kggpraxis://beitritt`. Die Daten aus dem QR-Code stehen hinter `#` und gehen nicht an den Webserver. Die App verbindet sich erst, wenn man es dort bestätigt.
+
+- Die Seite bietet nur eine Kollegen-App ab Version **v408** an (`FIRST_VERSION`). Frühere Versionen kennen keine Praxis-Konten.
+- Die Seite ist noch **nicht** Teil der Freigabe-Werkzeuge für GitHub Pages. Vor dem Aushängen des QR-Codes muss sie zusammen mit der neuen App nach `pages-live`.
+
 ## Betrieb
 
 - Erster Start: `http://127.0.0.1:8788` am selben Computer öffnen und das Verwaltungskonto anlegen. Danach zeigt dieselbe Seite den QR-Code zum Drucken und zum Verbinden der Haupt-App.

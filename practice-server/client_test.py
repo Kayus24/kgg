@@ -57,7 +57,7 @@ def main() -> None:
         google = work / ("google.exe" if os.name == "nt" else "google")
         subprocess.run(["go", "build", "-o", str(google), "./fakegoogle/run"], cwd=HERE, check=True)
         app = ROOT / "android-wrapper/app/src/main/java/de/kgg/app"
-        sources = [app / "KggPracticeClient.java", app / "KggPracticeDrive.java", app / "KggDriveSyncTransport.java",
+        sources = [app / "KggPracticeClient.java", app / "KggPracticeDrive.java", app / "KggPracticeLink.java", app / "KggDriveSyncTransport.java",
                    ROOT / "release-pipeline/tests/java/de/kgg/app/KggPracticeClientTest.java"]
         subprocess.run(["javac", "-encoding", "UTF-8", "-cp", jar, "-d", folder, *map(str, sources)], check=True)
         stand_in = subprocess.Popen([str(google), GOOGLE.removeprefix("http://")])

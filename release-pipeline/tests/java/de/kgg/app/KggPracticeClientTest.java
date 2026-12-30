@@ -62,6 +62,12 @@ public final class KggPracticeClientTest {
             check(!KggPracticeClient.privateAddress(bad), bad);
         check(KggPracticeClient.privateAddress("172.31.0.1:8787"), "private address refused");
 
+        String keys = "a=192.168.1.5:8787&f=" + "0a".repeat(32) + "&c=" + "0b".repeat(16);
+        KggPracticeLink page = KggPracticeLink.parse("kggpraxis://beitritt?" + keys + "&k=neu");
+        check(page != null && page.choice.equals("neu") && page.invite.equals("https://kayus24.github.io/kgg/beitritt/#" + keys), "join link refused");
+        for (String bad : new String[]{null, "", "kggpraxis://beitritt?" + keys, "kggpraxis://beitritt?" + keys + "&k=admin", "kggpraxis://beitritt?" + keys + "&k=neu&x=1", "kggpraxis://other?" + keys + "&k=neu", "https://beitritt?" + keys + "&k=neu"})
+            check(KggPracticeLink.parse(bad) == null, "join link accepted: " + bad);
+
         Memory adminMemory = new Memory(), annaMemory = new Memory();
         KggPracticeClient admin = new KggPracticeClient(adminMemory, google), anna = new KggPracticeClient(annaMemory, google);
         fails("not_configured", anna, "/v1/info");

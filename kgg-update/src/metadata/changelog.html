@@ -3,8 +3,39 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 157,
+  "latestVersionCode": 158,
   "entries": [
+    {
+      "versionCode": 158,
+      "versionName": "1.0.158-practice-link",
+      "patchId": "kgg-v158-practice-link",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Link",
+      "reason": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
+      "whatChanged": [
+        "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 157,
       "versionName": "1.0.157-practice-accounts",
@@ -394,40 +425,9 @@
         "certification": "pending"
       },
       "approvalNote": "Lokale Fehlerkorrektur THER-COCK-006 nach Nutzerfreigabe zur Fortsetzung und Emulatorprüfung am 13.12.2026. Am 14.12.2026 ergänzt um den getesteten Auslöser-Fix für dieselbe Kamera."
-    },
-    {
-      "versionCode": 142,
-      "versionName": "1.0.142-cockpit-photo-dialog",
-      "patchId": "kgg-v142-cockpit-photo-dialog",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Fotodialog im Telefon-Cockpit",
-      "reason": "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation.",
-      "whatChanged": [
-        "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation."
-      ],
-      "touchedAreas": [
-        "Handy-Layout",
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Freigabe vom 13.12.2026 für THER-COCK-006, nur Darstellung des Fotodialogs im Telefon-Cockpit."
     }
   ],
-  "latestVersionName": "1.0.157-practice-accounts",
+  "latestVersionName": "1.0.158-practice-link",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -756,6 +756,14 @@
       "entriesSha256": "3c36f99a543036c06a1251558f51310718a17c15be147018dd4751925687b1c0",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v157-practice-accounts"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v158.json",
+      "snapshotVersionCode": 158,
+      "entryCount": 98,
+      "entriesSha256": "b6ce6361cf59bf890442282ffe598328e9d7d228029a151ac1a57d509dfbc8d0",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v158-practice-link"
     }
   ]
 }
