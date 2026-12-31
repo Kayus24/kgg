@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const option=name=>{const at=process.argv.indexOf('--'+name);return at<0?'':process.argv[at+1];};
 const address=option('address')||Object.values(os.networkInterfaces()).flat().find(item=>item.family==='IPv4'&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(item.address))?.address;
-const shots=option('shots'),SETUP='http://127.0.0.1:8788/',GOOGLE='http://127.0.0.1:8789',jar=path.resolve(option('json-jar')),PASSWORD='verwaltung-1',python=process.platform==='win32'?'python':'python3';
+const shots=option('shots'),SETUP='http://127.0.0.1:8788/',GOOGLE='http://127.0.0.1:8789',jar=path.resolve(option('json-jar')),PASSWORD='1',python=process.platform==='win32'?'python':'python3';
 assert(address,'Kein privates Netz gefunden');
 
 // One device's native side: the app's own Java client in its own process.

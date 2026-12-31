@@ -1,7 +1,7 @@
 {
-  "versionCode": 159,
-  "versionName": "1.0.159-practice-delete-right",
-  "indexUrl": "index.html?v=159",
-  "sha256": "7cdd89ef3e71ae0f5af9d1c77255b7a646aaaf5a7e40166c805f1b0a0d71240d",
-  "notes": "v159: Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person."
+  "versionCode": 160,
+  "versionName": "1.0.160-practice-password-length",
+  "indexUrl": "index.html?v=160",
+  "sha256": "1b73fa52008ccff684ba6c1c491b4389616f59062c876966260b94478ac956be",
+  "notes": "v160: Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein."
 }

@@ -1,13 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<!--
-KGG INTERNAL SOURCE TRUTH — READ THIS FIRST
-
-Machine-readable app state, patch rules, and changelog are embedded near the top of this HTML.
-Before editing this app, any LLM/agent/human should read these blocks:
-1. <script type="application/json" id="kgg-source-truth">
+<script type="application/json" id="kgg-source-truth">
 {
   "schema": 1,
   "app": "KGG Plan",
@@ -122,18 +113,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-format-b",
     "practice-accounts",
     "practice-link",
-    "practice-delete-right"
+    "practice-delete-right",
+    "practice-password-length"
   ],
   "currentVersion": {
-    "versionCode": 159,
-    "versionName": "1.0.159-practice-delete-right",
-    "lastPatchId": "kgg-v159-practice-delete-right",
+    "versionCode": 160,
+    "versionName": "1.0.160-practice-password-length",
+    "lastPatchId": "kgg-v160-practice-password-length",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v159-practice-delete-right",
+  "latestPatchId": "kgg-v160-practice-password-length",
   "lastUpdateIntent": {
-    "id": "kgg-v159-practice-delete-right",
-    "summary": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
+    "id": "kgg-v160-practice-password-length",
+    "summary": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -152,4 +144,3 @@ Before editing this app, any LLM/agent/human should read these blocks:
   }
 }
 </script>
-<!-- END kgg-source-truth -->

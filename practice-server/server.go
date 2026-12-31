@@ -276,8 +276,9 @@ func cleanName(raw string) (string, error) {
 	return name, nil
 }
 
+// checkPassword sets no length on purpose: the practice owner wants none. Only empty is refused.
 func checkPassword(password string) error {
-	if utf8.RuneCountInString(password) < 8 || len(password) > 256 {
+	if password == "" {
 		return errBadPassword
 	}
 	return nil
@@ -381,7 +382,7 @@ func (s *Server) login(c *call) (any, error) {
 		return nil, err
 	}
 	name := strings.Join(strings.Fields(in.Name), " ")
-	if len(name) > 200 || len(in.Password) > 256 {
+	if len(name) > 200 {
 		return nil, errLogin
 	}
 	ip := clientIP(c.Request)
@@ -467,7 +468,7 @@ func (s *Server) changePassword(c *call) (any, error) {
 		return nil, errTooManyTries
 	}
 	s.logins.add(key, s.now())
-	if len(in.Old) > 256 || !s.verify(c.account.Password, in.Old) {
+	if !s.verify(c.account.Password, in.Old) {
 		return nil, errLogin
 	}
 	token, err := s.setPassword(c.account.ID, in.New, c.account.Password.Hash)

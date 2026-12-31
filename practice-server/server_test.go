@@ -134,7 +134,12 @@ func TestRegistration(t *testing.T) {
 	try(409, "name_taken", old, "jörg müller", "passwort-1", 0)
 	try(400, "invalid_name", old, "A", "passwort-1", 0)
 	try(400, "invalid_name", old, "An\u202ena", "passwort-1", 0)
-	try(400, "invalid_password", old, "Anna", "kurz", 0)
+	try(400, "invalid_password", old, "Anna", "", 0)
+	for name, password := range map[string]string{"Kurz": "1", "Lang": strings.Repeat("ä", 5000)} {
+		f.want(200, "", "POST", "/v1/register", "", object{"joinCode": old, "name": name, "password": password, "avatar": 0})
+		f.want(200, "", "POST", "/v1/login", "", object{"name": name, "password": password})
+		f.want(401, "login_failed", "POST", "/v1/login", "", object{"name": name, "password": password + "x"})
+	}
 	try(400, "bad_request", old, "Anna", "passwort-1", avatarCount)
 	join := f.want(200, "", "POST", "/v1/admin/join/rotate", admin, nil)
 	for _, link := range join["links"].([]any) {

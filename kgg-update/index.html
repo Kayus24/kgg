@@ -122,18 +122,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-format-b",
     "practice-accounts",
     "practice-link",
-    "practice-delete-right"
+    "practice-delete-right",
+    "practice-password-length"
   ],
   "currentVersion": {
-    "versionCode": 159,
-    "versionName": "1.0.159-practice-delete-right",
-    "lastPatchId": "kgg-v159-practice-delete-right",
+    "versionCode": 160,
+    "versionName": "1.0.160-practice-password-length",
+    "lastPatchId": "kgg-v160-practice-password-length",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v159-practice-delete-right",
+  "latestPatchId": "kgg-v160-practice-password-length",
   "lastUpdateIntent": {
-    "id": "kgg-v159-practice-delete-right",
-    "summary": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
+    "id": "kgg-v160-practice-password-length",
+    "summary": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -268,18 +269,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "cockpit-format-b",
     "practice-accounts",
     "practice-link",
-    "practice-delete-right"
+    "practice-delete-right",
+    "practice-password-length"
   ],
   "currentVersion": {
-    "versionCode": 159,
-    "versionName": "1.0.159-practice-delete-right",
-    "lastPatchId": "kgg-v159-practice-delete-right",
+    "versionCode": 160,
+    "versionName": "1.0.160-practice-password-length",
+    "lastPatchId": "kgg-v160-practice-password-length",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v159-practice-delete-right",
+  "latestPatchId": "kgg-v160-practice-password-length",
   "lastUpdateIntent": {
-    "id": "kgg-v159-practice-delete-right",
-    "summary": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
+    "id": "kgg-v160-practice-password-length",
+    "summary": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -303,8 +305,39 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 159,
+  "latestVersionCode": 160,
   "entries": [
+    {
+      "versionCode": 160,
+      "versionName": "1.0.160-practice-password-length",
+      "patchId": "kgg-v160-practice-password-length",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Passwort ohne Längenvorgabe",
+      "reason": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
+      "whatChanged": [
+        "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 159,
       "versionName": "1.0.159-practice-delete-right",
@@ -692,41 +725,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B Beta auf Basis KGG-I-001"
-    },
-    {
-      "versionCode": 144,
-      "versionName": "1.0.144-shared-catalog",
-      "patchId": "kgg-v144-shared-catalog",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Gemeinsame Übungsbibliothek",
-      "reason": "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder",
-      "whatChanged": [
-        "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder"
-      ],
-      "touchedAreas": [
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "KGG-I-001 lokaler Funktionsauftrag, danach Archiv verdichten"
     }
   ],
-  "latestVersionName": "1.0.159-practice-delete-right",
+  "latestVersionName": "1.0.160-practice-password-length",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -1071,6 +1072,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "3c4a8dd92e0b64f3f44bd348d7c2889f4c0377c390d011d4be5a7770a676c9c4",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v159-practice-delete-right"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v160.json",
+      "snapshotVersionCode": 160,
+      "entryCount": 100,
+      "entriesSha256": "ac39373d0c988517bfb2b9c79aa5d629c37996798946a5bba18fa1f45e028adc",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v160-practice-password-length"
     }
   ]
 }
@@ -1188,7 +1197,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v159-practice-delete-right",
+  "lastUpdatedByPatchId": "kgg-v160-practice-password-length",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1323,7 +1332,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v159 Praxis-Löschrecht</title>
+  <title>KGG Update v160 Praxis-Passwort ohne Längenvorgabe</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17247,11 +17256,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v159_practice_delete_right';
+  const VERSION='KGG_GITHUB_UPDATE_v160_practice_password_length';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v159","buildTime":"2026-12-30T18:59:37Z","buildCode":"module-v159-practice-delete-right","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v160","buildTime":"2026-12-31T12:03:11Z","buildCode":"module-v160-practice-password-length","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -34320,7 +34329,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     not_logged_in:'Bitte neu anmelden.',
     try_later:'Zu viele Versuche. Bitte in 15 Minuten noch einmal.',
     invalid_name:'Der Name muss 2 bis 40 Zeichen haben.',
-    invalid_password:'Das Passwort braucht mindestens 8 Zeichen.',
+    invalid_password:'Bitte gib ein Passwort ein.',
     name_taken:'Diesen Namen gibt es schon. Bitte einen anderen wählen.',
     invalid_join_code:'Dieser QR-Code ist nicht mehr gültig. Bitte den aktuellen QR-Code in der Praxis scannen.',
     too_many_requests_pending:'Gerade warten zu viele Anfragen. Bitte später noch einmal.',
@@ -34397,7 +34406,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
   }
   function drawForm(view,isNew){
     const [nameRow,name]=field('Name',{id:'kggPracticeName',autocomplete:'username',minLength:2,maxLength:40});
-    const [passRow,pass]=field(isNew?'Passwort (mindestens 8 Zeichen)':'Passwort',{id:'kggPracticePass',type:'password',autocomplete:isNew?'new-password':'current-password'});
+    const [passRow,pass]=field('Passwort',{id:'kggPracticePass',type:'password',autocomplete:isNew?'new-password':'current-password'});
     const [againRow,again]=field('Passwort wiederholen',{id:'kggPracticeAgain',type:'password',autocomplete:'new-password'});
     const faces=make('fieldset',{className:'kggPracticeFaces'},make('legend',{className:'label',textContent:'Profilbild'}));
     if(isNew)FACES.forEach((emoji,index)=>faces.append(make('label',{},make('input',{type:'radio',name:'kggPracticeFace',value:String(index),checked:index===0,'aria-label':'Profilbild '+(index+1)}),face(index))));
@@ -34585,7 +34594,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
       make('div',{className:'row'},face(person.avatar),make('div',{},make('b',{textContent:person.name}),
         make('small',{textContent:STATUS[person.status]+' · seit '+new Date(person.createdAt).toLocaleDateString('de-DE')}))),actions);
     if(resetting===person.id){
-      const input=make('input',{id:'kggPracticeReset',type:'text',minLength:8,required:true,autocomplete:'off'});
+      const input=make('input',{id:'kggPracticeReset',type:'text',required:true,autocomplete:'off'});
       const form=make('form',{},make('div',{className:'field'},make('label',{htmlFor:'kggPracticeReset',textContent:'Neues Passwort für '+person.name}),input),
         make('button',{type:'submit',className:'primary',textContent:'Passwort speichern'}));
       form.addEventListener('submit',event=>{event.preventDefault();const password=input.value;act(async()=>{
@@ -34652,6 +34661,18 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 })();
 </script>
 <!-- KGG PATCH END kgg-v159-practice-delete-right -->
+<!-- KGG PATCH START kgg-v160-practice-password-length -->
+<!-- Praxis-Passwort ohne Längenvorgabe -->
+<script id="kgg-v160-practice-password-length">
+(function(){
+  "use strict";
+  const PATCH_ID="kgg-v160-practice-password-length";
+  // Formular und Fehlertext stehen in v157-practice-accounts.html, die Prüfung selbst in practice-server/server.go.
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true};
+})();
+</script>
+<!-- KGG PATCH END kgg-v160-practice-password-length -->
 
 </body>
 </html>

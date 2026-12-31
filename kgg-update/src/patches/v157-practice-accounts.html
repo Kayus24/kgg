@@ -38,7 +38,7 @@
     not_logged_in:'Bitte neu anmelden.',
     try_later:'Zu viele Versuche. Bitte in 15 Minuten noch einmal.',
     invalid_name:'Der Name muss 2 bis 40 Zeichen haben.',
-    invalid_password:'Das Passwort braucht mindestens 8 Zeichen.',
+    invalid_password:'Bitte gib ein Passwort ein.',
     name_taken:'Diesen Namen gibt es schon. Bitte einen anderen wählen.',
     invalid_join_code:'Dieser QR-Code ist nicht mehr gültig. Bitte den aktuellen QR-Code in der Praxis scannen.',
     too_many_requests_pending:'Gerade warten zu viele Anfragen. Bitte später noch einmal.',
@@ -115,7 +115,7 @@
   }
   function drawForm(view,isNew){
     const [nameRow,name]=field('Name',{id:'kggPracticeName',autocomplete:'username',minLength:2,maxLength:40});
-    const [passRow,pass]=field(isNew?'Passwort (mindestens 8 Zeichen)':'Passwort',{id:'kggPracticePass',type:'password',autocomplete:isNew?'new-password':'current-password'});
+    const [passRow,pass]=field('Passwort',{id:'kggPracticePass',type:'password',autocomplete:isNew?'new-password':'current-password'});
     const [againRow,again]=field('Passwort wiederholen',{id:'kggPracticeAgain',type:'password',autocomplete:'new-password'});
     const faces=make('fieldset',{className:'kggPracticeFaces'},make('legend',{className:'label',textContent:'Profilbild'}));
     if(isNew)FACES.forEach((emoji,index)=>faces.append(make('label',{},make('input',{type:'radio',name:'kggPracticeFace',value:String(index),checked:index===0,'aria-label':'Profilbild '+(index+1)}),face(index))));
@@ -303,7 +303,7 @@
       make('div',{className:'row'},face(person.avatar),make('div',{},make('b',{textContent:person.name}),
         make('small',{textContent:STATUS[person.status]+' · seit '+new Date(person.createdAt).toLocaleDateString('de-DE')}))),actions);
     if(resetting===person.id){
-      const input=make('input',{id:'kggPracticeReset',type:'text',minLength:8,required:true,autocomplete:'off'});
+      const input=make('input',{id:'kggPracticeReset',type:'text',required:true,autocomplete:'off'});
       const form=make('form',{},make('div',{className:'field'},make('label',{htmlFor:'kggPracticeReset',textContent:'Neues Passwort für '+person.name}),input),
         make('button',{type:'submit',className:'primary',textContent:'Passwort speichern'}));
       form.addEventListener('submit',event=>{event.preventDefault();const password=input.value;act(async()=>{

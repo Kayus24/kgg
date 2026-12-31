@@ -187,8 +187,8 @@ func (s *Server) setupRoutes() http.Handler {
 		if !done {
 			body = `<p>Lege hier dein Verwaltungskonto an. Damit gibst du später Kollegen frei.</p>
 <form method="post"><label>Name<input name="name" required minlength="2" maxlength="40"></label>
-<label>Passwort (mindestens 8 Zeichen)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-<label>Passwort wiederholen<input name="repeat" type="password" required minlength="8" autocomplete="new-password"></label>
+<label>Passwort<input name="password" type="password" required autocomplete="new-password"></label>
+<label>Passwort wiederholen<input name="repeat" type="password" required autocomplete="new-password"></label>
 <button>Konto anlegen</button></form>`
 		}
 		if message != "" {
@@ -243,7 +243,7 @@ func (s *Server) createAdmin(rawName, password, repeat string) string {
 		return "Der Name muss 2 bis 40 Zeichen haben."
 	}
 	if checkPassword(password) != nil {
-		return "Das Passwort braucht mindestens 8 Zeichen."
+		return "Bitte ein Passwort eingeben."
 	}
 	if password != repeat {
 		return "Die Passwörter sind nicht gleich."

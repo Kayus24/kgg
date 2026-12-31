@@ -61,7 +61,7 @@ Anmeldung über `Authorization: Bearer <token>`. Fehler kommen als `{"error":"co
 | Aufruf | Wer | Zweck |
 |---|---|---|
 | `GET /info` | alle | Programm erkennen |
-| `POST /register` `{joinCode,name,password,avatar}` | alle mit Praxis-Code | Konto anfragen, Status `pending` |
+| `POST /register` `{joinCode,name,password,avatar}` | alle mit Praxis-Code | Konto anfragen, Status `pending`. Das Passwort darf beliebig kurz oder lang sein, nur nicht leer. Eine ganze Anfrage ist auf 16 KB begrenzt. |
 | `POST /login` `{name,password}` | alle | Anmelden |
 | `GET /me`, `POST /logout`, `POST /me/password` `{old,new}` | angemeldet | Eigenes Konto |
 | `GET /drive`, `GET /drive/{refused}` | freigegeben | Leseschlüssel, Ordner und Restzeit; `{refused}` ist der SHA-256 eines abgelehnten Schlüssels |

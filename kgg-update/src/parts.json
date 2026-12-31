@@ -94,7 +94,8 @@
     "kgg-v145-cockpit-format-b",
     "kgg-v157-practice-accounts",
     "kgg-v158-practice-link",
-    "kgg-v159-practice-delete-right"
+    "kgg-v159-practice-delete-right",
+    "kgg-v160-practice-password-length"
   ],
   "parts": [
     "base-head.html",
@@ -206,6 +207,7 @@
     "patches/v157-practice-accounts.html",
     "patches/v158-practice-link.html",
     "patches/v159-practice-delete-right.html",
+    "patches/v160-practice-password-length.html",
     "footer.html"
   ]
 }

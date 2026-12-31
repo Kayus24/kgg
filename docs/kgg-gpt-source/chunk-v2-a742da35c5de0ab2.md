@@ -3,8 +3,39 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 159,
+  "latestVersionCode": 160,
   "entries": [
+    {
+      "versionCode": 160,
+      "versionName": "1.0.160-practice-password-length",
+      "patchId": "kgg-v160-practice-password-length",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Passwort ohne Längenvorgabe",
+      "reason": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
+      "whatChanged": [
+        "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 159,
       "versionName": "1.0.159-practice-delete-right",
@@ -392,41 +423,9 @@
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B Beta auf Basis KGG-I-001"
-    },
-    {
-      "versionCode": 144,
-      "versionName": "1.0.144-shared-catalog",
-      "patchId": "kgg-v144-shared-catalog",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Gemeinsame Übungsbibliothek",
-      "reason": "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder",
-      "whatChanged": [
-        "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder"
-      ],
-      "touchedAreas": [
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "KGG-I-001 lokaler Funktionsauftrag, danach Archiv verdichten"
     }
   ],
-  "latestVersionName": "1.0.159-practice-delete-right",
+  "latestVersionName": "1.0.160-practice-password-length",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -771,6 +770,14 @@
       "entriesSha256": "3c4a8dd92e0b64f3f44bd348d7c2889f4c0377c390d011d4be5a7770a676c9c4",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v159-practice-delete-right"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v160.json",
+      "snapshotVersionCode": 160,
+      "entryCount": 100,
+      "entriesSha256": "ac39373d0c988517bfb2b9c79aa5d629c37996798946a5bba18fa1f45e028adc",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v160-practice-password-length"
     }
   ]
 }
