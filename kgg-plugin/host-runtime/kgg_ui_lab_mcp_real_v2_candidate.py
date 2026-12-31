@@ -12,8 +12,9 @@ import sys
 RUNTIME_ROOT = Path(r'C:\src\kgg-runtime\ui-lab')
 ACTIVE_FILE = RUNTIME_ROOT / 'current.json'
 SCHEMA = 'kgg-ui-lab/active-runtime/v1'
-APPROVED_TOOL_CONTRACT_SHA256 = frozenset(('0cc291eface08da646164bc0785b78f1800f6b201255ad0cf3d581c13973f071', '4ca861d8504daed6d2f1698306f97dab3dbe2bea0506fc39ef1eae0c816d685d'))
+APPROVED_TOOL_CONTRACT_SHA256 = frozenset(('0cc291eface08da646164bc0785b78f1800f6b201255ad0cf3d581c13973f071', '4ca861d8504daed6d2f1698306f97dab3dbe2bea0506fc39ef1eae0c816d685d', '884e42f3476ca715a281ebc3914782efa0b564c66f764535eead90cdf55b185c'))
 PREVIEW_TOOL_CONTRACT_SHA256 = '4ca861d8504daed6d2f1698306f97dab3dbe2bea0506fc39ef1eae0c816d685d'
+LIVE_RELEASE_TOOL_CONTRACT_SHA256 = '884e42f3476ca715a281ebc3914782efa0b564c66f764535eead90cdf55b185c'
 BASE_WORKFLOW_OPERATIONS = 'submitKggReadOnlyValidation,submitKggAdminEditorSyncPreflight,submitKggPreviewAuto'
 PREVIEW_WORKFLOW_OPERATIONS = BASE_WORKFLOW_OPERATIONS + ',submitKggVerifiedPatientPrPreview'
 KEYS = frozenset(('schema', 'release', 'server_sha256', 'server_version', 'tool_contract_sha256'))
@@ -52,12 +53,14 @@ def select_server(config_path=ACTIVE_FILE):
         raise RuntimeError('runtime_contract_mismatch')
     if digest == PREVIEW_TOOL_CONTRACT_SHA256 and namespace['SERVER_VERSION'] != '1.5.0':
         raise RuntimeError('new_contract_requires_version_1_5_0')
+    if digest == LIVE_RELEASE_TOOL_CONTRACT_SHA256 and namespace['SERVER_VERSION'] != '1.6.0':
+        raise RuntimeError('live_release_contract_requires_version_1_6_0')
     return server, digest
 
 def workflow_operations(contract: str) -> str:
     if contract not in APPROVED_TOOL_CONTRACT_SHA256:
         raise RuntimeError('runtime_contract_mismatch')
-    return PREVIEW_WORKFLOW_OPERATIONS if contract == PREVIEW_TOOL_CONTRACT_SHA256 else BASE_WORKFLOW_OPERATIONS
+    return PREVIEW_WORKFLOW_OPERATIONS if contract in (PREVIEW_TOOL_CONTRACT_SHA256, LIVE_RELEASE_TOOL_CONTRACT_SHA256) else BASE_WORKFLOW_OPERATIONS
 
 
 def main():
@@ -69,6 +72,9 @@ def main():
     server, contract = select_server()
     # Never enable a new operation while booting the old verified runtime.
     os.environ['KGG_GITHUB_WORKFLOW_OPERATIONS'] = workflow_operations(contract)
+    # Live release stays an explicit host opt-in and only for its own contract.
+    if contract != LIVE_RELEASE_TOOL_CONTRACT_SHA256:
+        os.environ.pop('KGG_LIVE_RELEASE_WIDGET', None)
     # The runtime pointer is updated atomically by the trusted host, not by
     # model-supplied tool inputs. A failed validation stops before boot.
     runpy.run_path(str(server), run_name='__main__')

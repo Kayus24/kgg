@@ -136,10 +136,13 @@ class HostToolCatalogTests(unittest.TestCase):
         launcher = runpy.run_path(str(host_runtime / "kgg_ui_lab_mcp_real_v2_candidate.py"))
         legacy = "0cc291eface08da646164bc0785b78f1800f6b201255ad0cf3d581c13973f071"
         preview = "4ca861d8504daed6d2f1698306f97dab3dbe2bea0506fc39ef1eae0c816d685d"
+        live_release = "884e42f3476ca715a281ebc3914782efa0b564c66f764535eead90cdf55b185c"
 
         self.assertEqual(runtime["APPROVED_CONTRACT"], legacy)
         self.assertEqual(runtime["STAGED_PREVIEW_CONTRACT"], preview)
-        self.assertEqual(launcher["APPROVED_TOOL_CONTRACT_SHA256"], {legacy, preview})
+        self.assertEqual(launcher["APPROVED_TOOL_CONTRACT_SHA256"], {legacy, preview, live_release})
+        self.assertEqual(runtime["LIVE_RELEASE_CONTRACT"], live_release)
+        self.assertEqual(launcher["LIVE_RELEASE_TOOL_CONTRACT_SHA256"], live_release)
         self.assertEqual(launcher["PREVIEW_TOOL_CONTRACT_SHA256"], preview)
         self.assertEqual(
             launcher["workflow_operations"](legacy), launcher["BASE_WORKFLOW_OPERATIONS"],
@@ -149,8 +152,8 @@ class HostToolCatalogTests(unittest.TestCase):
             "schema": runtime["SCHEMA"],
             "release": "kgg-plugin",
             "server_sha256": runtime["sha"](SERVER_PATH.read_bytes()),
-            "server_version": "1.5.0",
-            "tool_contract_sha256": preview,
+            "server_version": "1.6.0",
+            "tool_contract_sha256": live_release,
         })
 
 
