@@ -22,6 +22,6 @@ jobs:
         shell: bash
         run: |
           node .github/probe/patch.cjs release-pipeline/kgg_ticket_037_real_plan_smoke.js
-          for i in $(seq 1 14); do
+          for i in $(seq 1 20); do
             if node release-pipeline/kgg_ticket_037_real_plan_smoke_probe.js --case=phone-cockpit-entry-390 > out.log 2>&1; then echo "RUN $i PASS"; grep PROBE out.log | grep -v console | head -5; else echo "RUN $i FAIL"; grep -E "PROBE|Error: " out.log | cut -c1-1200; fi
           done
