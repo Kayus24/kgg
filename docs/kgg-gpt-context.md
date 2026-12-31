@@ -42,9 +42,9 @@ If this file conflicts with `kgg-update/version.json` or `therapist-app/android_
 
 ## Current Versions
 
-- Source web version: v162 / `1.0.162-sync-id-collision`.
-- Source index URL: `index.html?v=162`.
-- Source notes: v162: Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an.
+- Source web version: v163 / `1.0.163-practice-away-hint`.
+- Source index URL: `index.html?v=163`.
+- Source notes: v163: Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.
 - Live Admin release: `r0439` / `1.0.131-qr-cockpit-tablet-integrated`.
 - Live Admin URL: `https://kayus24.github.io/kgg/therapist-app/releases/web/r0439/admin.html`.
 - Live colleague release: `r0426` / `1.0.65-source-control-char-guard`.

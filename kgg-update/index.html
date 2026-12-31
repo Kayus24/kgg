@@ -125,18 +125,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "practice-delete-right",
     "practice-password-length",
     "practice-delete-right-forward",
-    "sync-id-collision"
+    "sync-id-collision",
+    "practice-away-hint"
   ],
   "currentVersion": {
-    "versionCode": 162,
-    "versionName": "1.0.162-sync-id-collision",
-    "lastPatchId": "kgg-v162-sync-id-collision",
+    "versionCode": 163,
+    "versionName": "1.0.163-practice-away-hint",
+    "lastPatchId": "kgg-v163-practice-away-hint",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v162-sync-id-collision",
+  "latestPatchId": "kgg-v163-practice-away-hint",
   "lastUpdateIntent": {
-    "id": "kgg-v162-sync-id-collision",
-    "summary": "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an.",
+    "id": "kgg-v163-practice-away-hint",
+    "summary": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -274,18 +275,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "practice-delete-right",
     "practice-password-length",
     "practice-delete-right-forward",
-    "sync-id-collision"
+    "sync-id-collision",
+    "practice-away-hint"
   ],
   "currentVersion": {
-    "versionCode": 162,
-    "versionName": "1.0.162-sync-id-collision",
-    "lastPatchId": "kgg-v162-sync-id-collision",
+    "versionCode": 163,
+    "versionName": "1.0.163-practice-away-hint",
+    "lastPatchId": "kgg-v163-practice-away-hint",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v162-sync-id-collision",
+  "latestPatchId": "kgg-v163-practice-away-hint",
   "lastUpdateIntent": {
-    "id": "kgg-v162-sync-id-collision",
-    "summary": "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an.",
+    "id": "kgg-v163-practice-away-hint",
+    "summary": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -309,8 +311,39 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 162,
+  "latestVersionCode": 163,
   "entries": [
+    {
+      "versionCode": 163,
+      "versionName": "1.0.163-practice-away-hint",
+      "patchId": "kgg-v163-practice-away-hint",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Hinweis unterwegs",
+      "reason": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
+      "whatChanged": [
+        "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 162,
       "versionName": "1.0.162-sync-id-collision",
@@ -694,41 +727,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B P0-Integration v148"
-    },
-    {
-      "versionCode": 147,
-      "versionName": "1.0.147-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (Editierbare Sätze 9-16 & Endabnahme)",
-      "reason": "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert; Zwei-Profil- und Identical-Fixture-Nachweis",
-      "whatChanged": [
-        "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Endabnahme v147"
     }
   ],
-  "latestVersionName": "1.0.162-sync-id-collision",
+  "latestVersionName": "1.0.163-practice-away-hint",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -1097,6 +1098,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "59371c21cc898b32b4c48d3100e61b079a394871b6812f66935a8f28ccb586a9",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v162-sync-id-collision"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v163.json",
+      "snapshotVersionCode": 163,
+      "entryCount": 103,
+      "entriesSha256": "56d68f01a492b49a8701618844d5e065b6869ffe6e98cb5f4ef7b7f8c8f56d76",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v163-practice-away-hint"
     }
   ]
 }
@@ -1214,7 +1223,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v162-sync-id-collision",
+  "lastUpdatedByPatchId": "kgg-v163-practice-away-hint",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1349,7 +1358,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v162 Abgleich trotz doppelter Kurzkennung</title>
+  <title>KGG Update v163 Hinweis unterwegs</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17273,11 +17282,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v162_sync_id_collision';
+  const VERSION='KGG_GITHUB_UPDATE_v163_practice_away_hint';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v162","buildTime":"2026-12-31T13:09:57Z","buildCode":"module-v162-sync-id-collision","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v163","buildTime":"2026-12-31T15:22:46Z","buildCode":"module-v163-practice-away-hint","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -34559,12 +34568,15 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     remember(SEEN_KEY,known);
     const signature=await digest(account.id+room+contentOf(withDeletes(library.build(),shared)));
     const inDrive=list.some(item=>item.id===ownFile);
+    let waiting=false;
     if(!inDrive||stored(PUSHED_KEY,'')!==signature){
-      await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(withDeletes(await library.buildTransport(),shared),room)));
-      remember(PUSHED_KEY,signature);
+      try{
+        await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(withDeletes(await library.buildTransport(),shared),room)));
+        remember(PUSHED_KEY,signature);
+      }catch(error){if(error.message!=='unreachable')throw error;waiting=true;}
     }
     lastSync=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-    syncProblem=failed?'Einige Übungen konnten nicht übernommen werden. Die App versucht es wieder.':'';
+    syncProblem=failed?'Einige Übungen konnten nicht übernommen werden. Die App versucht es wieder.':waiting?'Übungen aus der Praxis sind aktuell. Deine Änderungen werden geteilt, sobald du im Praxis-WLAN bist.':'';
   }
   function sync(){
     if(!available||!connection||!connection.signedIn)return Promise.resolve();
@@ -34732,6 +34744,18 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 })();
 </script>
 <!-- KGG PATCH END kgg-v162-sync-id-collision -->
+<!-- KGG PATCH START kgg-v163-practice-away-hint -->
+<!-- Hinweis unterwegs -->
+<script id="kgg-v163-practice-away-hint">
+(function(){
+  "use strict";
+  const PATCH_ID="kgg-v163-practice-away-hint";
+  // Der Hinweis steht in v157-practice-accounts.html (runSync).
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true};
+})();
+</script>
+<!-- KGG PATCH END kgg-v163-practice-away-hint -->
 
 </body>
 </html>

@@ -245,12 +245,15 @@
     remember(SEEN_KEY,known);
     const signature=await digest(account.id+room+contentOf(withDeletes(library.build(),shared)));
     const inDrive=list.some(item=>item.id===ownFile);
+    let waiting=false;
     if(!inDrive||stored(PUSHED_KEY,'')!==signature){
-      await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(withDeletes(await library.buildTransport(),shared),room)));
-      remember(PUSHED_KEY,signature);
+      try{
+        await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(withDeletes(await library.buildTransport(),shared),room)));
+        remember(PUSHED_KEY,signature);
+      }catch(error){if(error.message!=='unreachable')throw error;waiting=true;}
     }
     lastSync=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-    syncProblem=failed?'Einige Übungen konnten nicht übernommen werden. Die App versucht es wieder.':'';
+    syncProblem=failed?'Einige Übungen konnten nicht übernommen werden. Die App versucht es wieder.':waiting?'Übungen aus der Praxis sind aktuell. Deine Änderungen werden geteilt, sobald du im Praxis-WLAN bist.':'';
   }
   function sync(){
     if(!available||!connection||!connection.signedIn)return Promise.resolve();

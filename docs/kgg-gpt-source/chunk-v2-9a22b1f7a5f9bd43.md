@@ -97,7 +97,8 @@
     "kgg-v159-practice-delete-right",
     "kgg-v160-practice-password-length",
     "kgg-v161-practice-delete-right-forward",
-    "kgg-v162-sync-id-collision"
+    "kgg-v162-sync-id-collision",
+    "kgg-v163-practice-away-hint"
   ],
   "parts": [
     "base-head.html",
@@ -212,6 +213,7 @@
     "patches/v160-practice-password-length.html",
     "patches/v161-practice-delete-right-forward.html",
     "patches/v162-sync-id-collision.html",
+    "patches/v163-practice-away-hint.html",
     "footer.html"
   ]
 }

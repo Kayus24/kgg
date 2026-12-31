@@ -134,6 +134,8 @@ public class MainActivity extends Activity {
     private KggAsyncSyncBridge asyncSyncBridge;
     private KggPracticeBridge practiceBridge;
     private KggPracticeLink pendingPracticeLink;
+    private KggPracticeLink askedPracticeLink;
+    private KggPracticeLink practiceLinkAfterReload;
     private ValueCallback<Uri[]> filePathCallback;
     private WebChromeClient.FileChooserParams pendingFileChooserParams;
     private PermissionRequest pendingWebCameraRequest;
@@ -232,18 +234,19 @@ public class MainActivity extends Activity {
             showPracticeLinkError();
         } else {
             pendingPracticeLink = link;
-            deliverPracticeLink(link, 60);
+            Toast.makeText(this, "Praxis-Link wird geöffnet. Beim ersten Mal dauert das kurz.", Toast.LENGTH_LONG).show();
+            deliverPracticeLink(link, 480);
         }
         return true;
     }
 
-    /** The web app may still be loading, so the link is offered again for up to 15 seconds. */
+    /** The first start after the installation is slow, so the link is offered again for about two minutes. */
     private void deliverPracticeLink(KggPracticeLink link, int attemptsLeft) {
         if (webView == null || isDestroyed() || pendingPracticeLink != link) {
             return;
         }
         String script = "(function(){var api=window.KGGPractice;"
-                + "return document.readyState==='complete'&&api&&api.offerInvite?api.offerInvite("
+                + "return document.getElementById('kggPracticeOpen')&&api&&api.offerInvite?api.offerInvite("
                 + JSONObject.quote(link.invite) + "," + JSONObject.quote(link.choice) + "):false;})()";
         webView.evaluateJavascript(script, result -> {
             if (pendingPracticeLink != link) {
@@ -251,12 +254,26 @@ public class MainActivity extends Activity {
             }
             if ("true".equals(result)) {
                 pendingPracticeLink = null;
+                askedPracticeLink = link;
             } else if (attemptsLeft > 1 && webView != null) {
                 webView.postDelayed(() -> deliverPracticeLink(link, attemptsLeft - 1), 250L);
             } else {
                 pendingPracticeLink = null;
                 showPracticeLinkError();
             }
+        });
+    }
+
+    /** A fresh installation often loads an update right away. A question that is still open must survive that. */
+    private void reloadUpdatedWebApp() {
+        String script = "(function(){var box=document.getElementById('kggPracticeModal');return !!box&&box.classList.contains('open');})()";
+        webView.evaluateJavascript(script, open -> {
+            if (webView == null || isDestroyed()) {
+                return;
+            }
+            practiceLinkAfterReload = pendingPracticeLink != null ? pendingPracticeLink : "true".equals(open) ? askedPracticeLink : null;
+            pendingPracticeLink = null;
+            webView.loadUrl(localWebAppUrl());
         });
     }
 
@@ -387,6 +404,11 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (practiceLinkAfterReload != null) {
+                    pendingPracticeLink = practiceLinkAfterReload;
+                    practiceLinkAfterReload = null;
+                    deliverPracticeLink(pendingPracticeLink, 480);
+                }
                 if (BuildConfig.KGG_ISOLATED_PREVIEW_TEST) {
                     injectAssetScript("android/kgg_isolated_preview_sync_setup.js");
                 }
@@ -1027,7 +1049,7 @@ public class MainActivity extends Activity {
                         .apply();
                 runOnUiThread(() -> {
                     Toast.makeText(this, "KGG-Update geladen", Toast.LENGTH_SHORT).show();
-                    webView.loadUrl(localWebAppUrl());
+                    reloadUpdatedWebApp();
                 });
             } catch (Exception ignored) {
             }

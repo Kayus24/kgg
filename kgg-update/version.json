@@ -1,7 +1,7 @@
 {
-  "versionCode": 162,
-  "versionName": "1.0.162-sync-id-collision",
-  "indexUrl": "index.html?v=162",
-  "sha256": "452ed638540eae706336e9c3013b2f4fffedc37b5d893e212147282aa584c6ee",
-  "notes": "v162: Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an."
+  "versionCode": 163,
+  "versionName": "1.0.163-practice-away-hint",
+  "indexUrl": "index.html?v=163",
+  "sha256": "e3d2d1f73880d185088971722f4aa0545622b06f9afc362eb013ede8c2c25e51",
+  "notes": "v163: Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden."
 }

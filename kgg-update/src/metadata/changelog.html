@@ -3,8 +3,39 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 162,
+  "latestVersionCode": 163,
   "entries": [
+    {
+      "versionCode": 163,
+      "versionName": "1.0.163-practice-away-hint",
+      "patchId": "kgg-v163-practice-away-hint",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Hinweis unterwegs",
+      "reason": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
+      "whatChanged": [
+        "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 162,
       "versionName": "1.0.162-sync-id-collision",
@@ -388,41 +419,9 @@
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B P0-Integration v148"
-    },
-    {
-      "versionCode": 147,
-      "versionName": "1.0.147-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (Editierbare Sätze 9-16 & Endabnahme)",
-      "reason": "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert; Zwei-Profil- und Identical-Fixture-Nachweis",
-      "whatChanged": [
-        "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Endabnahme v147"
     }
   ],
-  "latestVersionName": "1.0.162-sync-id-collision",
+  "latestVersionName": "1.0.163-practice-away-hint",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -791,6 +790,14 @@
       "entriesSha256": "59371c21cc898b32b4c48d3100e61b079a394871b6812f66935a8f28ccb586a9",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v162-sync-id-collision"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v163.json",
+      "snapshotVersionCode": 163,
+      "entryCount": 103,
+      "entriesSha256": "56d68f01a492b49a8701618844d5e065b6869ffe6e98cb5f4ef7b7f8c8f56d76",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v163-practice-away-hint"
     }
   ]
 }

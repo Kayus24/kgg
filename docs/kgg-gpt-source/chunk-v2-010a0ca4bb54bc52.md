@@ -116,18 +116,19 @@
     "practice-delete-right",
     "practice-password-length",
     "practice-delete-right-forward",
-    "sync-id-collision"
+    "sync-id-collision",
+    "practice-away-hint"
   ],
   "currentVersion": {
-    "versionCode": 162,
-    "versionName": "1.0.162-sync-id-collision",
-    "lastPatchId": "kgg-v162-sync-id-collision",
+    "versionCode": 163,
+    "versionName": "1.0.163-practice-away-hint",
+    "lastPatchId": "kgg-v163-practice-away-hint",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v162-sync-id-collision",
+  "latestPatchId": "kgg-v163-practice-away-hint",
   "lastUpdateIntent": {
-    "id": "kgg-v162-sync-id-collision",
-    "summary": "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an.",
+    "id": "kgg-v163-practice-away-hint",
+    "summary": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
     "touched": [
       "Übungsbibliothek"
     ],

@@ -211,7 +211,7 @@ async function main(){
     const direct=await inGoogle();
     assert(direct.some(item=>item.startsWith('GET /drive/v3/files'))&&!direct.some(item=>!item.startsWith('GET ')),'without the practice computer the phone can read but not write: '+direct);
     assert(!JSON.stringify(await anna.page.evaluate(()=>({...localStorage}))).includes('test-key-'),'the Drive key must stay out of web storage');
-    await anna.page.locator('#kggPracticeOpen').scrollIntoViewIfNeeded({timeout:3000});await anna.shot('8-knopf-handy');await anna.page.locator('#kggPracticeOpen').click({timeout:4000});await anna.says('Der Praxis-Computer ist nicht erreichbar.');await anna.shot('7-nicht-erreichbar');
+    await anna.page.locator('#kggPracticeOpen').scrollIntoViewIfNeeded({timeout:3000});await anna.shot('8-knopf-handy');await anna.page.locator('#kggPracticeOpen').click({timeout:4000});await anna.says('Der Praxis-Computer ist nicht erreichbar.');await anna.says('Deine Änderungen werden geteilt, sobald du im Praxis-WLAN bist.');await anna.shot('7-nicht-erreichbar');
     assert((await anna.names()).includes('Praxis Testübung Admin Zwei'),'loaded exercises must stay usable outside the practice');
     server=spawn(program,['-data',path.join(work,'data'),'-test-google',GOOGLE],{stdio:'ignore'});await anna.page.waitForTimeout(800);
     await anna.sync();await anna.says('Übungen zuletzt abgeglichen');await admin.sync();

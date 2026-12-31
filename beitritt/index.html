@@ -92,6 +92,9 @@
   for(const item of document.querySelectorAll('[data-choice]'))item.addEventListener('click',()=>{show(item.dataset.choice);byId('title').focus();});
   byId('back').addEventListener('click',()=>{problem('');show('');byId('title').focus();});
   const returned=missing==='neu'||missing==='alt';
+  // Der Hinweis gilt nur für diesen einen Versuch.
+  byId('openApp').addEventListener('click',()=>problem(''));
+  if(returned)history.replaceState(null,'',location.pathname+location.hash);
   if(returned)problem('Die App fehlt noch oder ist zu alt. Bitte lade sie zuerst mit Schritt 1.');
   show(returned?missing:'');
   findApp();
