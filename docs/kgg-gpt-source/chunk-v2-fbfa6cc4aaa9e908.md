@@ -95,7 +95,8 @@
     "kgg-v157-practice-accounts",
     "kgg-v158-practice-link",
     "kgg-v159-practice-delete-right",
-    "kgg-v160-practice-password-length"
+    "kgg-v160-practice-password-length",
+    "kgg-v161-practice-delete-right-forward"
   ],
   "parts": [
     "base-head.html",
@@ -208,6 +209,7 @@
     "patches/v158-practice-link.html",
     "patches/v159-practice-delete-right.html",
     "patches/v160-practice-password-length.html",
+    "patches/v161-practice-delete-right-forward.html",
     "footer.html"
   ]
 }

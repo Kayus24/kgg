@@ -1,7 +1,7 @@
 {
-  "versionCode": 160,
-  "versionName": "1.0.160-practice-password-length",
-  "indexUrl": "index.html?v=160",
-  "sha256": "1b73fa52008ccff684ba6c1c491b4389616f59062c876966260b94478ac956be",
-  "notes": "v160: Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein."
+  "versionCode": 161,
+  "versionName": "1.0.161-practice-delete-right-forward",
+  "indexUrl": "index.html?v=161",
+  "sha256": "3fdefc722a23b9e1ca9d898d5f0c5cdfd16ee9a55c36876756fb71429544cf14",
+  "notes": "v161: Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten."
 }

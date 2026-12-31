@@ -180,8 +180,12 @@ async function main(){
     assert(!(await anna.names()).includes('Praxis Testübung Admin'),'colleague can clean up the own device');
     assert((await admin.names()).includes('Praxis Testübung Admin'),'a deletion without permission must stay on the own device');
     await admin.click('Löschen für alle: gesperrt');await admin.says('Anna darf Übungen jetzt für alle löschen.');await admin.shot('9-loeschrecht');
-    await admin.sync();
-    assert(!(await admin.names()).includes('Praxis Testübung Admin'),'a permitted deletion must reach the others');
+    await admin.sync();await anna.sync();await admin.sync();
+    assert((await admin.names()).includes('Praxis Testübung Admin'),'a new permission must not bring back an earlier deletion');
+    await admin.add('Praxis Testübung für alle');await admin.sync();await anna.sync();
+    await anna.remove('Praxis Testübung für alle');await anna.sync();await admin.sync();
+    assert(!(await admin.names()).includes('Praxis Testübung für alle'),'a permitted deletion must reach the others');
+    assert((await admin.names()).includes('Praxis Testübung Admin'),'a permitted deletion must not take an earlier one along');
     await admin.click('Löschen für alle: erlaubt');await admin.says('Anna kann Übungen nur noch auf dem eigenen Gerät löschen.');
     await admin.add('Praxis Testübung Admin Zwei');await admin.sync();await anna.sync();
 

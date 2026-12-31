@@ -3,8 +3,39 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 160,
+  "latestVersionCode": 161,
   "entries": [
+    {
+      "versionCode": 161,
+      "versionName": "1.0.161-practice-delete-right-forward",
+      "patchId": "kgg-v161-practice-delete-right-forward",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Löschrecht gilt nur nach vorn",
+      "reason": "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten.",
+      "whatChanged": [
+        "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 160,
       "versionName": "1.0.160-practice-password-length",
@@ -391,41 +422,9 @@
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B Beta (v146) auf Basis KGG-I-001"
-    },
-    {
-      "versionCode": 145,
-      "versionName": "1.0.145-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B",
-      "reason": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
-      "whatChanged": [
-        "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Beta auf Basis KGG-I-001"
     }
   ],
-  "latestVersionName": "1.0.160-practice-password-length",
+  "latestVersionName": "1.0.161-practice-delete-right-forward",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -778,6 +777,14 @@
       "entriesSha256": "ac39373d0c988517bfb2b9c79aa5d629c37996798946a5bba18fa1f45e028adc",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v160-practice-password-length"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v161.json",
+      "snapshotVersionCode": 161,
+      "entryCount": 101,
+      "entriesSha256": "8e5cd5061423a101bac30fa21c8978818926275dc6ae67bc4dbdcbcbb8e6a3bb",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v161-practice-delete-right-forward"
     }
   ]
 }

@@ -123,18 +123,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "practice-accounts",
     "practice-link",
     "practice-delete-right",
-    "practice-password-length"
+    "practice-password-length",
+    "practice-delete-right-forward"
   ],
   "currentVersion": {
-    "versionCode": 160,
-    "versionName": "1.0.160-practice-password-length",
-    "lastPatchId": "kgg-v160-practice-password-length",
+    "versionCode": 161,
+    "versionName": "1.0.161-practice-delete-right-forward",
+    "lastPatchId": "kgg-v161-practice-delete-right-forward",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v160-practice-password-length",
+  "latestPatchId": "kgg-v161-practice-delete-right-forward",
   "lastUpdateIntent": {
-    "id": "kgg-v160-practice-password-length",
-    "summary": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
+    "id": "kgg-v161-practice-delete-right-forward",
+    "summary": "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -270,18 +271,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "practice-accounts",
     "practice-link",
     "practice-delete-right",
-    "practice-password-length"
+    "practice-password-length",
+    "practice-delete-right-forward"
   ],
   "currentVersion": {
-    "versionCode": 160,
-    "versionName": "1.0.160-practice-password-length",
-    "lastPatchId": "kgg-v160-practice-password-length",
+    "versionCode": 161,
+    "versionName": "1.0.161-practice-delete-right-forward",
+    "lastPatchId": "kgg-v161-practice-delete-right-forward",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v160-practice-password-length",
+  "latestPatchId": "kgg-v161-practice-delete-right-forward",
   "lastUpdateIntent": {
-    "id": "kgg-v160-practice-password-length",
-    "summary": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
+    "id": "kgg-v161-practice-delete-right-forward",
+    "summary": "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -305,8 +307,39 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 160,
+  "latestVersionCode": 161,
   "entries": [
+    {
+      "versionCode": 161,
+      "versionName": "1.0.161-practice-delete-right-forward",
+      "patchId": "kgg-v161-practice-delete-right-forward",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Löschrecht gilt nur nach vorn",
+      "reason": "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten.",
+      "whatChanged": [
+        "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 160,
       "versionName": "1.0.160-practice-password-length",
@@ -693,41 +726,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B Beta (v146) auf Basis KGG-I-001"
-    },
-    {
-      "versionCode": 145,
-      "versionName": "1.0.145-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B",
-      "reason": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
-      "whatChanged": [
-        "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Beta auf Basis KGG-I-001"
     }
   ],
-  "latestVersionName": "1.0.160-practice-password-length",
+  "latestVersionName": "1.0.161-practice-delete-right-forward",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -1080,6 +1081,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "ac39373d0c988517bfb2b9c79aa5d629c37996798946a5bba18fa1f45e028adc",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v160-practice-password-length"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v161.json",
+      "snapshotVersionCode": 161,
+      "entryCount": 101,
+      "entriesSha256": "8e5cd5061423a101bac30fa21c8978818926275dc6ae67bc4dbdcbcbb8e6a3bb",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v161-practice-delete-right-forward"
     }
   ]
 }
@@ -1197,7 +1206,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v160-practice-password-length",
+  "lastUpdatedByPatchId": "kgg-v161-practice-delete-right-forward",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1332,7 +1341,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v160 Praxis-Passwort ohne Längenvorgabe</title>
+  <title>KGG Update v161 Praxis-Löschrecht gilt nur nach vorn</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17256,11 +17265,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v160_practice_password_length';
+  const VERSION='KGG_GITHUB_UPDATE_v161_practice_delete_right_forward';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v160","buildTime":"2026-12-31T12:03:11Z","buildCode":"module-v160-practice-password-length","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v161","buildTime":"2026-12-31T12:47:01Z","buildCode":"module-v161-practice-delete-right-forward","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -34320,7 +34329,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 (function(){
   'use strict';
   const FACES=['🦊','🐻','🐼','🐨','🦁','🐯','🐸','🐵','🐧','🦉','🐢','🐬','🐝','🦋','🐙','🦄','🌻','🌵','🍀','⭐','⚽','🚲','🎸','🏔️'];
-  const JOIN_KEY='kgg_practice_join_v1',SEEN_KEY='kgg_practice_seen_v1',PUSHED_KEY='kgg_practice_pushed_v1';
+  const JOIN_KEY='kgg_practice_join_v1',SEEN_KEY='kgg_practice_seen_v1',PUSHED_KEY='kgg_practice_pushed_v1',OWN_DELETES_KEY='kgg_practice_own_deletes_v1';
   const INVITE=/^https:\/\/kayus24\.github\.io\/kgg\/beitritt\/#a=(\d{1,3}(?:\.\d{1,3}){3}:\d{1,5})&f=([a-f0-9]{64})&c=([a-f0-9]{32})$/;
   const ERRORS={
     unreachable:'Der Praxis-Computer ist nicht erreichbar. Bist du im Praxis-WLAN und läuft der Computer?',
@@ -34495,6 +34504,17 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)));
     return Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
   }
+  // Ohne Löschrecht Gelöschtes bleibt für immer nur auf diesem Gerät, auch wenn das Recht später kommt.
+  // Es gilt ab dem Abgleich, bei dem dieses Gerät davon erfährt.
+  function sharedDeletes(tombstones){
+    if(account.admin)return ()=>true;
+    const before=stored(OWN_DELETES_KEY,{}),same=before.account===account.id;
+    const own=new Set(same?before.ids:[]);
+    if(!same||!before.allowed||!account.mayDelete)tombstones.forEach(item=>own.add(item.id));
+    remember(OWN_DELETES_KEY,{account:account.id,allowed:account.mayDelete,ids:[...own]});
+    return item=>account.mayDelete&&!own.has(item.id);
+  }
+  function withDeletes(doc,shared){return {...doc,tombstones:{...doc.tombstones,exerciseBank:doc.tombstones.exerciseBank.filter(shared)}};}
   function inRoom(doc,room){return {...doc,roomId:room,origin:{...doc.origin,roomId:room}};}
   async function runSync(){
     const library=window.KGGNativeExerciseSync;
@@ -34506,6 +34526,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
     // und für jedes Hochladen eine Adresse aus, die nur die eigene Datei annimmt.
     const own=library.build(),list=(await native({operation:'driveList'})).documents;
     const ownFile=account.id+'.'+own.origin.deviceId,seen=stored(SEEN_KEY,{}),known={};
+    const shared=sharedDeletes(own.tombstones.exerciseBank);
     let failed=0;
     for(const item of list){
       if(item.id===ownFile)continue;
@@ -34522,10 +34543,10 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
       }
     }
     remember(SEEN_KEY,known);
-    const signature=await digest(account.id+room+contentOf(library.build()));
+    const signature=await digest(account.id+room+contentOf(withDeletes(library.build(),shared)));
     const inDrive=list.some(item=>item.id===ownFile);
     if(!inDrive||stored(PUSHED_KEY,'')!==signature){
-      await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(await library.buildTransport(),room)));
+      await native({operation:'driveWrite',device:own.origin.deviceId},JSON.stringify(inRoom(withDeletes(await library.buildTransport(),shared),room)));
       remember(PUSHED_KEY,signature);
     }
     lastSync=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
@@ -34586,7 +34607,7 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
       twice('revoke'+person.id,'Zugriff beenden','Wirklich beenden?',()=>setStatus(person,'revoked',' hat keinen Zugriff mehr.')),
       button(person.mayDelete?'Löschen für alle: erlaubt':'Löschen für alle: gesperrt',()=>act(async()=>{
         await call('POST','/v1/admin/accounts/'+person.id+'/delete-right',{allowed:!person.mayDelete});
-        return person.mayDelete?person.name+' kann Übungen nur noch auf dem eigenen Gerät löschen.':person.name+' darf Übungen jetzt für alle löschen.';})),
+        return person.mayDelete?person.name+' kann Übungen nur noch auf dem eigenen Gerät löschen.':person.name+' darf Übungen jetzt für alle löschen. Früher Gelöschtes bleibt für alle anderen erhalten.';})),
       button('Neues Passwort',()=>{resetting=resetting===person.id?'':person.id;draw();}));
     else if(person.status!=='pending')actions.append(twice('delete'+person.id,'Konto löschen','Endgültig löschen?',()=>act(async()=>{
       await call('DELETE','/v1/admin/accounts/'+person.id);return person.name+' wurde gelöscht.';})));
@@ -34673,6 +34694,18 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 })();
 </script>
 <!-- KGG PATCH END kgg-v160-practice-password-length -->
+<!-- KGG PATCH START kgg-v161-practice-delete-right-forward -->
+<!-- Praxis-Löschrecht gilt nur nach vorn -->
+<script id="kgg-v161-practice-delete-right-forward">
+(function(){
+  "use strict";
+  const PATCH_ID="kgg-v161-practice-delete-right-forward";
+  // Die Regel steht in v157-practice-accounts.html (sharedDeletes).
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true};
+})();
+</script>
+<!-- KGG PATCH END kgg-v161-practice-delete-right-forward -->
 
 </body>
 </html>
