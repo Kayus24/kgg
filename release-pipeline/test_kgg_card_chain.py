@@ -182,8 +182,8 @@ class NativeCardChainTests(unittest.TestCase):
             finally:
                 runtime._close_visual(sid3)
 
-    def _open_pad(self, runtime, url, sid, restore, flow_name="patient-numpad-close"):
-        before = self._start(runtime, url + "?scroll=isolated&restore=" + restore, sid, flow_name=flow_name)
+    def _open_pad(self, runtime, url, sid, restore, flow_name="patient-numpad-close", query=""):
+        before = self._start(runtime, url + "?scroll=isolated&restore=" + restore + query, sid, flow_name=flow_name)
         opened = self._act(runtime, sid, "card", before, "expand-card", "patient-card-open")
         scrolled = self._scroll(runtime, sid, "scroll", opened["next_observation"], 900)
         return self._act(runtime, sid, "pad", scrolled["next_observation"], "open-pad", "patient-numpad")
@@ -203,6 +203,19 @@ class NativeCardChainTests(unittest.TestCase):
                 self.assertLessEqual(abs(result["scroll_y_after_close"] - result["scroll_y_before_pad"]), 2)
                 self.assertEqual(closed["session_status"], "completed")
                 self.assertNotIn(sid, runtime.visual_sessions)
+            finally:
+                runtime._close_visual(sid)
+
+    def test_numpad_close_accepts_a_partly_visible_pad_button(self):
+        # Playwright scrolls the clipped button into view before clicking; the app anchors after that.
+        runtime = self._runtime()
+        sid = "kg2-numpad-close-clip"
+        with local_fixture_server("kgg_ui_lab_card_chain_fixture.html") as url:
+            try:
+                pad = self._open_pad(runtime, url, sid, "on", query="&clip=on")
+                closed = self._act(runtime, sid, "close", pad["next_observation"], "close-pad", "patient-card-open")
+                self.assertGreater(closed["result"]["scroll_y_before_pad"], 902)
+                self.assertEqual(closed["session_status"], "completed")
             finally:
                 runtime._close_visual(sid)
 

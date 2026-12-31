@@ -23,6 +23,13 @@ if(new URLSearchParams(location.search).get('scroll')==='isolated'){
   document.documentElement.classList.add('kggD5Root');
   document.getElementById('mediaBox').classList.remove('hide');
 }
+if(new URLSearchParams(location.search).get('clip')==='on'){
+  // After a 900px scroll only the top 10px of the pad button are visible at the lower edge.
+  document.querySelector('[data-kgg-action="expand-card"]').addEventListener('click',()=>{
+    const media=document.getElementById('mediaBox'),button=document.querySelector('[data-kgg-action="open-pad"]');
+    media.style.height=(media.offsetHeight-4+900+innerHeight-10-button.getBoundingClientRect().top)+'px';
+  });
+}
 const restore=new URLSearchParams(location.search).get('restore');
 if(restore){
   // Opening moves the training list; closing restores it like the patient app, or not at all.

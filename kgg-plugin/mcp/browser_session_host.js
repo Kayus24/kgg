@@ -296,12 +296,15 @@ async function performAction(page, step, policy) {
   if (step.operation === "click" || step.operation === "tap") {
     const openingPad = step.verifyNumpadClose && before.state === "patient-card-open";
     const closingPad = session.numpadScrollAnchor !== null && before.state === "patient-numpad";
+    const target = step.coordinates ? null : await locateAction(page, step.label, policy);
+    // click() would scroll a clipped target anyway; do it first so host and app share one anchor.
+    if (openingPad && target) await target.scrollIntoViewIfNeeded({ timeout: 5000 });
     const beforeScroll = (openingPad || closingPad) ? await measureScrollTarget(page) : null;
     if (closingPad) clearTimeout(session.numpadCloseTimer);
     if (step.coordinates) {
       await page.mouse.click(step.coordinates.x, step.coordinates.y, { timeout: 5000 });
     } else {
-      await (await locateAction(page, step.label, policy)).click({ timeout: 5000 });
+      await target.click({ timeout: 5000 });
     }
     if (closingPad) {
       if (await stateValue(page, policy) === "patient-card-open") {
