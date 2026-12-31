@@ -1,0 +1,10 @@
+const fs=require("fs");const f=process.argv[2];let s=fs.readFileSync(f,"utf8");
+const snap=(tag)=>`console.log("PROBE ${tag} "+JSON.stringify(await page.evaluate(()=>{const raw=localStorage.getItem("kgg_html_app_v2_state");let st=null;try{st=JSON.parse(raw||"null")}catch(e){};const p=window.KGGDataStore&&window.KGGDataStore.getCurrentPlan&&window.KGGDataStore.getCurrentPlan();return {stateKey:!!raw,statePlan:st&&Array.isArray(st.plan)?st.plan.map(e=>({n:e.name,d:!!e.liveDraft})):null,storePlanEx:p&&p.exercises?p.exercises.length:-1,keys:Object.keys(localStorage).length,href:location.href.slice(0,60)}})));`;
+const a='    await createNormalPlan(page, ["Abduktion Maschine"]);\n    const initialButton';
+if(!s.includes(a))throw "a";s=s.replace(a,'    await createNormalPlan(page, ["Abduktion Maschine"]);\n'+snap("afterCreate")+'\n    const initialButton');
+const b='    await page.goto(localRoundtripUrl.toString(), { waitUntil: "domcontentloaded", timeout: 30000 });\n    // The post-navigation';
+if(!s.includes(b))throw "b";s=s.replace(b,snap("beforeGoto")+'\n    await page.goto(localRoundtripUrl.toString(), { waitUntil: "domcontentloaded", timeout: 30000 });\n'+snap("afterGoto")+'\n    // The post-navigation');
+const c='    await entry.click();\n    await waitForNormalState(page);\n    // Resize replays';
+if(!s.includes(c))throw "c";s=s.replace(c,snap("beforeBack")+'\n    await entry.click();\n    await waitForNormalState(page);\n'+snap("afterBack")+'\n    // Resize replays');
+s=s.replace('const page = await context.newPage();','const page = await context.newPage(); page.on("console",m=>{if(m.type()==="error"||m.type()==="warning")console.log("PROBE console "+m.type()+" "+m.text().slice(0,200))}); page.on("pageerror",e=>console.log("PROBE pageerror "+String(e.message).slice(0,200)));');
+fs.writeFileSync(f.replace(".js","_probe.js"),s);console.log("patched");
