@@ -161,13 +161,20 @@ async function main(){
     await admin.click('Anmelden');await admin.says('Name oder Passwort stimmt nicht.');
     await admin.page.fill('#kggPracticePass',PASSWORD);await admin.click('Anmelden');
     await admin.says('Wartet auf Freigabe');await admin.sync();
-    await admin.add('Praxis Testübung Admin');await admin.sync();
+    // „Nachtest Uebung B“ gets the same two-digit cockpit ID as the built-in „Rudern“.
+    await admin.add('Praxis Testübung Admin');
+    await admin.page.evaluate(()=>{
+      const library=window.KGGNativeExerciseSync,doc=library.build();
+      library.merge({...doc,origin:{...doc.origin,deviceId:'test-anderes-geraet'},exerciseBank:[{id:'test-kurzkennung',name:'Nachtest Uebung B',sets:3,unit:'Wdh.',weightUnit:'kg',updatedAt:new Date().toISOString()}]},{allowUnfollowed:true});
+    });
+    await admin.sync();
     await admin.shot('4-freigabe-liste');
     await admin.click('Freigeben');await admin.says('Anna ist freigegeben.');
 
     await anna.add('Annas Testübung');
     await anna.click('Status prüfen');await anna.says('Übungen zuletzt abgeglichen');await anna.shot('5-freigegeben');
     assert((await anna.names()).includes('Praxis Testübung Admin'),'approved colleague must receive shared exercises');
+    assert((await anna.names()).includes('Nachtest Uebung B'),'one exercise with an occupied cockpit ID must not stop the sync');
     await admin.sync();
     assert((await admin.names()).includes('Annas Testübung'),'admin must receive the colleague exercise');
     for(let round=0;round<2;round++){await anna.sync();await admin.sync();}

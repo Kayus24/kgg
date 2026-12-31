@@ -3,8 +3,39 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 161,
+  "latestVersionCode": 162,
   "entries": [
+    {
+      "versionCode": 162,
+      "versionName": "1.0.162-sync-id-collision",
+      "patchId": "kgg-v162-sync-id-collision",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Abgleich trotz doppelter Kurzkennung",
+      "reason": "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an.",
+      "whatChanged": [
+        "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 161,
       "versionName": "1.0.161-practice-delete-right-forward",
@@ -389,42 +420,9 @@
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B Endabnahme v147"
-    },
-    {
-      "versionCode": 146,
-      "versionName": "1.0.146-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (I-001 + Verlustfreiheit)",
-      "reason": "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import",
-      "whatChanged": [
-        "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit",
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Beta (v146) auf Basis KGG-I-001"
     }
   ],
-  "latestVersionName": "1.0.161-practice-delete-right-forward",
+  "latestVersionName": "1.0.162-sync-id-collision",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -785,6 +783,14 @@
       "entriesSha256": "8e5cd5061423a101bac30fa21c8978818926275dc6ae67bc4dbdcbcbb8e6a3bb",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v161-practice-delete-right-forward"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v162.json",
+      "snapshotVersionCode": 162,
+      "entryCount": 102,
+      "entriesSha256": "59371c21cc898b32b4c48d3100e61b079a394871b6812f66935a8f28ccb586a9",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v162-sync-id-collision"
     }
   ]
 }

@@ -1,13 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<!--
-KGG INTERNAL SOURCE TRUTH — READ THIS FIRST
-
-Machine-readable app state, patch rules, and changelog are embedded near the top of this HTML.
-Before editing this app, any LLM/agent/human should read these blocks:
-1. <script type="application/json" id="kgg-source-truth">
+<script type="application/json" id="kgg-source-truth">
 {
   "schema": 1,
   "app": "KGG Plan",
@@ -124,18 +115,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "practice-link",
     "practice-delete-right",
     "practice-password-length",
-    "practice-delete-right-forward"
+    "practice-delete-right-forward",
+    "sync-id-collision"
   ],
   "currentVersion": {
-    "versionCode": 161,
-    "versionName": "1.0.161-practice-delete-right-forward",
-    "lastPatchId": "kgg-v161-practice-delete-right-forward",
+    "versionCode": 162,
+    "versionName": "1.0.162-sync-id-collision",
+    "lastPatchId": "kgg-v162-sync-id-collision",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v161-practice-delete-right-forward",
+  "latestPatchId": "kgg-v162-sync-id-collision",
   "lastUpdateIntent": {
-    "id": "kgg-v161-practice-delete-right-forward",
-    "summary": "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten.",
+    "id": "kgg-v162-sync-id-collision",
+    "summary": "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -154,4 +146,3 @@ Before editing this app, any LLM/agent/human should read these blocks:
   }
 }
 </script>
-<!-- END kgg-source-truth -->

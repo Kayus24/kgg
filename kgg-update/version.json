@@ -1,7 +1,7 @@
 {
-  "versionCode": 161,
-  "versionName": "1.0.161-practice-delete-right-forward",
-  "indexUrl": "index.html?v=161",
-  "sha256": "3fdefc722a23b9e1ca9d898d5f0c5cdfd16ee9a55c36876756fb71429544cf14",
-  "notes": "v161: Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten."
+  "versionCode": 162,
+  "versionName": "1.0.162-sync-id-collision",
+  "indexUrl": "index.html?v=162",
+  "sha256": "452ed638540eae706336e9c3013b2f4fffedc37b5d893e212147282aa584c6ee",
+  "notes": "v162: Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an."
 }
