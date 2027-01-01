@@ -1,0 +1,21 @@
+{
+  "kind": "kgg_gpt_preview",
+  "sourceType": "verified-pr",
+  "requestId": "pr420-2d4fe967f626-ci53130537824",
+  "patchHash": "7dc10bc3d91a07feef26463c847ad590d31fac01319a48b2a1888517389e581b",
+  "sourceSha": "2d4fe967f6266ef8d27af912cb1b54004a3f1297",
+  "baseSha": "2d4fe967f6266ef8d27af912cb1b54004a3f1297",
+  "commitSha": "2d4fe967f6266ef8d27af912cb1b54004a3f1297",
+  "baseVersionCode": 164,
+  "rolloutCode": 1798802095,
+  "title": "Verified PR #420 test preview",
+  "summary": "Exact pinned PR HTML; source and GitHub CI independently verified; no new patch created.",
+  "versionName": "1.0.164-library-id-collision",
+  "createdAt": "2027-01-01T11:14:55Z",
+  "url": "https://raw.githubusercontent.com/Kayus24/kgg/gpt-preview/previews/pr420-2d4fe967f626-ci53130537824/admin.html",
+  "sha256": "15e4e6eebff4d219554cfecc4cd77241bba52d04e9db55dd8734fc87f64d873f",
+  "sourcePr": 420,
+  "sourcePrUrl": "https://github.com/Kayus24/kgg/pull/420",
+  "verificationRunId": 53130537824,
+  "verificationRunUrl": "https://github.com/Kayus24/kgg/actions/runs/53130537824"
+}
