@@ -2,11 +2,28 @@
 "use strict";
 
 const path = require("path");
-const { pathToFileURL } = require("url");
+const fs = require("fs");
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..");
-const HTML_URL = pathToFileURL(path.join(ROOT, "kgg-update", "index.html")).href;
+// Serve the app from a fixed HTTP origin instead of file://.
+// Chromium can lose localStorage written by a file:// page when the same tab
+// immediately navigates to another file:// URL (Linux CI, about 1 in 8 runs).
+// That emptied the normal plan after the Cockpit-link roundtrip. Real devices
+// load the app over HTTPS, so the test uses an equivalent stable origin.
+const APP_ORIGIN = "http://kgg.test";
+const APP_DIR = path.join(ROOT, "kgg-update");
+const HTML_URL = APP_ORIGIN + "/index.html";
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
+
+async function serveApp(context) {
+  await context.route(url => url.origin === APP_ORIGIN, route => {
+    const relative = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, "") || "index.html";
+    const file = path.resolve(APP_DIR, relative);
+    if (!file.startsWith(APP_DIR + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return route.fulfill({ status: 404, body: "" });
+    return route.fulfill({ status: 200, path: file, contentType: MIME[path.extname(file)] || "application/octet-stream" });
+  });
+}
 const PATIENT = "KGG Ticket 037 Testpatient";
 const EXERCISE_ONLY_NAME = "Übungsplan ohne Patientendaten";
 const CANONICAL_APP_BLUE = "rgb(237, 245, 255)";
@@ -40,6 +57,7 @@ async function boot(browser, test) {
     isMobile: test.mobile,
     locale: "de-DE",
   });
+  await serveApp(context);
   const page = await context.newPage();
   await page.addInitScript(() => {
     localStorage.setItem("kgg_pwa_install_prompt_seen_v1", "ticket-037");
@@ -569,6 +587,7 @@ async function runContinuousCockpitLiveEdit(browser) {
     assert(generatedUrl.searchParams.has("cockpit"), `${test.id}: erzeugter Link enthält keinen Cockpit-Parameter`);
 
     freshContext = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1, hasTouch: true, isMobile: false, locale: "de-DE" });
+    await serveApp(freshContext);
     freshPage = await freshContext.newPage();
     freshPage.on("pageerror", error => pageErrors.push(error.message));
     await freshPage.addInitScript(() => { localStorage.setItem("kgg_pwa_install_prompt_seen_v1", "ticket-037-continuous-live-edit"); });
