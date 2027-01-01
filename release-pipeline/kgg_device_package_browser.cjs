@@ -53,7 +53,7 @@ async function scenario({ page, ctx, base, query, react, load, shot, proof }) {
   const sibling = await ctx.newPage();
   await sibling.goto(base + "manifest.json");
   await sibling.evaluate(async key => {
-    window.liveCache = await caches.open("kgg-handyplan-v99-late-activation");
+    window.liveCache = await caches.open("kgg-handyplan-v100-duplicate-exercises");
     await window.liveCache.put("/canary", new Response("main"));
     localStorage.setItem(key, JSON.stringify({plan: {i: "keep-main"}}));
   }, key);

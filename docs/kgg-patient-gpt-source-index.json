@@ -9,22 +9,22 @@
     {
       "characters": 24182,
       "path": "docs/kgg-patient-gpt-source/chunk-001.md",
-      "sha256": "18f6aeb80d8aeb4075a9e51e153b48bf40254f31f852b8d5841dd9bc0b40318d"
+      "sha256": "7d1d844b2b1b437611d4bda3c7a652276f4f8787454b28299f51bf030ac39dae"
     },
     {
-      "characters": 12189,
+      "characters": 12194,
       "path": "docs/kgg-patient-gpt-source/chunk-002.md",
-      "sha256": "7f03c55a9393eda2673a4029c8b2b33fb825831e5f6372b7a4fa8d00bef77858"
+      "sha256": "e2b7af1246f07f9b10850f520412ed21061aab7e6ebc827d9fdbf581eb5d9f6b"
     },
     {
-      "characters": 9372,
+      "characters": 9383,
       "path": "docs/kgg-patient-gpt-source/chunk-003.md",
-      "sha256": "7f63f31f7e4b3156e237594fdcde69aefb9c0568529f4db8a0eb5602f4b1ef1f"
+      "sha256": "fd4207aad62c166c1495cc9298173e7009ff12f0d7e01a30763d148c1c06ef21"
     },
     {
-      "characters": 6284,
+      "characters": 6285,
       "path": "docs/kgg-patient-gpt-source/chunk-004.md",
-      "sha256": "4cdd54880ec6abf9b4be73fd8acacceb7579ab9c0401b0119c55d721e5490216"
+      "sha256": "0deaab3f19cdac4b67373687abe232fc4e227fc5a767d094cbc1df563b43d2b4"
     },
     {
       "characters": 613,
@@ -212,9 +212,9 @@
       "sha256": "29fca7409bbf314b25a9d9949e66454886af2c8174b9095f08e3d8657ff8a8f4"
     },
     {
-      "characters": 7748,
+      "characters": 7749,
       "path": "docs/kgg-patient-gpt-source/chunk-042.md",
-      "sha256": "01802e0e3371be724b889ddecd772ffc8c47ae7ae54559051d57df3b172be4b6"
+      "sha256": "5236ea2cb19428c3ffb8c8e4b84d50827170b5ff8c4daa06e04de99e5f71051b"
     }
   ],
   "files": [
@@ -224,19 +224,19 @@
       "sha256": "ca04c7a7642ebf72da9651dcb32866acc7c09add698db96181b7fac37df8e8b0"
     },
     {
-      "characters": 36004,
+      "characters": 36009,
       "path": "index.html",
-      "sha256": "e7667822c0713f33c0248ecb22205b98f1c349a615ce04cbeb4a4ca6feb4b007"
+      "sha256": "4b8b5e671c00ac48d1b0efb263f5da78a56a4f72bd1cfbe407fda39a901de7e2"
     },
     {
-      "characters": 9185,
+      "characters": 9196,
       "path": "service-worker.js",
-      "sha256": "e5fc9706bc68abbd4a2cc0d061bc3f1e76b83b30fc6be8cf09be6ca01237c6d1"
+      "sha256": "da43f45284a63d02208fb6d8d6a310e19b72d0e48b96a27606afd972c39b97d7"
     },
     {
-      "characters": 6094,
+      "characters": 6095,
       "path": "update-recovery.html",
-      "sha256": "784a46010f795cf299f75412edd39081bfb532d4e8c8ba51bc905955c458e021"
+      "sha256": "adbe8ccee350da2245d02c980773564a9ebd99afc3ee9e8c0cb4d1006dd9a4e0"
     },
     {
       "characters": 431,
@@ -404,13 +404,13 @@
       "sha256": "5bce46af62a0b793da0a850121429c704ac8294150aea0c1fcd148e3eda767a2"
     },
     {
-      "characters": 7554,
+      "characters": 7555,
       "path": "patient-version-label.js",
-      "sha256": "30895a0b3d206b9da883ec72aa5561103539718e5016c58363d8091a3015d6c7"
+      "sha256": "75cf478be6d25b4eaa0aa5d8780c4a79e08a512ee72a3fd31f2a8766a6c5ad96"
     }
   ],
   "kind": "kgg_patient_gpt_source_index",
-  "patientVersion": "99",
+  "patientVersion": "100",
   "routes": {
     "patient-camera": [
       "patient-start-scan.js"
