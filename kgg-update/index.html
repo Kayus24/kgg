@@ -126,18 +126,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "practice-password-length",
     "practice-delete-right-forward",
     "sync-id-collision",
-    "practice-away-hint"
+    "practice-away-hint",
+    "library-id-collision"
   ],
   "currentVersion": {
-    "versionCode": 163,
-    "versionName": "1.0.163-practice-away-hint",
-    "lastPatchId": "kgg-v163-practice-away-hint",
+    "versionCode": 164,
+    "versionName": "1.0.164-library-id-collision",
+    "lastPatchId": "kgg-v164-library-id-collision",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v163-practice-away-hint",
+  "latestPatchId": "kgg-v164-library-id-collision",
   "lastUpdateIntent": {
-    "id": "kgg-v163-practice-away-hint",
-    "summary": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
+    "id": "kgg-v164-library-id-collision",
+    "summary": "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -276,18 +277,19 @@ Before editing this app, any LLM/agent/human should read these blocks:
     "practice-password-length",
     "practice-delete-right-forward",
     "sync-id-collision",
-    "practice-away-hint"
+    "practice-away-hint",
+    "library-id-collision"
   ],
   "currentVersion": {
-    "versionCode": 163,
-    "versionName": "1.0.163-practice-away-hint",
-    "lastPatchId": "kgg-v163-practice-away-hint",
+    "versionCode": 164,
+    "versionName": "1.0.164-library-id-collision",
+    "lastPatchId": "kgg-v164-library-id-collision",
     "updatedBy": "kgg-module-scaffolder"
   },
-  "latestPatchId": "kgg-v163-practice-away-hint",
+  "latestPatchId": "kgg-v164-library-id-collision",
   "lastUpdateIntent": {
-    "id": "kgg-v163-practice-away-hint",
-    "summary": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
+    "id": "kgg-v164-library-id-collision",
+    "summary": "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben.",
     "touched": [
       "Übungsbibliothek"
     ],
@@ -311,8 +313,39 @@ Before editing this app, any LLM/agent/human should read these blocks:
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 163,
+  "latestVersionCode": 164,
   "entries": [
+    {
+      "versionCode": 164,
+      "versionName": "1.0.164-library-id-collision",
+      "patchId": "kgg-v164-library-id-collision",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Übungslisten trotz doppelter Kurzkennung",
+      "reason": "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben.",
+      "whatChanged": [
+        "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 163,
       "versionName": "1.0.163-practice-away-hint",
@@ -694,42 +727,9 @@ Before editing this app, any LLM/agent/human should read these blocks:
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B strikte ID-Auflösung v149"
-    },
-    {
-      "versionCode": 148,
-      "versionName": "1.0.148-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (P0 E2E I-001 + P1 Link-Optimierung)",
-      "reason": "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert",
-      "whatChanged": [
-        "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit",
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B P0-Integration v148"
     }
   ],
-  "latestVersionName": "1.0.163-practice-away-hint",
+  "latestVersionName": "1.0.164-library-id-collision",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -1106,6 +1106,14 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "entriesSha256": "56d68f01a492b49a8701618844d5e065b6869ffe6e98cb5f4ef7b7f8c8f56d76",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v163-practice-away-hint"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v164.json",
+      "snapshotVersionCode": 164,
+      "entryCount": 104,
+      "entriesSha256": "a1500645ec18b063b1b4815bddaa9cfbfb8d66ea43e06cf1a3e5ed7af6cb282c",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v164-library-id-collision"
     }
   ]
 }
@@ -1223,7 +1231,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
       "Max approval"
     ]
   },
-  "lastUpdatedByPatchId": "kgg-v163-practice-away-hint",
+  "lastUpdatedByPatchId": "kgg-v164-library-id-collision",
   "phoneViewportLeakGuardPolicy": {
     "patchId": "kgg-v014-phone-viewport-state-release-guard",
     "purpose": "Phone-only gesture/layout state must not leak into tablet or landscape viewports.",
@@ -1358,7 +1366,7 @@ Before editing this app, any LLM/agent/human should read these blocks:
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="kgg_therapist_manifest.webmanifest">
   <link rel="icon" href="kgg_therapist_icon.svg" type="image/svg+xml">
-  <title>KGG Update v163 Hinweis unterwegs</title>
+  <title>KGG Update v164 Übungslisten trotz doppelter Kurzkennung</title>
   <style>
     :root{
       --bg:#e8eef6;--paper:#fff;--ink:#071027;--muted:#657386;--line:#dce3eb;--blue:#dcecff;--blue2:#eef6ff;--accent:#0a1024;--danger:#e23b54;--soft:#f6f8fb;--shadow:0 4px 14px rgba(7,16,39,.08);--r:22px;
@@ -17282,11 +17290,11 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
 </script>
 <script>
 (function(){'use strict';
-  const VERSION='KGG_GITHUB_UPDATE_v163_practice_away_hint';
+  const VERSION='KGG_GITHUB_UPDATE_v164_library_id_collision';
   window.KGG_ROLLOUT_PROFILE='admin';
   const SAFE_SOURCE_NOTE='Based on clean v2 app candidate. Legacy v155 is reference only; no hardcoded API keys. Textfeld ist Master; DB-Vorschlaege werden erst nach Auswahl uebernommen. Grossdruck ist ein PDF-Modus.';
   const PDF_RUNTIME_FINGERPRINT='PDF_ENGINE: TEMPLATE_MATCH_V1_RUNTIME_GUARD';
-  const KGG_BUILD_INFO={"release":"v163","buildTime":"2026-12-31T15:22:46Z","buildCode":"module-v163-practice-away-hint","htmlFile":"kgg-update/index.html"};
+  const KGG_BUILD_INFO={"release":"v164","buildTime":"2027-01-01T10:33:42Z","buildCode":"module-v164-library-id-collision","htmlFile":"kgg-update/index.html"};
   // Feste Patienten-App-Basis-URL. Leer/ueberschreiben nur fuer lokalen Testmodus.
   const KGG_PATIENT_LATEST_BASE_URL='https://kayus24.github.io/kgg/';
   const patientBaseUrl=(window.KGG_PATIENT_BASE_URL||KGG_PATIENT_LATEST_BASE_URL).trim();
@@ -29053,11 +29061,13 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
       var id=String(item.id||"").trim(),name=String(item.name||"").trim();
       if(!id||id.length>80||!name||name.length>80)throw error("invalid_bank_entry");
       if(Object.prototype.hasOwnProperty.call(ids,id))throw error("duplicate_bank_id");
-      var bank=bankEntryWithCockpitId(item,true),shortId=String(bank.cockpitId||"");
-      if(!shortId||shortId.length!==2)throw error("cockpit_id_mismatch");
+      var bank=localBankEntry(item),shortId=String(bank.cockpitId||""),k=v2Identity(name);
+      // Only a plan with this very exercise has no V2 link then, see v2BankForExercise.
+      if(!shortId){ids[id]=bank;(names[k]||(names[k]=[])).push(bank);return;}
+      if(shortId.length!==2)throw error("cockpit_id_mismatch");
       if(Object.prototype.hasOwnProperty.call(shortIds,shortId))throw error("duplicate_cockpit_id");
       ids[id]=bank;shortIds[shortId]=id;
-      var k=v2Identity(name);(names[k]||(names[k]=[])).push(bank);
+      (names[k]||(names[k]=[])).push(bank);
     });
     return {ids:ids,names:names};
   }
@@ -29189,13 +29199,14 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
   function hydrateRegistryFromBank(){
     var shared=window.KGGSharedBank;
     if(!shared||typeof shared.exportPayload!=="function")return;
-    try{var payload=shared.exportPayload()||{};if(Array.isArray(payload.exercises))payload.exercises.forEach(function(item){bankEntryWithCockpitId(item,true);});}catch(e){if(e&&e.code==="exercise_id_collision")window.KGGTherapyCockpitRegistryWarning=e.code;}
+    try{var payload=shared.exportPayload()||{};if(Array.isArray(payload.exercises))payload.exercises.forEach(function(item){var entry=localBankEntry(item);if(entry&&entry.name&&!entry.cockpitId)window.KGGTherapyCockpitRegistryWarning="exercise_id_collision";});}catch(e){if(e&&e.code==="exercise_id_collision")window.KGGTherapyCockpitRegistryWarning=e.code;}
   }
-  // The two-digit cockpit ID never travels with the native sync. If another
-  // exercise already holds it, only the ID is missing; the exercise still syncs.
+  // The two-digit cockpit ID never travels with the native sync. If another exercise
+  // already holds it, only the ID is missing; sync and library lists keep working.
   function withoutCollision(item,assign){
     try{return assign(item);}catch(e){if(e&&e.code==="exercise_id_collision"&&!item.cockpitId&&!item.cockpitExerciseId)return item;throw e;}
   }
+  function localBankEntry(item){return withoutCollision(item,function(entry){return bankEntryWithCockpitId(entry,true);});}
   // Prepare incoming IDs without changing the registry. The underlying
   // Shared/Native merge must succeed before derived IDs become visible.
   function prepareInboundBankEntries(rows,native){
@@ -29235,13 +29246,13 @@ window.KGG_PDF_PLAN_THUMBNAILS_V052={
     hydrateRegistryFromBank();
     var shared=window.KGGSharedBank;
     if(shared&&!shared.__kggTherapyCockpitWrapped){
-      if(typeof shared.exportPayload==="function"){var exportBank=shared.exportPayload;shared.exportPayload=function(){var payload=exportBank.apply(this,arguments)||{};if(Array.isArray(payload.exercises))payload.exercises=payload.exercises.map(function(item){return bankEntryWithCockpitId(item,true);});return payload;};}
+      if(typeof shared.exportPayload==="function"){var exportBank=shared.exportPayload;shared.exportPayload=function(){var payload=exportBank.apply(this,arguments)||{};if(Array.isArray(payload.exercises))payload.exercises=payload.exercises.map(localBankEntry);return payload;};}
       if(typeof shared.merge==="function"){var mergeBank=shared.merge;shared.merge=function(raw){var value=raw,prepared=null;if(raw&&typeof raw==="object"&&Array.isArray(raw.exercises)){prepared=prepareInboundBankEntries(raw.exercises);value=Object.assign({},raw,{exercises:prepared.mapped});}var result=mergeBank.call(this,value);return prepared?finishInboundBankMerge(result,prepared):result;};}
       shared.__kggTherapyCockpitWrapped=true;
     }
     var nativeSync=window.KGGNativeExerciseSync;
     if(nativeSync&&!nativeSync.__kggTherapyCockpitWrapped){
-      if(typeof nativeSync.build==="function"){var buildSync=nativeSync.build;nativeSync.build=function(){var doc=buildSync.apply(this,arguments)||{};if(Array.isArray(doc.exerciseBank))doc=Object.assign({},doc,{exerciseBank:doc.exerciseBank.map(function(item){return withoutCollision(item,function(entry){return bankEntryWithCockpitId(entry,true);});})});return doc;};}
+      if(typeof nativeSync.build==="function"){var buildSync=nativeSync.build;nativeSync.build=function(){var doc=buildSync.apply(this,arguments)||{};if(Array.isArray(doc.exerciseBank))doc=Object.assign({},doc,{exerciseBank:doc.exerciseBank.map(localBankEntry)});return doc;};}
       if(typeof nativeSync.merge==="function"){var mergeSync=nativeSync.merge;nativeSync.merge=function(raw,options){var value=raw,prepared=null;if(raw&&typeof raw==="object"&&Array.isArray(raw.exerciseBank)){prepared=prepareInboundBankEntries(raw.exerciseBank,true);value=raw; /* Preserve strict Native exerciseBank wire schema; no cockpitId. */}var result=mergeSync.call(this,value,options);return prepared?finishInboundBankMerge(result,prepared):result;};}
       nativeSync.__kggTherapyCockpitWrapped=true;
     }
@@ -34756,6 +34767,18 @@ button.kgg-tc-prev:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}
 })();
 </script>
 <!-- KGG PATCH END kgg-v163-practice-away-hint -->
+<!-- KGG PATCH START kgg-v164-library-id-collision -->
+<!-- Übungslisten trotz doppelter Kurzkennung -->
+<script id="kgg-v164-library-id-collision">
+(function(){
+  "use strict";
+  const PATCH_ID="kgg-v164-library-id-collision";
+  // Die Regel steht in v082-therapy-cockpit.html (localBankEntry).
+  window.KGG_PATCHES=window.KGG_PATCHES||{};
+  window.KGG_PATCHES[PATCH_ID]={installed:true};
+})();
+</script>
+<!-- KGG PATCH END kgg-v164-library-id-collision -->
 
 </body>
 </html>

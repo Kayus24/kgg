@@ -361,10 +361,22 @@ func (d *Drive) phoneKey(refused string) (key, folder string, left time.Duration
 type driveEntry struct{ ID, Name string }
 
 func (d *Drive) entries(ctx context.Context, key, folder string) ([]driveEntry, error) {
-	var list struct{ Files []driveEntry }
-	query := url.Values{"q": {"'" + folder + "' in parents and trashed = false"}, "fields": {"files(id,name)"}, "pageSize": {"1000"}, "orderBy": {"modifiedTime desc"}}
-	err := d.fetchJSON(ctx, key, http.MethodGet, "/drive/v3/files?"+query.Encode(), nil, &list)
-	return list.Files, err
+	var files []driveEntry
+	query := url.Values{"q": {"'" + folder + "' in parents and trashed = false"}, "fields": {"nextPageToken,files(id,name)"}, "pageSize": {"1000"}, "orderBy": {"modifiedTime desc"}}
+	for {
+		var page struct {
+			Files         []driveEntry
+			NextPageToken string
+		}
+		if err := d.fetchJSON(ctx, key, http.MethodGet, "/drive/v3/files?"+query.Encode(), nil, &page); err != nil {
+			return nil, err
+		}
+		files = append(files, page.Files...)
+		if page.NextPageToken == "" {
+			return files, nil
+		}
+		query.Set("pageToken", page.NextPageToken)
+	}
 }
 
 // uploadSlot opens one upload at Google for the file of this account and device. The

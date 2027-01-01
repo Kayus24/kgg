@@ -16,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -160,7 +161,15 @@ func (g *Google) list(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	json.NewEncoder(w).Encode(map[string]any{"files": files})
+	// Google may return fewer files than asked for, so every page here holds one.
+	answer := map[string]any{}
+	start, _ := strconv.Atoi(r.FormValue("pageToken"))
+	end := min(start+1, len(files))
+	answer["files"] = files[min(start, end):end]
+	if end < len(files) && strings.Contains(r.FormValue("fields"), "nextPageToken") {
+		answer["nextPageToken"] = strconv.Itoa(end)
+	}
+	json.NewEncoder(w).Encode(answer)
 }
 
 func (g *Google) createFolder(w http.ResponseWriter, r *http.Request) {

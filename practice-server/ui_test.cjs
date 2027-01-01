@@ -174,6 +174,7 @@ async function main(){
     await anna.add('Annas Testübung');
     await anna.click('Status prüfen');await anna.says('Übungen zuletzt abgeglichen');await anna.shot('5-freigegeben');
     assert((await anna.names()).includes('Praxis Testübung Admin'),'approved colleague must receive shared exercises');
+    assert((await anna.page.evaluate(()=>window.KGGSharedBank.exportPayload().exercises.map(item=>item.name))).includes('Nachtest Uebung B'),'the library lists must keep working with it');
     assert((await anna.names()).includes('Nachtest Uebung B'),'one exercise with an occupied cockpit ID must not stop the sync');
     await admin.sync();
     assert((await admin.names()).includes('Annas Testübung'),'admin must receive the colleague exercise');

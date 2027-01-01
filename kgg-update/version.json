@@ -1,7 +1,7 @@
 {
-  "versionCode": 163,
-  "versionName": "1.0.163-practice-away-hint",
-  "indexUrl": "index.html?v=163",
-  "sha256": "e3d2d1f73880d185088971722f4aa0545622b06f9afc362eb013ede8c2c25e51",
-  "notes": "v163: Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden."
+  "versionCode": 164,
+  "versionName": "1.0.164-library-id-collision",
+  "indexUrl": "index.html?v=164",
+  "sha256": "15e4e6eebff4d219554cfecc4cd77241bba52d04e9db55dd8734fc87f64d873f",
+  "notes": "v164: Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben."
 }

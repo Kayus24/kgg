@@ -81,8 +81,16 @@ final class KggPracticeDrive {
 
     private JSONArray loadFiles() throws Exception {
         String query = "'" + folder + "' in parents and trashed = false";
-        JSONArray found = json(send("GET", base + "/drive/v3/files?pageSize=1000&orderBy=" + encode("modifiedTime desc")
-                + "&fields=" + encode("files(id,name,sha256Checksum)") + "&q=" + encode(query), null)).getJSONArray("files");
+        String address = base + "/drive/v3/files?pageSize=1000&orderBy=" + encode("modifiedTime desc")
+                + "&fields=" + encode("nextPageToken,files(id,name,sha256Checksum)") + "&q=" + encode(query);
+        JSONArray found = new JSONArray();
+        for (String page = "";;) {
+            JSONObject answer = json(send("GET", page.isEmpty() ? address : address + "&pageToken=" + encode(page), null));
+            JSONArray files = answer.getJSONArray("files");
+            for (int i = 0; i < files.length(); i++) found.put(files.getJSONObject(i));
+            page = answer.optString("nextPageToken");
+            if (page.isEmpty()) break;
+        }
         JSONArray documents = new JSONArray();
         files.clear();
         for (int i = 0; i < found.length(); i++) {

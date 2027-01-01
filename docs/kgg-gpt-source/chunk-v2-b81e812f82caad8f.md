@@ -349,11 +349,13 @@
       var id=String(item.id||"").trim(),name=String(item.name||"").trim();
       if(!id||id.length>80||!name||name.length>80)throw error("invalid_bank_entry");
       if(Object.prototype.hasOwnProperty.call(ids,id))throw error("duplicate_bank_id");
-      var bank=bankEntryWithCockpitId(item,true),shortId=String(bank.cockpitId||"");
-      if(!shortId||shortId.length!==2)throw error("cockpit_id_mismatch");
+      var bank=localBankEntry(item),shortId=String(bank.cockpitId||""),k=v2Identity(name);
+      // Only a plan with this very exercise has no V2 link then, see v2BankForExercise.
+      if(!shortId){ids[id]=bank;(names[k]||(names[k]=[])).push(bank);return;}
+      if(shortId.length!==2)throw error("cockpit_id_mismatch");
       if(Object.prototype.hasOwnProperty.call(shortIds,shortId))throw error("duplicate_cockpit_id");
       ids[id]=bank;shortIds[shortId]=id;
-      var k=v2Identity(name);(names[k]||(names[k]=[])).push(bank);
+      (names[k]||(names[k]=[])).push(bank);
     });
     return {ids:ids,names:names};
   }
@@ -371,6 +373,3 @@
   }
   function v2ManualFromBits(bits,sets){
     if(!Number.isInteger(bits)||bits<0||bits>=Math.pow(2,sets*2))throw error("manual_bits_invalid");
-    return Array.from({length:sets},function(_,i){return [!!(bits&(1<<(2*i))),!!(bits&(1<<(2*i+1)))];});
-  }
-  function v2Diff(ex,bank){

@@ -3,8 +3,39 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 163,
+  "latestVersionCode": 164,
   "entries": [
+    {
+      "versionCode": 164,
+      "versionName": "1.0.164-library-id-collision",
+      "patchId": "kgg-v164-library-id-collision",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Übungslisten trotz doppelter Kurzkennung",
+      "reason": "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben.",
+      "whatChanged": [
+        "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
     {
       "versionCode": 163,
       "versionName": "1.0.163-practice-away-hint",
@@ -386,42 +417,9 @@
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B strikte ID-Auflösung v149"
-    },
-    {
-      "versionCode": 148,
-      "versionName": "1.0.148-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (P0 E2E I-001 + P1 Link-Optimierung)",
-      "reason": "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert",
-      "whatChanged": [
-        "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit",
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B P0-Integration v148"
     }
   ],
-  "latestVersionName": "1.0.163-practice-away-hint",
+  "latestVersionName": "1.0.164-library-id-collision",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -798,6 +796,14 @@
       "entriesSha256": "56d68f01a492b49a8701618844d5e065b6869ffe6e98cb5f4ef7b7f8c8f56d76",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v163-practice-away-hint"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v164.json",
+      "snapshotVersionCode": 164,
+      "entryCount": 104,
+      "entriesSha256": "a1500645ec18b063b1b4815bddaa9cfbfb8d66ea43e06cf1a3e5ed7af6cb282c",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v164-library-id-collision"
     }
   ]
 }
