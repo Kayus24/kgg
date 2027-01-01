@@ -2,7 +2,7 @@
 
 Generated production knowledge for live app structure, source routing and current release context.
 
-Source digest: `431f69008a504bd3`
+Source digest: `64e306e5776dcbe1`
 
 ## Usage Rules
 
@@ -180,8 +180,8 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
   - `tabletLayoutResizeHandle`: `docs/kgg-gpt-source/chunk-v2-6312112f51263fc5.md` from `kgg-update/src/document/head-ui.html` line 1714
   - `--kgg-tablet-left-col`: `docs/kgg-gpt-source/chunk-v2-6312112f51263fc5.md` from `kgg-update/src/document/head-ui.html` line 1813
   - `--kgg-tablet-ui-scale`: `docs/kgg-gpt-source/chunk-v2-22071abd1ef89599.md` from `kgg-update/src/document/head-ui.html` line 744
-  - `updateTabletLayoutHandle`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7273
-  - `initTabletLayoutControls`: `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md` from `kgg-update/src/runtime/app-core.html` line 7413
+  - `updateTabletLayoutHandle`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7276
+  - `initTabletLayoutControls`: `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md` from `kgg-update/src/runtime/app-core.html` line 7416
 
 ## phone-layout
 
@@ -199,17 +199,17 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
 ## qr-patient
 
 - Triggers: `qr`, `patient`, `patienten-app`, `plan qr`
-- Source chunks: `docs/kgg-gpt-source/chunk-v2-ef951b38d81d242d.md`, `docs/kgg-gpt-source/chunk-v2-91a70596533f4f5f.md`, `docs/kgg-gpt-source/chunk-v2-149070a0516344a4.md`, `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md`, `docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md`, `docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md`, `docs/kgg-gpt-source/chunk-v2-2326cf918c4fc7f6.md`, `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md`, `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md`, `docs/kgg-gpt-source/chunk-v2-6f72c87927a47a34.md`, `docs/kgg-gpt-source/chunk-v2-45550afade9ceee6.md`, `docs/kgg-gpt-source/chunk-v2-32f6f17628f0aeb6.md`
+- Source chunks: `docs/kgg-gpt-source/chunk-v2-ef951b38d81d242d.md`, `docs/kgg-gpt-source/chunk-v2-91a70596533f4f5f.md`, `docs/kgg-gpt-source/chunk-v2-149070a0516344a4.md`, `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md`, `docs/kgg-gpt-source/chunk-v2-71f033f050b7b952.md`, `docs/kgg-gpt-source/chunk-v2-77cfdbb6dbf4ca22.md`, `docs/kgg-gpt-source/chunk-v2-aa1df54a0291f650.md`, `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md`, `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md`, `docs/kgg-gpt-source/chunk-v2-6f72c87927a47a34.md`, `docs/kgg-gpt-source/chunk-v2-45550afade9ceee6.md`, `docs/kgg-gpt-source/chunk-v2-32f6f17628f0aeb6.md`
 - Tests: `cmd /c release-pipeline\run-kgg-tests.cmd --level critical`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite patient-scan --level regression`
 - Notes: Patient output must not expose raw JSON, Base64 or debug payloads.
 - Markers:
-  - `finishWithPatientApp`: `docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md` from `kgg-update/src/runtime/app-core.html` line 5449
+  - `finishWithPatientApp`: `docs/kgg-gpt-source/chunk-v2-77cfdbb6dbf4ca22.md` from `kgg-update/src/runtime/app-core.html` line 5452
   - `KGGH2`: `docs/kgg-gpt-source/chunk-v2-149070a0516344a4.md` from `kgg-update/src/runtime/kgg-plan-format.html` line 7
   - `KGGH3`: `docs/kgg-gpt-source/chunk-v2-ef951b38d81d242d.md` from `kgg-update/src/metadata/changelog.html` line 331
-  - `makeKggH3ShareUrl`: `docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md` from `kgg-update/src/runtime/app-core.html` line 5148
+  - `makeKggH3ShareUrl`: `docs/kgg-gpt-source/chunk-v2-71f033f050b7b952.md` from `kgg-update/src/runtime/app-core.html` line 5151
   - `tryApplyKggSetupFromHash`: `docs/kgg-gpt-source/chunk-v2-a6dfa65d425cc4c6.md` from `kgg-update/src/runtime/app-core.html` line 3458
-  - `openKggTherapistAppOnlyQr`: `docs/kgg-gpt-source/chunk-v2-6f72c87927a47a34.md` from `kgg-update/src/runtime/app-core.html` line 7828
-  - `handleQrRaw`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7136
+  - `openKggTherapistAppOnlyQr`: `docs/kgg-gpt-source/chunk-v2-6f72c87927a47a34.md` from `kgg-update/src/runtime/app-core.html` line 7831
+  - `handleQrRaw`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7139
 
 ## camera-qr
 
@@ -218,20 +218,20 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
 - Tests: `cmd /c release-pipeline\run-kgg-tests.cmd --level critical`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite ui-stability --level regression`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite camera-qr --level regression`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite patient-scan --level regression`
 - Notes: Browser QR logic and Android WebView video permission are separate contracts. Never force zoom or audio.
 - Markers:
-  - `KGGNativeCamera`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7049
-  - `getCameraCapabilities`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7166
-  - `handleQrRaw`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7136
+  - `KGGNativeCamera`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7052
+  - `getCameraCapabilities`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7169
+  - `handleQrRaw`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7139
   - `LIVE_VARIANTS`: `docs/kgg-gpt-source/chunk-v2-32f6f17628f0aeb6.md` from `kgg-update/src/patches/v061-cross-app-live-qr-camera.html` line 10
-  - `getUserMedia`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7167
+  - `getUserMedia`: `docs/kgg-gpt-source/chunk-v2-0ffc8faf5f3faee7.md` from `kgg-update/src/runtime/app-core.html` line 7170
 
 ## pdf
 
 - Triggers: `pdf`, `druck`, `trainingsplan`
-- Source chunks: `docs/kgg-gpt-source/chunk-v2-1c7d66f373a9e683.md`, `docs/kgg-gpt-source/chunk-v2-10ab656515746c5a.md`, `docs/kgg-gpt-source/chunk-v2-c16fba869ef95a8f.md`, `docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md`, `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md`, `docs/kgg-gpt-source/chunk-v2-2e9fa891c1ef2855.md`
+- Source chunks: `docs/kgg-gpt-source/chunk-v2-1c7d66f373a9e683.md`, `docs/kgg-gpt-source/chunk-v2-10ab656515746c5a.md`, `docs/kgg-gpt-source/chunk-v2-71f033f050b7b952.md`, `docs/kgg-gpt-source/chunk-v2-77cfdbb6dbf4ca22.md`, `docs/kgg-gpt-source/chunk-v2-8b9415d4864a23cd.md`, `docs/kgg-gpt-source/chunk-v2-2e9fa891c1ef2855.md`
 - Tests: `cmd /c release-pipeline\run-kgg-tests.cmd --level critical`
 - Notes: PDF changes need bounded thumbnail/card behavior.
 - Markers:
-  - `finishWithPdf`: `docs/kgg-gpt-source/chunk-v2-cf772861f8fca48b.md` from `kgg-update/src/runtime/app-core.html` line 5431
+  - `finishWithPdf`: `docs/kgg-gpt-source/chunk-v2-77cfdbb6dbf4ca22.md` from `kgg-update/src/runtime/app-core.html` line 5434
   - `KGGOfflineJsPDF`: `docs/kgg-gpt-source/chunk-v2-1c7d66f373a9e683.md` from `kgg-update/src/runtime/pdf-offline.html` line 110
   - `attachKggPdfExerciseThumbnails`: `docs/kgg-gpt-source/chunk-v2-10ab656515746c5a.md` from `kgg-update/src/runtime/app-core.html` line 4428
 
@@ -261,7 +261,7 @@ Generated from `kgg-update/src` modular source. Use this before loading source c
 ## parser-textblocks
 
 - Triggers: `parser`, `textblock`, `satz`, `ocr`
-- Source chunks: `docs/kgg-gpt-source/chunk-v2-8f1d65551ab0d7a6.md`, `docs/kgg-gpt-source/chunk-v2-d243ede2930c2769.md`
+- Source chunks: `docs/kgg-gpt-source/chunk-v2-8f1d65551ab0d7a6.md`, `docs/kgg-gpt-source/chunk-v2-cf266e34cc048b94.md`
 - Tests: `cmd /c release-pipeline\run-kgg-tests.cmd --level critical`; `cmd /c release-pipeline\run-kgg-tests.cmd --suite textblocks --level regression`
 - Notes: Parser and text-block behavior must not create bogus Satz cards.
 - Markers:

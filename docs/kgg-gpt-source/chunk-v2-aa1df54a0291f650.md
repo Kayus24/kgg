@@ -1,3 +1,4 @@
+    if(mode==='softContrast'){
       ctx.save();
       ctx.filter='contrast(1.45) brightness(1.05) saturate(0)';
       ctx.drawImage(src,0,0);
@@ -673,4 +674,3 @@
     const nums=(values||[]).map(v=>String(v).trim()).filter(Boolean);
     if(box.measure==='Sek.'){
       const s1=nums.length>=6?nums[1]:(nums[0]||'');
-      const s2=nums.length>=6?nums[3]:(nums[1]||'');

@@ -287,7 +287,7 @@
       archiveAndCloseCurrentPlan('ui_finish_patient_app');
     }catch(err){
       console.warn('Patienten-Ausgabe konnte nicht erzeugt werden:',err);
-      if(notice)notice.textContent=err&&err.kggEnglishNameConflict?err.message:'Ausgabe fehlgeschlagen. Plan bleibt offen.';
+      if(notice)notice.textContent=err&&(err.kggEnglishNameConflict||err.kggPrimaryMetadataError)?err.message:'Ausgabe fehlgeschlagen. Plan bleibt offen.';
     }
   }
 
@@ -619,4 +619,3 @@
       ctx.restore();
       return canvas;
     }
-    if(mode==='softContrast'){
