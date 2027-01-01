@@ -90,6 +90,16 @@ test('invalid provenance rejection uses the selected German or English UI langua
   }
   assert.notEqual(messages[0],messages[1],'new import rejection ignores English UI selection');assert.match(messages[1],/invalid|ambiguous|conflict|cannot|could not|inconsistent|duplicate|unable/i,'English UI received no understandable English rejection');
 });
+test('same exercise twice with German provenance is accepted and updated per occurrence',()=>{
+  const initial=raw(['Kniebeugen','Seitheben','Seitheben'],{Kniebeugen:'Squats'});
+  const env=patient(initial);assert.doesNotThrow(()=>env.run('kggPrimaryMetadata(fixture)'));
+  const incoming=raw(['Kniebeugen','Seitheben','Seitheben'],{Kniebeugen:'Squats'});incoming.e[1][1]=2;incoming.e[2][1]=4;env.context.incoming=incoming;
+  assert.equal(env.run('__primaryNamesSmoke.mergePlanUpdate(incoming)'),true);const e=env.stored().e;
+  assert.equal(e.length,3,'duplicate update appended or dropped a card');assert.deepEqual(e.map(r=>r[0]),['Kniebeugen','Seitheben','Seitheben']);assert.equal(Number(e[1][1]),2);assert.equal(Number(e[2][1]),4);
+  const plain=patient(raw(['Seitheben','Seitheben']));const next=raw(['Seitheben','Seitheben']);next.e[0][1]=5;next.e[1][1]=6;plain.context.incoming=next;plain.run('__primaryNamesSmoke.mergePlanUpdate(incoming)');
+  assert.deepEqual(plain.stored().e.map(r=>Number(r[1])),[5,6],'legacy duplicate update must keep occurrence order');
+  assert.throws(()=>env.run("kggPrimaryMetadata({e:[['Seitheben',1,'B','kg','Wdh'],['Seitheben',1,'B','kg','Wdh']],m:{exercisePrimaryNames:{Seitheben:'Side raise'}}}),kggPrimaryMetadata({e:[['A',1,'B','kg','Wdh'],['B',1,'B','kg','Wdh']],m:{exercisePrimaryNames:{A:'Same',B:'Same'}}})"),e=>e.kggPrimaryMetadataError,'different names for one primary stay rejected');
+});
 test('unused incoming primary/English entries never rebind a retained card',()=>{
   const initial=raw(['Einbeinstand','Ziehen'],{Einbeinstand:'Single-leg stance',Ziehen:'Pull'});initial.m.exerciseNamesEn={Ziehen:'Authored pull'};
   const env=patient(initial);env.context.incoming=raw(['Einbeinstand'],{Einbeinstand:'Single-leg stance',Ziehen:'Unrelated stale mapping'});env.context.incoming.m.exerciseNamesEn={Ziehen:'Unrelated stale English'};

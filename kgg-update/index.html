@@ -22313,7 +22313,7 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
     const fail=()=>{const error=new Error('Mehrdeutige oder ungültige Übungsnamen. Import/Export unverändert.');error.kggPrimaryMetadataError=true;throw error;};
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length>400)fail();
     const keys=new Map();for(const key of Object.keys(input)){const value=input[key];if(typeof value!=='string'||!value.trim()||value.length>200||!key.trim()||key.length>200||/[\u0000-\u001f\u007f]/.test(key+value)||!norm(key)||!norm(value))fail();const n=norm(key);if(keys.has(n)&&keys.get(n)!==key)fail();keys.set(n,key);map[key]=value;}
-    const display=new Set(),primary=new Set();for(const row of Array.isArray(payload.e)?payload.e:[]){if(!Array.isArray(row))fail();const label=row[0],d=norm(label),p=norm(Object.prototype.hasOwnProperty.call(map,label)?map[label]:label);if(!d||!p||display.has(d)||primary.has(p))fail();display.add(d);primary.add(p);
+    const display=new Map(),primary=new Map();for(const row of Array.isArray(payload.e)?payload.e:[]){if(!Array.isArray(row))fail();const label=row[0],d=norm(label),p=norm(Object.prototype.hasOwnProperty.call(map,label)?map[label]:label);if(!d||!p||(display.has(d)&&display.get(d)!==p)||(primary.has(p)&&primary.get(p)!==d))fail();display.set(d,p);primary.set(p,d);
       if(typeof bank!=='undefined'&&Array.isArray(bank)&&typeof compact==='function'){
         const name=Object.prototype.hasOwnProperty.call(map,label)?map[label]:label,key=compact(name),exact=bank.filter(ex=>compact(ex.name)===key);
         if(exact.length>1||(!exact.length&&bank.filter(ex=>typeof ex.nameDe==='string'&&compact(ex.nameDe)===key).length>1))fail();
@@ -22322,9 +22322,12 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
     return map;
   }
   function buildPatientPrimaryNames(exercises,rows){
-    const map=Object.create(null),add=item=>{if(!item||typeof item.name!=='string')return;const label=patientExerciseDisplayName(item);if(label===item.name)return;if(Object.prototype.hasOwnProperty.call(map,label)&&map[label]!==item.name){const error=new Error('Mehrdeutige deutsche Übungsnamen. Bitte Namen eindeutig pflegen.');error.kggPrimaryMetadataError=true;throw error;}map[label]=item.name;};
+    const map=Object.create(null),own=new Map(),norm=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9äöüß]+/g,' ').replace(/\s+/g,' ').trim(),add=item=>{if(!item||typeof item.name!=='string')return;const label=patientExerciseDisplayName(item);if(label===item.name){own.set(norm(label),label);return;}if(Object.prototype.hasOwnProperty.call(map,label)&&map[label]!==item.name){const error=new Error('Mehrdeutige deutsche Übungsnamen. Bitte Namen eindeutig pflegen.');error.kggPrimaryMetadataError=true;throw error;}map[label]=item.name;};
     (exercises||[]).forEach(ex=>{add(ex);(Array.isArray(ex&&ex.progressionVariants)?ex.progressionVariants:[]).forEach(add)});
-    if(Object.keys(map).length)patientPrimaryNames({e:rows,m:{exercisePrimaryNames:map}});return map;
+    // A German label that is also another exercise's own name would rename that exercise on the patient side.
+    for(const label of Object.keys(map)){if(own.has(norm(label))&&norm(map[label])!==norm(label)){const error=new Error('„'+label+'“ ist der deutsche Name von „'+map[label]+'“ und zugleich eine eigene Übung im Plan. Bitte einen der Namen ändern.');error.kggPrimaryMetadataError=true;throw error;}}
+    if(Object.keys(map).length)patientPrimaryNames({e:rows,m:{exercisePrimaryNames:map}});
+    return map;
   }
   function compactKggH2Exercise(ex){
     const media=lastPatientMediaBundleManifest?buildExerciseMediaRefsForPatient(ex):buildExerciseMediaManifestForPatient(ex);
@@ -22744,7 +22747,7 @@ n+=4+ht(t,n+2))if(1==ht(t,n))return[a?ct(t,n+4+8*u):e,u?ct(t,n+4):o,h?ct(t,n+4+8
       archiveAndCloseCurrentPlan('ui_finish_patient_app');
     }catch(err){
       console.warn('Patienten-Ausgabe konnte nicht erzeugt werden:',err);
-      if(notice)notice.textContent=err&&err.kggEnglishNameConflict?err.message:'Ausgabe fehlgeschlagen. Plan bleibt offen.';
+      if(notice)notice.textContent=err&&(err.kggEnglishNameConflict||err.kggPrimaryMetadataError)?err.message:'Ausgabe fehlgeschlagen. Plan bleibt offen.';
     }
   }
 
