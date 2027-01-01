@@ -27,7 +27,7 @@
     "knowledge": [
       {
         "path": "docs/kgg-custom-gpt-knowledge-architecture.md",
-        "sha256": "f9b829aaa470142fe33111cf252237f5b24bdf7a6d719bdadbe424f7df5afb15"
+        "sha256": "1dc80bc6e154696363b558b52e99f98a2942c9dab4ed3603de6792ea2ebdc749"
       },
       {
         "path": "docs/kgg-custom-gpt-knowledge-operations.md",
