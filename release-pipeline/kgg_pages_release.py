@@ -29,6 +29,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 OPERATIONS = {
     "stage_patient": {"patient"},
     "stage_admin": {"admin"},
+    "stage_android": {"colleague"},  # Both app files; the web channels stay as they are.
     "promote": {"colleague"},
     "rollback": {"patient", "admin", "colleague"},
 }
@@ -83,6 +84,8 @@ def validate_receipt(r):
             "Invalid preparation timestamp")
     if r["channel"] == "patient":
         require(r["release_id"] == "", "Patient release is identified by its source SHA")
+    elif r["operation"] == "stage_android":
+        require(release.ANDROID_SHELL_PATTERN.fullmatch(r["release_id"]), "App version must match vNNN")
     else:
         release.validate_release_id(r["release_id"])
     return r
@@ -247,7 +250,7 @@ def therapist_payload(r):
         require(after["channels"][profile]["rolloutCode"] > before["channels"][profile]["rolloutCode"],
                 "Rollout counter must increase")
         for key in before:
-            if "apk" in key.lower() or "androidshell" in key.lower():
+            if is_apk_key(key):
                 require(after[key] == before[key], "APK identity changed")
         require(release.project_legacy_manifest(after) == json.loads(legacy.read_bytes()),
                 "Legacy manifest mismatch")
@@ -257,10 +260,41 @@ def therapist_payload(r):
         return {CANONICAL: manifest.read_bytes(), LEGACY: legacy.read_bytes(), **direct, **new_artifacts}
 
 
+def is_apk_key(key):
+    return "apk" in key.lower() or "androidshell" in key.lower()
+
+
+def android_payload(r):
+    """Publish the app files that main prepared, without touching the web channels."""
+    live, source, shell = r["live_sha"], r["source_sha"], r["release_id"]
+    before, prepared = json.loads(blob(live, CANONICAL)), json.loads(blob(source, CANONICAL))
+    number = lambda value: int(value.removeprefix("v"))
+    require(prepared["latestAndroidShellVersion"] == shell, "Prepared source does not select this app version")
+    require(number(shell) > number(before["latestAndroidShellVersion"]), "App version must increase")
+    for profile in ("admin", "colleague"):
+        old, new = before["channels"][profile], prepared["channels"][profile]
+        # Otherwise the new app would replace its own page with the older live one.
+        require(old["rolloutCode"] < new["rolloutCode"] or old["sha256"] == new["sha256"],
+                f"Live {profile} page is newer than the one inside the app")
+    after = {**{k: v for k, v in before.items() if not is_apk_key(k)},
+             **{k: v for k, v in prepared.items() if is_apk_key(k)}}
+    legacy = release.project_legacy_manifest(after)
+    files = {CANONICAL: release.render_json_bytes(after), LEGACY: release.render_json_bytes(legacy)}
+    for profile in ("admin", "colleague"):
+        path = after[f"{profile}AndroidApkUrl"].removeprefix("https://kayus24.github.io/kgg/")
+        require(path.startswith(f"therapist-app/releases/{shell}/android/") and ".." not in path, "Unexpected app file path")
+        require(blob(live, path, optional=True) is None, "Immutable live app file already exists")
+        files[path] = blob(source, path)
+        require(digest(files[path]) == after[f"{profile}AndroidApkSha256"], "App file hash mismatch")
+    return files
+
+
 def payload(r):
     validate_receipt(r)
     if r["channel"] == "patient":
         return patient_payload(r["source_sha"], r["live_sha"], rollback=r["operation"] == "rollback")
+    if r["operation"] == "stage_android":
+        return android_payload(r)
     return therapist_payload(r)
 
 

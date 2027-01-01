@@ -1,14 +1,14 @@
 {
   "kind": "kgg_app_update_manifest",
   "version": 1,
-  "latestVersion": "r0426",
-  "latestAdminReleaseId": "r0439",
-  "latestColleagueReleaseId": "r0426",
-  "latestAdminVersion": "1.0.131-qr-cockpit-tablet-integrated",
-  "latestColleagueVersion": "1.0.65-source-control-char-guard",
-  "adminUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0439/admin.html",
-  "colleagueUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0426/colleague.html",
-  "latestUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0426/colleague.html",
+  "latestVersion": "r0441",
+  "latestAdminReleaseId": "r0441",
+  "latestColleagueReleaseId": "r0441",
+  "latestAdminVersion": "1.0.164-library-id-collision",
+  "latestColleagueVersion": "1.0.164-library-id-collision",
+  "adminUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/admin.html",
+  "colleagueUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/colleague.html",
+  "latestUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/colleague.html",
   "latestAndroidShellVersion": "v406",
   "latestAndroidApkUrl": "https://kayus24.github.io/kgg/therapist-app/releases/v406/android/KGG_ANDROID_KOLLEGEN_v406_responsive_drive_debug.apk",
   "latestAndroidApkSha256": "66c335098310265d85de7f460fe6782ea26cc9db0e2ae2ea981acf51b84ad3d1",
@@ -16,5 +16,5 @@
   "latestColleagueAndroidApkSha256": "66c335098310265d85de7f460fe6782ea26cc9db0e2ae2ea981acf51b84ad3d1",
   "latestAdminAndroidApkUrl": "https://kayus24.github.io/kgg/therapist-app/releases/v406/android/KGG_ANDROID_ADMIN_v406_responsive_drive_debug.apk",
   "latestAdminAndroidApkSha256": "2cd6ec13ae01652c5f5e851f1d1b06747a9208f86d88cfa4ef2c2756a4bb5e93",
-  "releaseNotes": "Admin beta r0439: Admin-Beta v131 QR-Cockpit-Links mit erhaltener v130 Tablet-Split-Stabilisierung, noch unveroeffentlicht"
+  "releaseNotes": "Stable promotion r0441: Praxis-Konten: Anmeldung für Kollegen per Praxis-QR, Freigabe in der Haupt-App und gemeinsame Übungen direkt über Google Drive."
 }

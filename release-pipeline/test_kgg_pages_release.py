@@ -106,6 +106,38 @@ class PagesReleaseTests(unittest.TestCase):
             self.assertGreater(restored["channels"]["admin"]["rolloutCode"], before["channels"]["admin"]["rolloutCode"])
             self.assertEqual(restored["channels"]["colleague"], before["channels"]["colleague"])
 
+    def test_android_stage_publishes_only_the_prepared_app_files(self):
+        live = json.loads((pages.ROOT / pages.CANONICAL).read_bytes())
+        source = json.loads(json.dumps(live))
+        apks = {}
+        for profile, label in (("admin", "ADMIN"), ("colleague", "KOLLEGEN")):
+            path = f"therapist-app/releases/v999/android/KGG_ANDROID_{label}_v999.apk"
+            apks[path] = profile.encode()
+            for key in (f"{profile}AndroidApk", f"latest{profile.capitalize()}AndroidApk"):
+                source[key + "Url"] = f"https://kayus24.github.io/kgg/{path}"
+                source[key + "Sha256"] = hashlib.sha256(apks[path]).hexdigest()
+            source["channels"][profile]["rolloutCode"] += 1
+        source["latestAndroidShellVersion"] = "v999"
+        def read(ref, name, optional=False, **kwargs):
+            if name == pages.CANONICAL:
+                return json.dumps(source if ref == "a"*40 else live).encode()
+            return apks.get(name) if ref == "a"*40 else None
+        r = self.receipt("stage_android", "colleague", "v999")
+        with patch.object(pages, "blob", side_effect=read):
+            plan = pages.payload(r)
+            after = json.loads(plan[pages.CANONICAL])
+            self.assertEqual(set(plan), {pages.CANONICAL, pages.LEGACY, *apks})
+            self.assertEqual(after["channels"], live["channels"])
+            self.assertEqual(after["latestAndroidShellVersion"], "v999")
+            self.assertEqual(after["colleagueAndroidApkUrl"], source["colleagueAndroidApkUrl"])
+            live["channels"]["admin"].update(rolloutCode=10**6, sha256="0"*64)
+            with self.assertRaisesRegex(pages.PagesError, "newer than the one inside"):
+                pages.payload(r)
+            live["channels"]["admin"]["rolloutCode"] = 0
+            apks[next(iter(apks))] = b"tampered"
+            with self.assertRaisesRegex(pages.PagesError, "hash mismatch"):
+                pages.payload(r)
+
     def test_verify_rejects_extra_files_tampering_and_wrong_parent(self):
         r = self.receipt()
         head, base = "d"*40, r["live_sha"]

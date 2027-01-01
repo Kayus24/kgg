@@ -201,7 +201,7 @@ android {
         kollegen {
             dimension "profile"
             applicationId "de.kgg.app"
-            buildConfigField "int", "KGG_BUNDLED_WEB_ROLLOUT_CODE", "399"
+            buildConfigField "int", "KGG_BUNDLED_WEB_ROLLOUT_CODE", "400"
             manifestPlaceholders = [appLabel: "KGG Kolleg:innen"]
         }
         admin {
@@ -209,7 +209,7 @@ android {
             applicationId "de.kgg.admin"
             versionCode 39
             versionName "0.2.17-v407-qr-cockpit-app-links"
-            buildConfigField "int", "KGG_BUNDLED_WEB_ROLLOUT_CODE", "439"
+            buildConfigField "int", "KGG_BUNDLED_WEB_ROLLOUT_CODE", "441"
             manifestPlaceholders = [appLabel: "KGG Admin"]
         }
         preview {
@@ -246,12 +246,12 @@ android {
 }
 
 def stageAdminProfileAsset = tasks.register("stageAdminProfileAsset", Copy) {
-    from("../../therapist-app/releases/web/r0439/admin.html")
+    from("../../therapist-app/releases/web/r0441/admin.html")
     into(layout.buildDirectory.dir("generated/kggAssets/admin"))
 }
 
 def stageColleagueProfileAsset = tasks.register("stageColleagueProfileAsset", Copy) {
-    from("../../therapist-app/releases/web/r0426/colleague.html")
+    from("../../therapist-app/releases/web/r0441/colleague.html")
     into(layout.buildDirectory.dir("generated/kggAssets/kollegen"))
 }
 

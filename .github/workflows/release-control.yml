@@ -7,14 +7,14 @@ on:
         description: Prepare a scoped Pages release PR (never auto-publish)
         required: true
         type: choice
-        options: [stage_patient, stage_admin, promote, rollback]
+        options: [stage_patient, stage_admin, stage_android, promote, rollback]
       channel:
         description: Exactly one release channel
         required: true
         type: choice
         options: [patient, admin, colleague]
       release_id:
-        description: Immutable release ID for therapist channels; empty for patient
+        description: Immutable release ID for therapist channels, app version (vNNN) for stage_android; empty for patient
         required: false
         default: ''
         type: string

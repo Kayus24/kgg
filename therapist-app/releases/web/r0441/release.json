@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "releaseId": "r0441",
+  "versionName": "1.0.164-library-id-collision",
+  "notes": "Praxis-Konten: Anmeldung für Kollegen per Praxis-QR, Freigabe in der Haupt-App und gemeinsame Übungen direkt über Google Drive.",
+  "createdAt": "2027-01-01T11:22:52Z",
+  "source": "kgg-update/index.html",
+  "profiles": {
+    "admin": {
+      "releaseId": "r0441",
+      "profile": "admin",
+      "versionName": "1.0.164-library-id-collision",
+      "url": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/admin.html",
+      "sha256": "15e4e6eebff4d219554cfecc4cd77241bba52d04e9db55dd8734fc87f64d873f",
+      "notes": "Praxis-Konten: Anmeldung für Kollegen per Praxis-QR, Freigabe in der Haupt-App und gemeinsame Übungen direkt über Google Drive."
+    },
+    "colleague": {
+      "releaseId": "r0441",
+      "profile": "colleague",
+      "versionName": "1.0.164-library-id-collision",
+      "url": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/colleague.html",
+      "sha256": "f5b3f02b1aa8d6b52e189cf88920383ce39f9857b3a8e203dbdf07314949aa4e",
+      "notes": "Praxis-Konten: Anmeldung für Kollegen per Praxis-QR, Freigabe in der Haupt-App und gemeinsame Übungen direkt über Google Drive."
+    }
+  }
+}

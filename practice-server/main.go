@@ -127,8 +127,8 @@ func main() {
 	}()
 	go func() { log.Fatal(httpServer(server.setupRoutes()).Serve(setupListener)) }()
 
-	fmt.Printf("KGG Praxis läuft. Adressen im WLAN: %v, Port: %s\n", localAddresses(), *address)
-	fmt.Printf("Einrichtung an diesem Computer: http://%s\nDaten: %s\nSicherungen: %s\n", setupAddress, *dir, *backups)
+	log.Printf("KGG Praxis läuft. Adressen im WLAN: %v, Port: %s", localAddresses(), *address)
+	log.Printf("Einrichtung an diesem Computer: http://%s, Daten: %s, Sicherungen: %s", setupAddress, *dir, *backups)
 	if state := drive.status(); *testGoogle == "" && !(state.signedIn && state.reader) {
 		openSetup() // Shows the open setup steps.
 	}
@@ -328,5 +328,8 @@ func (s *Server) qrSection() string {
 <p>Im Praxis-WLAN mit dem Handy scannen, App laden und Konto anlegen.</p>
 <p class="screen"><label>Adresse dieses Computers<select id="link">` + options + `</select></label></p>
 <p class="screen"><button id="print" type="button">QR-Code drucken</button></p>
+<details class="screen"><summary>Das Handy findet den Computer nicht?</summary>
+<p>Handy und Computer müssen im selben WLAN sein. Meist sperrt sonst die Windows-Firewall das Programm.</p>
+<p>Öffne im Startmenü „App über die Windows-Firewall zulassen“, wähle „Einstellungen ändern“ und setze bei <b>` + html.EscapeString(strings.ToLower(filepath.Base(thisProgram()))) + `</b> den Haken unter „Privat“.</p></details>
 <script src="/qrcode.js"></script><script src="/setup.js"></script>`
 }
