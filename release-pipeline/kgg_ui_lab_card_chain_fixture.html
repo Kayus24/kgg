@@ -13,7 +13,8 @@ html.kggD5Root #pad{position:fixed;inset:auto 0 0 0;background:#fff;border-top:2
   <div class="details"><div class="mediaBox hide" id="mediaBox">Synthetic image placeholder</div><input class="num" value="0" readonly>
   <button data-kgg-action="open-pad" onclick="document.getElementById('pad').classList.remove('hide')">Open synthetic pad</button></div>
 </section></div></div>
-<div id="pad" class="hide"><div class="padBox">Synthetic keypad</div></div>
+<div id="pad" class="hide"><div class="padBox">Synthetic keypad</div>
+<button data-kgg-action="close-pad" id="closePad" class="hide">Close synthetic pad</button></div>
 <button data-kgg-action="no-change">No change</button>
 <button id="kggLangSwitch" onclick="localStorage.setItem('kggPatientLang','en')">Synthetic language</button>
 </main>
@@ -21,6 +22,22 @@ html.kggD5Root #pad{position:fixed;inset:auto 0 0 0;background:#fff;border-top:2
 if(new URLSearchParams(location.search).get('scroll')==='isolated'){
   document.documentElement.classList.add('kggD5Root');
   document.getElementById('mediaBox').classList.remove('hide');
+}
+if(new URLSearchParams(location.search).get('clip')==='on'){
+  // After a 900px scroll only the top 10px of the pad button are visible at the lower edge.
+  document.querySelector('[data-kgg-action="expand-card"]').addEventListener('click',()=>{
+    const media=document.getElementById('mediaBox'),button=document.querySelector('[data-kgg-action="open-pad"]');
+    media.style.height=(media.offsetHeight-4+900+innerHeight-10-button.getBoundingClientRect().top)+'px';
+  });
+}
+const restore=new URLSearchParams(location.search).get('restore');
+if(restore){
+  // Opening moves the training list; closing restores it like the patient app, or not at all.
+  const main=document.getElementById('scrollRoot'),pad=document.getElementById('pad'),close=document.getElementById('closePad');
+  let anchor=0;
+  close.classList.remove('hide');
+  document.querySelector('[data-kgg-action="open-pad"]').addEventListener('click',()=>{anchor=main.scrollTop;main.scrollTop=anchor-150;});
+  close.onclick=()=>{pad.classList.add('hide');if(restore==='on')setTimeout(()=>{main.scrollTop=anchor;},200);};
 }
 </script>
 </body></html>

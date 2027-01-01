@@ -15,6 +15,8 @@ const { navigate } = require("./browser_navigation");
 
 const MAX_TEXT = 200;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const NUMPAD_CLOSE_TIMEOUT_MS = 120_000;
+const NUMPAD_SCROLL_RESTORE_TIMEOUT_MS = 1500;
 const SAFE_LABEL = /^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,199}$/;
 const SAFE_RUN = /^[a-z0-9][a-z0-9-]{5,128}$/;
 const ATTRIBUTE_RE = /^data-[a-z0-9-]{1,63}$/;
@@ -121,6 +123,7 @@ function safeStep(step, viewport) {
   if (!["click", "tap", "type", "scroll", "wait", "swipe", "back", "reload"].includes(step.operation)) fail("step_operation_invalid");
   const result = { operation: step.operation, label: safeText(step.label || step.operation, "step_label") };
   result.coordinates = safeCoordinates(step.coordinates);
+  result.verifyNumpadClose = step.verify_numpad_close === true;
   if (step.operation === "type") {
     if (typeof step.text !== "string" || step.text.length > MAX_TEXT) fail("type_text_invalid");
     result.text = step.text;
@@ -291,10 +294,41 @@ async function performAction(page, step, policy) {
   let navigationCompleted = false;
   let scrollDelta = null;
   if (step.operation === "click" || step.operation === "tap") {
+    const openingPad = step.verifyNumpadClose && before.state === "patient-card-open";
+    const closingPad = session.numpadScrollAnchor !== null && before.state === "patient-numpad";
+    const target = step.coordinates ? null : await locateAction(page, step.label, policy);
+    // click() would scroll a clipped target anyway; do it first so host and app share one anchor.
+    if (openingPad && target) await target.scrollIntoViewIfNeeded({ timeout: 5000 });
+    const beforeScroll = (openingPad || closingPad) ? await measureScrollTarget(page) : null;
+    if (closingPad) clearTimeout(session.numpadCloseTimer);
     if (step.coordinates) {
       await page.mouse.click(step.coordinates.x, step.coordinates.y, { timeout: 5000 });
     } else {
-      await (await locateAction(page, step.label, policy)).click({ timeout: 5000 });
+      await target.click({ timeout: 5000 });
+    }
+    if (closingPad) {
+      if (await stateValue(page, policy) === "patient-card-open") {
+        // The app restores the training scroll position over several animation frames.
+        try {
+          await page.waitForFunction(anchor => {
+            const target = document.querySelector("html.kggD5Root main") || document.scrollingElement;
+            return Math.abs(Math.round(target.scrollTop) - anchor) <= 2;
+          }, session.numpadScrollAnchor, { timeout: NUMPAD_SCROLL_RESTORE_TIMEOUT_MS });
+        } catch (error) {
+          if (error.name !== "TimeoutError") throw error;
+        }
+      }
+      session.numpadScrollAnchor = null;
+      session.numpadCloseTimer = null;
+    }
+    if (beforeScroll) {
+      scrollDelta = { scroll_y_before: beforeScroll.y, scroll_y_after: (await measureScrollTarget(page)).y };
+    }
+    if (openingPad && await stateValue(page, policy) === "patient-numpad") {
+      session.numpadScrollAnchor = beforeScroll.y;
+      session.numpadCloseTimer = setTimeout(() => {
+        void closeSession().finally(() => process.exit(0));
+      }, NUMPAD_CLOSE_TIMEOUT_MS).unref();
     }
   } else if (step.operation === "type") {
     const input = page.locator(`[${policy.input_attribute}="${step.label.replace(/"/g, "")}"]`).first();
@@ -348,7 +382,38 @@ async function screenshot(page, runId, sequence, policy) {
   return { artifact: artifact(runId, sequence, image, policy), ...(await stateSnapshot(page, policy)) };
 }
 
-const session = { browser: null, context: null, page: null, runId: null, screenshotNumber: 0, originViolation: false, policy: DEFAULT_POLICY, viewport: null };
+const session = {
+  browser: null, context: null, page: null, runId: null, screenshotNumber: 0,
+  originViolation: false, policy: DEFAULT_POLICY, viewport: null,
+  numpadScrollAnchor: null, numpadCloseTimer: null,
+};
+
+async function dismissBootAdminSecretsModal(page, policy) {
+  if (policy.evidence_namespace !== "kgg-ui-lab") return;
+  const hasModal = await page.evaluate(() =>
+    Boolean(
+      document.querySelector("#planList")
+      && document.querySelector("#editorModal .editorSheet")
+      && document.getElementById("adminSecretsModal")
+    )
+  );
+  if (!hasModal) return;
+  // Native therapist admin.html auto-opens #adminSecretsModal ~700ms after boot
+  // in a fresh key-free context. Dismiss it via its real close button during init
+  // so it never pops up mid-session during agent think time and steals clicks.
+  try {
+    await page.waitForSelector("#adminSecretsModal.open", { timeout: 1200 });
+    const closeBtn = page.locator("#closeAdminSecrets");
+    if (await closeBtn.isVisible().catch(() => false)) {
+      await closeBtn.click({ timeout: 1000 });
+    } else {
+      await page.evaluate(() => {
+        const modal = document.getElementById("adminSecretsModal");
+        if (modal) modal.classList.remove("open");
+      });
+    }
+  } catch {}
+}
 
 async function dismissBootAdminSecretsModal(page, policy) {
   if (policy.evidence_namespace !== "kgg-ui-lab") return;
@@ -429,8 +494,7 @@ async function handle(request) {
     return { status: "PASS", error_class: "", action: await performAction(session.page, step, session.policy) };
   }
   if (request.command === "close") {
-    await session.context?.close().catch(() => {});
-    await session.browser?.close().catch(() => {});
+    await closeSession();
     session.browser = null;
     session.context = null;
     session.page = null;
@@ -442,6 +506,9 @@ async function handle(request) {
 }
 
 async function closeSession() {
+  clearTimeout(session.numpadCloseTimer);
+  session.numpadCloseTimer = null;
+  session.numpadScrollAnchor = null;
   await session.context?.close().catch(() => {});
   await session.browser?.close().catch(() => {});
 }
