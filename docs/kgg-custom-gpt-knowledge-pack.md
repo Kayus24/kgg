@@ -2,7 +2,7 @@
 
 This generated compatibility pack contains the complete production knowledge set. Prefer the four smaller curated packs in the GPT editor so retrieval stays focused.
 
-Source digest: `c40247b4be2fbb77`
+Source digest: `7acb98f9db8c0510`
 
 ## Usage Rules
 
@@ -80,10 +80,10 @@ If this file conflicts with `kgg-update/version.json` or `therapist-app/android_
 - Source web version: v164 / `1.0.164-library-id-collision`.
 - Source index URL: `index.html?v=164`.
 - Source notes: v164: Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben.
-- Live Admin release: `r0439` / `1.0.131-qr-cockpit-tablet-integrated`.
-- Live Admin URL: `https://kayus24.github.io/kgg/therapist-app/releases/web/r0439/admin.html`.
-- Live colleague release: `r0426` / `1.0.65-source-control-char-guard`.
-- Live colleague URL: `https://kayus24.github.io/kgg/therapist-app/releases/web/r0426/colleague.html`.
+- Live Admin release: `r0441` / `1.0.164-library-id-collision`.
+- Live Admin URL: `https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/admin.html`.
+- Live colleague release: `r0441` / `1.0.164-library-id-collision`.
+- Live colleague URL: `https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/colleague.html`.
 - Latest Android shell: `v406`.
 - Latest colleague APK: `https://kayus24.github.io/kgg/therapist-app/releases/v406/android/KGG_ANDROID_KOLLEGEN_v406_responsive_drive_debug.apk`.
 - Latest Admin APK: `https://kayus24.github.io/kgg/therapist-app/releases/v406/android/KGG_ANDROID_ADMIN_v406_responsive_drive_debug.apk`.

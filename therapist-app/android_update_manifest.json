@@ -8,31 +8,31 @@
       "profile": "admin",
       "versionName": "1.0.164-library-id-collision",
       "url": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/admin.html",
-      "sha256": "15e4e6eebff4d219554cfecc4cd77241bba52d04e9db55dd8734fc87f64d873f",
+      "sha256": "b7208b91b4b18f2af51ec26e26dce802eebdae0edd947a2538c5b42b4d939630",
       "notes": "Praxis-Konten: Anmeldung für Kollegen per Praxis-QR, Freigabe in der Haupt-App und gemeinsame Übungen direkt über Google Drive.",
       "rolloutCode": 441,
       "previousReleaseId": "r0440",
-      "releasedAt": "2027-01-01T11:22:52Z"
+      "releasedAt": "2027-01-01T11:56:57Z"
     },
     "colleague": {
       "releaseId": "r0441",
       "profile": "colleague",
       "versionName": "1.0.164-library-id-collision",
       "url": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/colleague.html",
-      "sha256": "f5b3f02b1aa8d6b52e189cf88920383ce39f9857b3a8e203dbdf07314949aa4e",
+      "sha256": "67aafef3ebd550dd94f7649739de4fbbf0ce78d0730b38da065745737cfadc63",
       "notes": "Praxis-Konten: Anmeldung für Kollegen per Praxis-QR, Freigabe in der Haupt-App und gemeinsame Übungen direkt über Google Drive.",
       "rolloutCode": 400,
       "previousReleaseId": "r0426",
-      "releasedAt": "2027-01-01T11:22:52Z"
+      "releasedAt": "2027-01-01T11:56:57Z"
     }
   },
   "latestWebVersion": "r0441",
   "latestAndroidShellVersion": "v406",
   "colleagueHtmlUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/colleague.html",
-  "colleagueSha256": "f5b3f02b1aa8d6b52e189cf88920383ce39f9857b3a8e203dbdf07314949aa4e",
+  "colleagueSha256": "67aafef3ebd550dd94f7649739de4fbbf0ce78d0730b38da065745737cfadc63",
   "adminHtmlUrl": "https://kayus24.github.io/kgg/therapist-app/releases/web/r0441/admin.html",
-  "adminSha256": "15e4e6eebff4d219554cfecc4cd77241bba52d04e9db55dd8734fc87f64d873f",
-  "sha256": "f5b3f02b1aa8d6b52e189cf88920383ce39f9857b3a8e203dbdf07314949aa4e",
+  "adminSha256": "b7208b91b4b18f2af51ec26e26dce802eebdae0edd947a2538c5b42b4d939630",
+  "sha256": "67aafef3ebd550dd94f7649739de4fbbf0ce78d0730b38da065745737cfadc63",
   "androidApkUrl": "https://kayus24.github.io/kgg/therapist-app/releases/v406/android/KGG_ANDROID_KOLLEGEN_v406_responsive_drive_debug.apk",
   "androidApkSha256": "66c335098310265d85de7f460fe6782ea26cc9db0e2ae2ea981acf51b84ad3d1",
   "colleagueAndroidApkUrl": "https://kayus24.github.io/kgg/therapist-app/releases/v406/android/KGG_ANDROID_KOLLEGEN_v406_responsive_drive_debug.apk",
