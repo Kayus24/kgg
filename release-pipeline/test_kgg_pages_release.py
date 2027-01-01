@@ -78,6 +78,7 @@ class PagesReleaseTests(unittest.TestCase):
                 if "apk" in key.lower() or "androidshell" in key.lower():
                     self.assertEqual(before[key], after[key])
             self.assertFalse(any(name.endswith(".apk") or name == "index.html" for name in plan))
+            self.assertEqual(plan[pages.JOIN_PAGE], read("a"*40, pages.JOIN_PAGE))
             # Reuse a prepared Main release without changing immutable artifact bytes.
             prepared = dict(plan)
             def prepared_read(ref, name, optional=False, **kwargs):
@@ -100,6 +101,7 @@ class PagesReleaseTests(unittest.TestCase):
                 self.assertEqual(stable_manifest["channels"]["colleague"]["releaseId"], rid)
             rollback = pages.therapist_payload(self.receipt("rollback", "admin", before["channels"]["admin"]["releaseId"]))
             restored = json.loads(rollback[pages.CANONICAL])
+            self.assertNotIn(pages.JOIN_PAGE, rollback)
             self.assertTrue(restored["channels"]["admin"]["rollback"])
             self.assertGreater(restored["channels"]["admin"]["rolloutCode"], before["channels"]["admin"]["rolloutCode"])
             self.assertEqual(restored["channels"]["colleague"], before["channels"]["colleague"])

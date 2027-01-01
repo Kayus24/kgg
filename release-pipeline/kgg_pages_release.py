@@ -24,6 +24,7 @@ RECEIPT = "pages-release.json"
 CANONICAL = "therapist-app/android_update_manifest.json"
 LEGACY = "therapist-app/kgg_update_manifest.json"
 DIRECT = ("kgg-update/index.html", "kgg-update/version.json")
+JOIN_PAGE = "beitritt/index.html"  # Behind the practice QR code; goes live with the admin release.
 SHA = re.compile(r"[0-9a-f]{40}")
 OPERATIONS = {
     "stage_patient": {"patient"},
@@ -162,6 +163,9 @@ def therapist_payload(r):
                 require(not git("ls-tree", live, "--", f"therapist-app/releases/web/{rid}"),
                         "Immutable live release ID already exists")
                 direct = {p: blob(source, p) for p in DIRECT}
+                join_page = blob(source, JOIN_PAGE, optional=True)
+                if join_page is not None:
+                    direct[JOIN_PAGE] = join_page
                 version = json.loads(direct[DIRECT[1]])
                 require(version["sha256"] == digest(direct[DIRECT[0]]),
                         "Source HTML/version hash mismatch")

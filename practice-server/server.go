@@ -97,6 +97,7 @@ type Server struct {
 	now         func() time.Time
 	logins      *limiter
 	joins       *limiter
+	autostart   autostart
 	hashing     chan struct{} // Password hashing is slow on purpose; cap parallel work.
 	dummy       Password
 }

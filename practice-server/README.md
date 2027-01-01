@@ -2,7 +2,7 @@
 
 Kleines Programm für einen Windows-Computer in der Praxis. Es speichert die Konten und prüft, wer freigegeben ist. Die Übungen liegen in Google Drive, und die Handys lesen und schreiben sie dort direkt. Der Computer gibt freigegebenen Konten nur einen Schlüssel zum Lesen, der etwa eine Stunde gilt, und zum Hochladen eine Adresse für die eigene Datei. Es nutzt nur die Go-Standardbibliothek.
 
-**Stand:** Entwurf, noch nicht mit einem echten Google Drive, Praxis-Computer oder Handy getestet.
+**Stand:** Mit echtem Google Drive und beiden Apps im Emulator getestet, noch nicht mit echten Handys.
 
 ## Bauen und testen
 
@@ -10,7 +10,7 @@ Kleines Programm für einen Windows-Computer in der Praxis. Es speichert die Kon
 go test ./...
 python client_test.py --json-jar <org.json-Jar>   # App-Verbindung gegen das echte Programm
 node ui_test.cjs --json-jar <org.json-Jar>        # Haupt-App und Kollegen-App gegen das echte Programm (braucht playwright, jsqr)
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o kgg-praxis.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o KGG-Praxis.exe .
 ```
 
 ## Seite hinter dem QR-Code
@@ -22,6 +22,8 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o kgg-praxis.exe .
 
 ## Betrieb
 
+- Das Programm hat kein Fenster. Ein Doppelklick öffnet die Einrichtungsseite, auch wenn es schon läuft. Beenden: im Task-Manager. Meldungen stehen in `kgg-praxis.log` im Datenordner.
+- Automatischer Start: auf der Einrichtungsseite „Mit Windows starten“ antippen. Das Programm startet dann bei jeder Anmeldung dieses Windows-Benutzers, nicht schon davor. Wird die Programmdatei verschoben, einmal neu einschalten.
 - Erster Start: `http://127.0.0.1:8788` am selben Computer öffnen und das Verwaltungskonto anlegen. Danach zeigt dieselbe Seite den QR-Code zum Drucken und zum Verbinden der Haupt-App.
 - Die App-Schnittstelle läuft verschlüsselt auf Port 8787. Sie beantwortet nur Adressen aus privaten Netzen. Den Port **nicht** im Router freigeben.
 - Daten: `%AppData%\KGG-Praxis`. Andere Orte: `-data <Ordner>`, `-backup <Ordner>`.
@@ -50,7 +52,7 @@ Beide Dateien geheim halten und nach dem Übernehmen aus „Downloads“ lösche
 
 - Die Handys lesen mit dem Schlüssel des Dienstkontos. Google lehnt damit jedes Ändern und Löschen ab, auch von einem manipulierten Gerät.
 - Zum Hochladen holt sich das Handy im Praxis-Netz eine Adresse, die nur den Inhalt der eigenen Datei annimmt. Der Inhalt geht direkt zu Google, nicht über den Computer. Der Dateiname enthält das Konto und kommt vom Programm.
-- Löscht jemand eine Übung in der App, gilt das nur auf dem eigenen Gerät. Für alle gilt es bei der Verwaltung und bei Personen, denen sie „Löschen für alle“ erlaubt. Die Erlaubnis gilt dann auch für frühere Löschungen dieser Person.
+- Löscht jemand eine Übung in der App, gilt das nur auf dem eigenen Gerät. Für alle gilt es bei der Verwaltung und bei Personen, denen sie „Löschen für alle“ erlaubt. Die Erlaubnis gilt nur für spätere Löschungen, sobald das Gerät der Person beim Abgleich davon erfährt.
 - Übungen ändern können alle freigegebenen Personen. Dagegen hilft die tägliche Sicherung auf dem Computer.
 - Nach „Zugriff beenden“ gilt ein schon ausgegebener Leseschlüssel noch bis zu einer Stunde, eine ungenutzte Adresse zum Hochladen bis zu einer Woche. Neue gibt es nur im Praxis-Netz.
 

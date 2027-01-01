@@ -43,6 +43,8 @@ func main() {
 	resetAdmin := flag.Bool("reset-admin", false, "Verwaltungskonto löschen, danach neu einrichten")
 	testGoogle := flag.String("test-google", "", "Nur für Tests: Ersatz für Google auf 127.0.0.1")
 	flag.Parse()
+	given := map[string]string{}
+	flag.Visit(func(f *flag.Flag) { given[f.Name] = f.Value.String() })
 	if *dir == "" {
 		*dir = filepath.Join(base, "KGG-Praxis")
 		if *trial {
@@ -52,9 +54,17 @@ func main() {
 	if *backups == "" {
 		*backups = filepath.Join(*dir, "backups")
 	}
+	// The Windows program has no window, so messages also go to a file.
+	if err := os.MkdirAll(*dir, 0o700); err != nil {
+		log.Fatal(err)
+	}
+	if file, err := os.OpenFile(filepath.Join(*dir, "kgg-praxis.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600); err == nil {
+		log.SetOutput(io.MultiWriter(file, os.Stderr))
+	}
 	// Binding first also stops a second copy from writing to the same data.
 	setupListener, err := net.Listen("tcp4", setupAddress)
 	if err != nil {
+		openSetup() // A second double-click shows the page of the running program.
 		log.Fatalf("Das Programm läuft schon oder %s ist belegt: %v", setupAddress, err)
 	}
 	store, err := openStore(*dir)
@@ -97,6 +107,13 @@ func main() {
 	}
 	_, port, _ := net.SplitHostPort(listener.Addr().String())
 	server := newServer(store, drive, fingerprint, port)
+	if *testGoogle == "" {
+		name := "KGG-Praxis"
+		if *trial {
+			name += "-Probe"
+		}
+		server.autostart = newAutostart(name, startCommand(thisProgram(), given))
+	}
 
 	go func() {
 		for {
@@ -112,12 +129,18 @@ func main() {
 
 	fmt.Printf("KGG Praxis läuft. Adressen im WLAN: %v, Port: %s\n", localAddresses(), *address)
 	fmt.Printf("Einrichtung an diesem Computer: http://%s\nDaten: %s\nSicherungen: %s\n", setupAddress, *dir, *backups)
-	if state := drive.status(); runtime.GOOS == "windows" && *testGoogle == "" && !(state.signedIn && state.reader) {
-		exec.Command("rundll32", "url.dll,FileProtocolHandler", "http://"+setupAddress).Start() // Shows the open setup steps.
+	if state := drive.status(); *testGoogle == "" && !(state.signedIn && state.reader) {
+		openSetup() // Shows the open setup steps.
 	}
 	secure := httpServer(server.routes())
 	secure.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{certificate}}
 	log.Fatal(secure.ServeTLS(listener, "", ""))
+}
+
+func openSetup() {
+	if runtime.GOOS == "windows" {
+		exec.Command("rundll32", "url.dll,FileProtocolHandler", "http://"+setupAddress).Start()
+	}
 }
 
 func httpServer(handler http.Handler) *http.Server {
@@ -170,6 +193,13 @@ func (s *Server) setupRoutes() http.Handler {
 			if err := s.drive.check(r.Context()); err != nil {
 				message = err.Error()
 			}
+		case r.URL.Path == "/autostart" && r.Method == http.MethodPost && s.autostart != nil:
+			if err := s.autostart.set(r.PostFormValue("on") == "1"); err != nil {
+				message = err.Error()
+			} else {
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+				return
+			}
 		default:
 			http.NotFound(w, r)
 			return
@@ -183,7 +213,7 @@ func (s *Server) setupRoutes() http.Handler {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; frame-ancestors 'none'")
-		body := s.driveSection() + s.qrSection()
+		body := s.driveSection() + s.autostartSection() + s.qrSection()
 		if !done {
 			body = `<p>Lege hier dein Verwaltungskonto an. Damit gibst du später Kollegen frei.</p>
 <form method="post"><label>Name<input name="name" required minlength="2" maxlength="40"></label>
@@ -212,6 +242,18 @@ func (s *Server) readDriveClient(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	return s.drive.setFile(r.Context(), raw)
+}
+
+func (s *Server) autostartSection() string {
+	if s.autostart == nil {
+		return ""
+	}
+	text, on, label := "Das Programm startet noch nicht von allein.", "1", "Mit Windows starten"
+	if s.autostart.enabled() {
+		text, on, label = "✓ Das Programm startet, sobald du dich an diesem Computer anmeldest.", "0", "Nicht mehr mit Windows starten"
+	}
+	return `<section class="screen"><h2>Automatischer Start</h2><p>` + text + `</p>
+<form method="post" action="/autostart"><input type="hidden" name="on" value="` + on + `"><button>` + label + `</button></form></section>`
 }
 
 func (s *Server) driveSection() string {
