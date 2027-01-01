@@ -70,6 +70,11 @@ Zwei-Schritt-Host-Aktivierung (spaeter, nur mit separater Besitzerfreigabe):
    Pointer/Launcher ausschliesslich nach manueller Integritaetspruefung
    wiederherstellen; KEIN Blind-Retry.
 
+Der Vertrag fuer die Live-Freigabe per Widget (Server 1.6.0) ist als dritter
+Katalog gepinnt. Aktivierung nach denselben Schritten, zusaetzlich muss der
+Host `KGG_LIVE_RELEASE_WIDGET=1` setzen. Der Launcher entfernt die Variable
+bei allen aelteren Vertraegen.
+
 Stop-Signale: PR #382 CI rot, aktuelle CI/SHA unbekannt, Editor-/Plugin-
 Werkzeugkatalog im ChatGPT-Konto nicht frisch synchronisiert, Konkurrenz-Tunnel,
 Token/Secret-Drift, fehlender oder unbekannter Host, nicht bestandene

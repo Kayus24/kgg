@@ -43,6 +43,8 @@ REQUIRED_TOOLS = (
     "run_flow",
     "create_new_version",
     "deprecate_flow",
+    "prepare_live_release",
+    "confirm_live_release",
 )
 
 

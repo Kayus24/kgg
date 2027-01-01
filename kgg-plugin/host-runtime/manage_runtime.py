@@ -23,9 +23,10 @@ SCHEMA = "kgg-ui-lab/active-runtime/v1"
 APPROVED_CONTRACT = "0cc291eface08da646164bc0785b78f1800f6b201255ad0cf3d581c13973f071"
 # Only exact pre-reviewed catalog versions are accepted; no runtime-provided trust.
 STAGED_PREVIEW_CONTRACT = "4ca861d8504daed6d2f1698306f97dab3dbe2bea0506fc39ef1eae0c816d685d"
-APPROVED_CONTRACTS = (APPROVED_CONTRACT, STAGED_PREVIEW_CONTRACT)
+LIVE_RELEASE_CONTRACT = "884e42f3476ca715a281ebc3914782efa0b564c66f764535eead90cdf55b185c"
+APPROVED_CONTRACTS = (APPROVED_CONTRACT, STAGED_PREVIEW_CONTRACT, LIVE_RELEASE_CONTRACT)
 TRUSTED_MIGRATED_LAUNCHER = Path(os.environ.get("APPDATA", "")) / "tunnel-client/bin/kgg_ui_lab_mcp_real.py"
-TRUSTED_MIGRATED_LAUNCHER_SHA256 = "3960e0fbb80e6c325b5a631d38e36f01956cf15e250454766e000bc595949f84"
+TRUSTED_MIGRATED_LAUNCHER_SHA256 = "692e010ab1c0203390d70b1962b87f398e966c0d270cc120d0bd068d8339da59"
 KEYS = frozenset(("schema", "release", "server_sha256", "server_version", "tool_contract_sha256"))
 RELEASE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -43,7 +44,7 @@ def sha(raw: bytes) -> str:
 def _trusted_contracts(contract: str | tuple[str, ...]) -> frozenset[str]:
     """Validate a local policy, not hashes discovered from a candidate runtime."""
     values = (contract,) if isinstance(contract, str) else contract
-    if (not isinstance(values, tuple) or not 1 <= len(values) <= 2
+    if (not isinstance(values, tuple) or not 1 <= len(values) <= 3
             or any(not isinstance(x, str) or not DIGEST.fullmatch(x) for x in values)
             or len(set(values)) != len(values)):
         raise PromotionError("approved_contract_policy_invalid")
@@ -105,6 +106,8 @@ def verify(root: Path, manifest: dict, *, contract: str | tuple[str, ...] = APPR
         raise PromotionError("tool_contract_or_version_mismatch")
     if digest == STAGED_PREVIEW_CONTRACT and module["SERVER_VERSION"] != "1.5.0":
         raise PromotionError("preview_contract_requires_server_1_5_0")
+    if digest == LIVE_RELEASE_CONTRACT and module["SERVER_VERSION"] != "1.6.0":
+        raise PromotionError("live_release_contract_requires_server_1_6_0")
     if sha(path.read_bytes()) != expected:
         raise PromotionError("release_modified_during_validation")
     return manifest
@@ -249,8 +252,10 @@ def rollback(expected_active_sha: str, *, root: Path = ROOT, contract: str | tup
         verify(root, current, contract=contract)
         _, previous = _read_manifest(root, "previous.json", contract)
         verify(root, previous, contract=contract)
-        if (current["tool_contract_sha256"] == APPROVED_CONTRACT
-                and previous["tool_contract_sha256"] == STAGED_PREVIEW_CONTRACT):
+        # A rollback may only move to an older or equal contract, never a newer one.
+        order = (APPROVED_CONTRACT, STAGED_PREVIEW_CONTRACT, LIVE_RELEASE_CONTRACT)
+        now, then = current["tool_contract_sha256"], previous["tool_contract_sha256"]
+        if now in order and then in order and order.index(then) > order.index(now):
             raise PromotionError("rollback_cannot_activate_new_contract")
         if current == previous:
             return {"state": "UNCHANGED", "release": current["release"], "active_sha": sha(current_raw)}

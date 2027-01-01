@@ -33,7 +33,7 @@ import zlib
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "kgg-ui-lab"
-SERVER_VERSION = "1.5.0"
+SERVER_VERSION = "1.6.0"
 MCP_SCHEMA = "kgg-ui-lab/mcp-server/v1"
 SESSION_SCHEMA = "kgg-ui-lab/session/v1"
 REQUEST_SCHEMA = "kgg-ui-lab/request/v1"
@@ -65,6 +65,8 @@ TOOL_NAMES = (
     "run_flow",
     "create_new_version",
     "deprecate_flow",
+    "prepare_live_release",
+    "confirm_live_release",
 )
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{5,63}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -117,6 +119,15 @@ def _load_kgg_actions_module():
     spec = importlib.util.spec_from_file_location("kgg_plugin_actions", Path(__file__).with_name("kgg_actions.py"))
     if spec is None or spec.loader is None:
         _fail("kgg_action_helper_missing")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_live_release_module():
+    spec = importlib.util.spec_from_file_location("kgg_plugin_live_release", Path(__file__).with_name("live_release.py"))
+    if spec is None or spec.loader is None:
+        _fail("live_release_helper_missing")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -625,6 +636,17 @@ def _tool(
     }
 
 
+def _live_release_tool(name: str, description: str, properties: Mapping[str, Any], required: list[str], *, widget_template: bool, **hints: bool) -> dict[str, Any]:
+    item = _tool(name, description, properties, required, **hints)
+    uri = _load_live_release_module().WIDGET_URI
+    if widget_template:
+        item["_meta"] = {"ui": {"resourceUri": uri, "visibility": ["model"]}, "openai/outputTemplate": uri, "openai/widgetAccessible": False}
+    else:
+        # Callable from the widget only; ChatGPT hides private tools from the model.
+        item["_meta"] = {"ui": {"visibility": ["app"]}, "openai/visibility": "private", "openai/widgetAccessible": True}
+    return item
+
+
 def tool_catalog() -> list[dict[str, Any]]:
     actor = {"type": "string", "enum": sorted(ACTORS)}
     session_id = {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{5,63}$"}
@@ -874,11 +896,13 @@ def tool_catalog() -> list[dict[str, Any]]:
         _tool("run_flow", "Run one exact persisted Flow only when its source fingerprint, viewport/device constraints, toggle preconditions, and stable targets match; drift fails closed.", run_flow_request["properties"], ["request", "flow_id", "project", "scope", "version", "binding_fingerprint"], read_only=False, destructive=True, idempotent=False, open_world=True),
         _tool("create_new_version", "Create a higher append-only version of an existing user Flow; it never edits a published version in place.", {"flow": flow_document}, ["flow"], read_only=False, destructive=False, idempotent=False, open_world=False),
         _tool("deprecate_flow", "Explicitly deprecate one user-saved Flow version so it is excluded from normal replay listings.", {"flow": flow_ref}, ["flow"], read_only=False, destructive=False, idempotent=False, open_world=False),
+        _live_release_tool("prepare_live_release", "Read-only: check one open, ready pages-release PR whose KGG Required Gate waits on patient-live and show Kayus a confirmation widget. The model never receives the one-time code and cannot approve; only the owner's widget click can. Not a release by itself.", {"actor": actor, "pr_number": {"type": "integer", "minimum": 1, "maximum": 999999}}, ["actor", "pr_number"], read_only=True, destructive=False, idempotent=False, open_world=True, widget_template=True),
+        _live_release_tool("confirm_live_release", "Widget-only: approve patient-live for exactly the PR, commit and run bound to a one-time widget code. Hidden from the model; codes are single-use and expire after ten minutes.", {"code": {"type": "string", "pattern": "^[A-Za-z0-9_-]{32,64}$"}}, ["code"], read_only=False, destructive=True, idempotent=False, open_world=True, widget_template=False),
     ]
 
 
 class Runtime:
-    def __init__(self, *, browser_bootstrap: Any | None = None, flow_store_path: str | Path | None = None, kgg_actions: Any | None = None) -> None:
+    def __init__(self, *, browser_bootstrap: Any | None = None, flow_store_path: str | Path | None = None, kgg_actions: Any | None = None, live_release: Any | None = None) -> None:
         self.sessions: dict[str, dict[str, Any]] = {}
         self.evidence: dict[str, list[dict[str, Any]]] = {}
         self.visual_sessions: dict[str, Any] = {}
@@ -896,6 +920,12 @@ class Runtime:
             _fail("kgg_action_write_policy_invalid")
         allowed_workflows = tuple(value.strip() for value in allowed_workflows.split(",") if value.strip())
         self.kgg_actions = kgg_actions or (self.kgg_actions_module.KggActions(allowed_workflow_operations=allowed_workflows) if os.environ.get("KGG_GITHUB_READS") == "1" else None)
+        self.live_release_module = _load_live_release_module()
+        self.live_release = live_release or (
+            self.live_release_module.LiveRelease()
+            if os.environ.get("KGG_GITHUB_READS") == "1" and os.environ.get("KGG_LIVE_RELEASE_WIDGET") == "1"
+            else None
+        )
 
     def _kgg_call(self, callback: Any) -> Any:
         if self.kgg_actions is None:
@@ -1989,6 +2019,20 @@ class Runtime:
         except self.project_status_module.ProjectStatusError as exc:
             _fail(exc.code)
 
+    def live_release_call(self, name: str, args: Mapping[str, Any]) -> dict[str, Any]:
+        if self.live_release is None:
+            _fail("live_release_disabled")
+        expected = {"actor", "pr_number"} if name == "prepare_live_release" else {"code"}
+        if set(args) != expected:
+            _fail("live_release_payload_invalid")
+        if name == "prepare_live_release":
+            _actor(args.get("actor"))
+        try:
+            result = self.live_release.prepare(args["pr_number"]) if name == "prepare_live_release" else self.live_release.confirm(args["code"])
+        except self.live_release_module.LiveReleaseError as exc:
+            _fail(exc.code)
+        return {"schema": MCP_SCHEMA, "operation": name, "source": "github_live", **result}
+
     def call(
         self,
         name: str,
@@ -2025,6 +2069,8 @@ class Runtime:
                 return {"schema": MCP_SCHEMA, "operation": name, "actor": actor, "status": result["status"], "source": "github_live", "reconciliation_required": True, "result": result}
             result = self._kgg_call(lambda: self.kgg_actions.run(args["operation"], args["payload"])) if name == "run_kgg_action" else self._kgg_call(lambda: self.kgg_actions.resource(args["resource"]))
             return {"schema": MCP_SCHEMA, "operation": name, "actor": actor, "status": "PASS", "source": "github_live", "result": result}
+        if name in {"prepare_live_release", "confirm_live_release"}:
+            return self.live_release_call(name, args)
         if name == "get_ticket_state":
             return self.ticket(args.get("actor"), args.get("ticket_id"))
         if name == "start_ui_session":
@@ -2065,6 +2111,7 @@ class Runtime:
 def _result_content(value: Mapping[str, Any]) -> dict[str, Any]:
     public = deepcopy(dict(value))
     images = public.pop("_images", [])
+    meta = public.pop("_meta", None)
     encoded = json.dumps(public, ensure_ascii=False, separators=(",", ":"))
     content: list[dict[str, Any]] = [{"type": "text", "text": encoded}]
     if isinstance(images, list):
@@ -2072,7 +2119,11 @@ def _result_content(value: Mapping[str, Any]) -> dict[str, Any]:
         for image in images[:image_limit]:
             if isinstance(image, Mapping) and image.get("mime_type") == "image/png" and isinstance(image.get("data_base64"), str):
                 content.append({"type": "image", "data": image["data_base64"], "mimeType": "image/png"})
-    return {"content": content, "structuredContent": public}
+    result: dict[str, Any] = {"content": content, "structuredContent": public}
+    if isinstance(meta, Mapping) and meta:
+        # _meta reaches the ChatGPT widget only, never the model transcript.
+        result["_meta"] = dict(meta)
+    return result
 
 
 def handle(runtime: Runtime, message: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -2081,9 +2132,18 @@ def handle(runtime: Runtime, message: Mapping[str, Any]) -> dict[str, Any] | Non
     if method == "notifications/initialized":
         return None
     if method == "initialize":
-        return {"jsonrpc": "2.0", "id": identifier, "result": {"protocolVersion": PROTOCOL_VERSION, "capabilities": {"tools": {"listChanged": False}}, "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION}}}
+        return {"jsonrpc": "2.0", "id": identifier, "result": {"protocolVersion": PROTOCOL_VERSION, "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False}}, "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION}}}
     if method == "ping":
         return {"jsonrpc": "2.0", "id": identifier, "result": {}}
+    if method == "resources/list":
+        module = _load_live_release_module()
+        return {"jsonrpc": "2.0", "id": identifier, "result": {"resources": [{"uri": module.WIDGET_URI, "name": "kgg-live-release", "mimeType": module.WIDGET_MIME}]}}
+    if method == "resources/read":
+        module = _load_live_release_module()
+        params = message.get("params") if isinstance(message.get("params"), Mapping) else {}
+        if params.get("uri") != module.WIDGET_URI:
+            return {"jsonrpc": "2.0", "id": identifier, "error": {"code": -32602, "message": "resource_not_found"}}
+        return {"jsonrpc": "2.0", "id": identifier, "result": {"contents": [{"uri": module.WIDGET_URI, "mimeType": module.WIDGET_MIME, "text": module.WIDGET_HTML}]}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": identifier, "result": {"tools": tool_catalog()}}
     if method == "tools/call":
