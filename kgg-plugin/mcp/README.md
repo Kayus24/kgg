@@ -22,9 +22,15 @@ The decision is supplied by the calling agent; the bridge never invents a
 model decision. One narrow native patient continuation is allowed after a
 verified `patient-plan` -> `patient-card-open` click: the response exposes a
 fresh `next_observation` bound to the same page, and exactly one further
-click/tap must verify `patient-numpad`. Both steps require changed screenshots;
-wrong targets, stale observation IDs and unchanged clicks fail closed. All
-other actions still close after one cycle. The default remains synthetic and
+click/tap must verify `patient-numpad`, optionally after at most two verified
+scrolls. All these steps require changed screenshots. Sessions that specify
+`quick_flow: {name: "patient-numpad-close", version: "1.0.0"}` can use one more
+click/tap from the NumPad observation to close it. The host checks the same
+page for `patient-card-open`, a changed screenshot and the pre-NumPad scroll
+position within two CSS pixels. It closes the browser after the attempt or
+after two idle minutes waiting for this step. Other visual loops keep their
+existing termination behavior. This session profile is for the visual tools;
+it does not register a new `run_quick_flow` entry. The default remains synthetic and
 the real host fails closed when Playwright or the session helper is unavailable.
 
 For ChatGPT Fast clients unable to inspect image tool parts, the same observation
