@@ -1,5 +1,11 @@
 # Patient App Changelog
 
+## v100 - 2027-01-01
+
+- Dieselbe Übung darf mehrfach im Plan stehen, auch wenn Übungen deutsche Zweitnamen haben. Ein Plan-Update ordnet die n-te Wiederholung einer Übung der n-ten gespeicherten Karte zu.
+- Aus PR 415.
+
+
 ## v99 - 2026-12-28
 
 - Lokaler Kandidat. Bei verspäteter Aktivierung bleiben offene Eingaben erhalten. Unmittelbar vor dem Neuladen prüft die App noch einmal den aktuellen Speicherstand. Ein erneuter Versuch nach einem Speicherfehler nutzt den bereits aktivierten Worker.

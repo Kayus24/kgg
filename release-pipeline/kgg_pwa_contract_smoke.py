@@ -63,7 +63,7 @@ def validate_static_compatibility(manifest:dict,version:str)->None:
   "./patient-install-transfer.js?v=install-transfer-1",
   "./patient-plan-replace-slot-fix.js?v=active-slot-1",
   "./patient-exercise-mismatch-preview.js",
-  "./patient-start-scan.js?v=start-scan-v97-storage",
+  "./patient-start-scan.js?v=start-scan-v100-duplicates",
   "./patient-multiplan-db.js?v=lossless-media-plans-1",
   "./patient-plan-delete.js?v=plan-delete-3-red-x-rename",
   "./patient-card-settings.js?v=card-settings-4-preserve-metadata",

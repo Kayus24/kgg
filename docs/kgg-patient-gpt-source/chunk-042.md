@@ -1,13 +1,13 @@
 # KGG Patient Source Chunk 042
 
 - Source file: `patient-version-label.js`
-- Characters: 1-7554
-- Full source SHA-256: `30895a0b3d206b9da883ec72aa5561103539718e5016c58363d8091a3015d6c7`
+- Characters: 1-7555
+- Full source SHA-256: `75cf478be6d25b4eaa0aa5d8780c4a79e08a512ee72a3fd31f2a8766a6c5ad96`
 
 ```
 (()=>{
   const ID='kggAppVersion';
-  const RELEASE='99';
+  const RELEASE='100';
   const BANNER_ID='kggUpdateGate';
   const RELOAD_KEY='kgg-sw-reload-v'+RELEASE;
   const UPDATE_TIMEOUT_MS=8000;

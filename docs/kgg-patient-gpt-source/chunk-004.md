@@ -1,8 +1,8 @@
 # KGG Patient Source Chunk 004
 
 - Source file: `update-recovery.html`
-- Characters: 1-6094
-- Full source SHA-256: `784a46010f795cf299f75412edd39081bfb532d4e8c8ba51bc905955c458e021`
+- Characters: 1-6095
+- Full source SHA-256: `adbe8ccee350da2245d02c980773564a9ebd99afc3ee9e8c0cb4d1006dd9a4e0`
 
 ```
 <!doctype html>
@@ -33,7 +33,7 @@
   </main>
   <script>
   (()=>{
-    const RELEASE='99';
+    const RELEASE='100';
     const CACHE_PREFIX='kgg-handyplan-';
     document.title=window.KGGPatientI18n?KGGPatientI18n.systemText(document.title):document.title;
     const statusEl=document.getElementById('status');

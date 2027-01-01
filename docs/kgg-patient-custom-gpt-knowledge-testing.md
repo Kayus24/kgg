@@ -1,6 +1,6 @@
 # KGG Patient GPT Knowledge: Testing
 
-Generated retrieval pack. Source digest: `7baceedb4124142b`.
+Generated retrieval pack. Source digest: `d0e002005f17fbdf`.
 
 Live GitHub context and source files override this static Knowledge pack.
 
@@ -129,7 +129,7 @@ def validate_static_compatibility(manifest:dict,version:str)->None:
   "./patient-install-transfer.js?v=install-transfer-1",
   "./patient-plan-replace-slot-fix.js?v=active-slot-1",
   "./patient-exercise-mismatch-preview.js",
-  "./patient-start-scan.js?v=start-scan-v97-storage",
+  "./patient-start-scan.js?v=start-scan-v100-duplicates",
   "./patient-multiplan-db.js?v=lossless-media-plans-1",
   "./patient-plan-delete.js?v=plan-delete-3-red-x-rename",
   "./patient-card-settings.js?v=card-settings-4-preserve-metadata",
