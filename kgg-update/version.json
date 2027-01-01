@@ -1,7 +1,7 @@
 {
-  "versionCode": 156,
-  "versionName": "1.0.156-drive-sync",
-  "indexUrl": "index.html?v=156",
-  "sha256": "1b8a5665753dfc2cf18d7c917db9709e45d93fdaf0ab14bf9b9a0932dc8c0daa",
-  "notes": "Drive-Abgleich eigener Änderungen bei Lesefehlern"
+  "versionCode": 164,
+  "versionName": "1.0.164-library-id-collision",
+  "indexUrl": "index.html?v=164",
+  "sha256": "15e4e6eebff4d219554cfecc4cd77241bba52d04e9db55dd8734fc87f64d873f",
+  "notes": "v164: Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben."
 }

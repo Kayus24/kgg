@@ -349,11 +349,13 @@
       var id=String(item.id||"").trim(),name=String(item.name||"").trim();
       if(!id||id.length>80||!name||name.length>80)throw error("invalid_bank_entry");
       if(Object.prototype.hasOwnProperty.call(ids,id))throw error("duplicate_bank_id");
-      var bank=bankEntryWithCockpitId(item,true),shortId=String(bank.cockpitId||"");
-      if(!shortId||shortId.length!==2)throw error("cockpit_id_mismatch");
+      var bank=localBankEntry(item),shortId=String(bank.cockpitId||""),k=v2Identity(name);
+      // Only a plan with this very exercise has no V2 link then, see v2BankForExercise.
+      if(!shortId){ids[id]=bank;(names[k]||(names[k]=[])).push(bank);return;}
+      if(shortId.length!==2)throw error("cockpit_id_mismatch");
       if(Object.prototype.hasOwnProperty.call(shortIds,shortId))throw error("duplicate_cockpit_id");
       ids[id]=bank;shortIds[shortId]=id;
-      var k=v2Identity(name);(names[k]||(names[k]=[])).push(bank);
+      (names[k]||(names[k]=[])).push(bank);
     });
     return {ids:ids,names:names};
   }
@@ -485,13 +487,19 @@
   function hydrateRegistryFromBank(){
     var shared=window.KGGSharedBank;
     if(!shared||typeof shared.exportPayload!=="function")return;
-    try{var payload=shared.exportPayload()||{};if(Array.isArray(payload.exercises))payload.exercises.forEach(function(item){bankEntryWithCockpitId(item,true);});}catch(e){if(e&&e.code==="exercise_id_collision")window.KGGTherapyCockpitRegistryWarning=e.code;}
+    try{var payload=shared.exportPayload()||{};if(Array.isArray(payload.exercises))payload.exercises.forEach(function(item){var entry=localBankEntry(item);if(entry&&entry.name&&!entry.cockpitId)window.KGGTherapyCockpitRegistryWarning="exercise_id_collision";});}catch(e){if(e&&e.code==="exercise_id_collision")window.KGGTherapyCockpitRegistryWarning=e.code;}
   }
+  // The two-digit cockpit ID never travels with the native sync. If another exercise
+  // already holds it, only the ID is missing; sync and library lists keep working.
+  function withoutCollision(item,assign){
+    try{return assign(item);}catch(e){if(e&&e.code==="exercise_id_collision"&&!item.cockpitId&&!item.cockpitExerciseId)return item;throw e;}
+  }
+  function localBankEntry(item){return withoutCollision(item,function(entry){return bankEntryWithCockpitId(entry,true);});}
   // Prepare incoming IDs without changing the registry. The underlying
   // Shared/Native merge must succeed before derived IDs become visible.
-  function prepareInboundBankEntries(rows){
+  function prepareInboundBankEntries(rows,native){
     var pending=Object.create(null);
-    var mapped=rows.map(function(item){
+    function assign(item){
       if(!item||!item.name)return item;
       var explicit=String(item.cockpitId||item.cockpitExerciseId||"").trim();
       if(explicit){
@@ -510,7 +518,8 @@
       if(planned&&key(planned.name)!==key(name))throw error("exercise_id_collision");
       if(!planned)pending[id]={name:name,id:id,metadata:item};
       return Object.assign({},item,{cockpitId:id});
-    });
+    }
+    var mapped=rows.map(function(item){return native?withoutCollision(item,assign):assign(item);});
     return {mapped:mapped,pending:Object.keys(pending).map(function(id){return pending[id];})};
   }
   function finishInboundBankMerge(result,prepared){
@@ -525,14 +534,14 @@
     hydrateRegistryFromBank();
     var shared=window.KGGSharedBank;
     if(shared&&!shared.__kggTherapyCockpitWrapped){
-      if(typeof shared.exportPayload==="function"){var exportBank=shared.exportPayload;shared.exportPayload=function(){var payload=exportBank.apply(this,arguments)||{};if(Array.isArray(payload.exercises))payload.exercises=payload.exercises.map(function(item){return bankEntryWithCockpitId(item,true);});return payload;};}
+      if(typeof shared.exportPayload==="function"){var exportBank=shared.exportPayload;shared.exportPayload=function(){var payload=exportBank.apply(this,arguments)||{};if(Array.isArray(payload.exercises))payload.exercises=payload.exercises.map(localBankEntry);return payload;};}
       if(typeof shared.merge==="function"){var mergeBank=shared.merge;shared.merge=function(raw){var value=raw,prepared=null;if(raw&&typeof raw==="object"&&Array.isArray(raw.exercises)){prepared=prepareInboundBankEntries(raw.exercises);value=Object.assign({},raw,{exercises:prepared.mapped});}var result=mergeBank.call(this,value);return prepared?finishInboundBankMerge(result,prepared):result;};}
       shared.__kggTherapyCockpitWrapped=true;
     }
     var nativeSync=window.KGGNativeExerciseSync;
     if(nativeSync&&!nativeSync.__kggTherapyCockpitWrapped){
-      if(typeof nativeSync.build==="function"){var buildSync=nativeSync.build;nativeSync.build=function(){var doc=buildSync.apply(this,arguments)||{};if(Array.isArray(doc.exerciseBank))doc=Object.assign({},doc,{exerciseBank:doc.exerciseBank.map(function(item){return bankEntryWithCockpitId(item,true);})});return doc;};}
-      if(typeof nativeSync.merge==="function"){var mergeSync=nativeSync.merge;nativeSync.merge=function(raw,options){var value=raw,prepared=null;if(raw&&typeof raw==="object"&&Array.isArray(raw.exerciseBank)){prepared=prepareInboundBankEntries(raw.exerciseBank);value=raw; /* Preserve strict Native exerciseBank wire schema; no cockpitId. */}var result=mergeSync.call(this,value,options);return prepared?finishInboundBankMerge(result,prepared):result;};}
+      if(typeof nativeSync.build==="function"){var buildSync=nativeSync.build;nativeSync.build=function(){var doc=buildSync.apply(this,arguments)||{};if(Array.isArray(doc.exerciseBank))doc=Object.assign({},doc,{exerciseBank:doc.exerciseBank.map(localBankEntry)});return doc;};}
+      if(typeof nativeSync.merge==="function"){var mergeSync=nativeSync.merge;nativeSync.merge=function(raw,options){var value=raw,prepared=null;if(raw&&typeof raw==="object"&&Array.isArray(raw.exerciseBank)){prepared=prepareInboundBankEntries(raw.exerciseBank,true);value=raw; /* Preserve strict Native exerciseBank wire schema; no cockpitId. */}var result=mergeSync.call(this,value,options);return prepared?finishInboundBankMerge(result,prepared):result;};}
       nativeSync.__kggTherapyCockpitWrapped=true;
     }
   }

@@ -241,7 +241,7 @@
         let cockpitCount=0;
         for(const file of files){
           const accepted=await scanAcceptFile(file,normalizedKind);
-          if(accepted&&(accepted.type==='syncInvite'||accepted.type==='syncBundle'))syncCodeCount++;
+          if(accepted&&(accepted.type==='practiceInvite'||accepted.type==='syncInvite'||accepted.type==='syncBundle'))syncCodeCount++;
           else if(accepted){acceptedCount++;if(accepted.result&&accepted.result.cockpit)cockpitCount++;}
         }
         if(syncCodeCount&&!acceptedCount){
@@ -276,7 +276,7 @@
       try{
         const accepted=await scanAcceptQrRaw(value,null,{source:String(source||'live-camera')},true);
         if(!accepted||accepted.type==='invalidQr')return accepted||{type:'invalidQr',error:'unknown'};
-        if(accepted.type==='syncInvite'||accepted.type==='syncBundle'||accepted.type==='configTransfer'||accepted.type==='configTransferCancelled'){
+        if(accepted.type==='practiceInvite'||accepted.type==='syncInvite'||accepted.type==='syncBundle'||accepted.type==='configTransfer'||accepted.type==='configTransferCancelled'){
           scanState.decision=false;
           state.scanPanelOpen='plan';
         }else{

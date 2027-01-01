@@ -1,0 +1,44 @@
+name: Practice Server Check
+
+on:
+  pull_request:
+    paths:
+      - 'practice-server/**'
+      - 'beitritt/**'
+      - 'kgg-update/src/patches/v157-practice-accounts.html'
+      - 'android-wrapper/app/src/main/java/de/kgg/app/KggPractice*.java'
+      - 'android-wrapper/app/src/main/java/de/kgg/app/KggDriveSyncTransport.java'
+      - 'release-pipeline/tests/java/de/kgg/app/KggPracticeClientTest.java'
+      - '.github/workflows/practice-server-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: practice-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: false
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build -trimpath -o kgg-praxis.exe .
+      - name: Android client against the real program
+        shell: bash
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/json.jar" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum -c -
+          python client_test.py --json-jar "$RUNNER_TEMP/json.jar"
+      - name: Admin and colleague app against the real program
+        shell: bash
+        run: |
+          npm install --silent --no-save --ignore-scripts --prefix "$RUNNER_TEMP/ui" playwright@1.61.1 jsqr@1.4.0
+          node "$RUNNER_TEMP/ui/node_modules/playwright/cli.js" install chromium
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node ui_test.cjs --json-jar "$RUNNER_TEMP/json.jar"

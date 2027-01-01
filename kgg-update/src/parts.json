@@ -91,7 +91,15 @@
     "kgg-v142-cockpit-photo-dialog",
     "kgg-v143-cockpit-live-camera",
     "kgg-v144-shared-catalog",
-    "kgg-v145-cockpit-format-b"
+    "kgg-v145-cockpit-format-b",
+    "kgg-v157-practice-accounts",
+    "kgg-v158-practice-link",
+    "kgg-v159-practice-delete-right",
+    "kgg-v160-practice-password-length",
+    "kgg-v161-practice-delete-right-forward",
+    "kgg-v162-sync-id-collision",
+    "kgg-v163-practice-away-hint",
+    "kgg-v164-library-id-collision"
   ],
   "parts": [
     "base-head.html",
@@ -200,6 +208,14 @@
     "patches/v143-cockpit-live-camera.html",
     "patches/v144-shared-catalog.html",
     "patches/v145-cockpit-format-b.html",
+    "patches/v157-practice-accounts.html",
+    "patches/v158-practice-link.html",
+    "patches/v159-practice-delete-right.html",
+    "patches/v160-practice-password-length.html",
+    "patches/v161-practice-delete-right-forward.html",
+    "patches/v162-sync-id-collision.html",
+    "patches/v163-practice-away-hint.html",
+    "patches/v164-library-id-collision.html",
     "footer.html"
   ]
 }
