@@ -132,6 +132,10 @@ public class MainActivity extends Activity {
     private WebView webView;
     private KggDriveSyncBridge driveSyncBridge;
     private KggAsyncSyncBridge asyncSyncBridge;
+    private KggPracticeBridge practiceBridge;
+    private KggPracticeLink pendingPracticeLink;
+    private KggPracticeLink askedPracticeLink;
+    private KggPracticeLink practiceLinkAfterReload;
     private ValueCallback<Uri[]> filePathCallback;
     private WebChromeClient.FileChooserParams pendingFileChooserParams;
     private PermissionRequest pendingWebCameraRequest;
@@ -191,6 +195,10 @@ public class MainActivity extends Activity {
         if (initialCockpitCode == null && hasCockpitParameter(getIntent())) {
             webView.post(() -> showCockpitLinkError());
         }
+        // Reopening from the recent apps list repeats the old intent; do not ask again then.
+        if (savedInstanceState == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            openPracticeLink(getIntent());
+        }
         checkForWebAppUpdate();
         if (isPreviewProfile()) {
             configurePreviewStatusMonitoring();
@@ -203,6 +211,9 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (openPracticeLink(intent)) {
+            return;
+        }
         String cockpitCode = extractCockpitCode(intent);
         if (cockpitCode == null) {
             if (hasCockpitParameter(intent)) {
@@ -211,6 +222,63 @@ public class MainActivity extends Activity {
             return;
         }
         queueCockpitCode(cockpitCode);
+    }
+
+    private boolean openPracticeLink(Intent intent) {
+        String raw = intent == null ? null : intent.getDataString();
+        if (!KggPracticeLink.isPracticeLink(raw)) {
+            return false;
+        }
+        KggPracticeLink link = KggPracticeLink.parse(raw);
+        if (link == null) {
+            showPracticeLinkError();
+        } else {
+            pendingPracticeLink = link;
+            Toast.makeText(this, "Praxis-Link wird geöffnet. Beim ersten Mal dauert das kurz.", Toast.LENGTH_LONG).show();
+            deliverPracticeLink(link, 480);
+        }
+        return true;
+    }
+
+    /** The first start after the installation is slow, so the link is offered again for about two minutes. */
+    private void deliverPracticeLink(KggPracticeLink link, int attemptsLeft) {
+        if (webView == null || isDestroyed() || pendingPracticeLink != link) {
+            return;
+        }
+        String script = "(function(){var api=window.KGGPractice;"
+                + "return document.getElementById('kggPracticeOpen')&&api&&api.offerInvite?api.offerInvite("
+                + JSONObject.quote(link.invite) + "," + JSONObject.quote(link.choice) + "):false;})()";
+        webView.evaluateJavascript(script, result -> {
+            if (pendingPracticeLink != link) {
+                return;
+            }
+            if ("true".equals(result)) {
+                pendingPracticeLink = null;
+                askedPracticeLink = link;
+            } else if (attemptsLeft > 1 && webView != null) {
+                webView.postDelayed(() -> deliverPracticeLink(link, attemptsLeft - 1), 250L);
+            } else {
+                pendingPracticeLink = null;
+                showPracticeLinkError();
+            }
+        });
+    }
+
+    /** A fresh installation often loads an update right away. A question that is still open must survive that. */
+    private void reloadUpdatedWebApp() {
+        String script = "(function(){var box=document.getElementById('kggPracticeModal');return !!box&&box.classList.contains('open');})()";
+        webView.evaluateJavascript(script, open -> {
+            if (webView == null || isDestroyed()) {
+                return;
+            }
+            practiceLinkAfterReload = pendingPracticeLink != null ? pendingPracticeLink : "true".equals(open) ? askedPracticeLink : null;
+            pendingPracticeLink = null;
+            webView.loadUrl(localWebAppUrl());
+        });
+    }
+
+    private void showPracticeLinkError() {
+        Toast.makeText(this, "Praxis-Link konnte nicht geöffnet werden. Bitte den QR-Code in der App scannen.", Toast.LENGTH_LONG).show();
     }
 
     private void configureBackHandling() {
@@ -259,6 +327,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy(){
         if(asyncSyncBridge!=null)asyncSyncBridge.close();
+        if(practiceBridge!=null)practiceBridge.close();
         super.onDestroy();
     }
 
@@ -323,6 +392,11 @@ public class MainActivity extends Activity {
                     ()->dispatchNativeSyncEvent("kgg:native-sync-ready"));
             webView.addJavascriptInterface(asyncSyncBridge,"KGGAndroidSyncAsync");
         }
+        // The isolated Preview must stay without any real sync target.
+        if (!BuildConfig.KGG_ISOLATED_PREVIEW_TEST) {
+            practiceBridge=new KggPracticeBridge(this,this::dispatchPracticeResult);
+            webView.addJavascriptInterface(practiceBridge,"KGGAndroidPractice");
+        }
         webView.addJavascriptInterface(new KggAppBridge(), "KGGAndroidApp");
         webView.addJavascriptInterface(new KggPdfBridge(), "KGGAndroidPdf");
         releaseController = KggReleaseControllerFactory.attach(this, webView);
@@ -330,6 +404,11 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (practiceLinkAfterReload != null) {
+                    pendingPracticeLink = practiceLinkAfterReload;
+                    practiceLinkAfterReload = null;
+                    deliverPracticeLink(pendingPracticeLink, 480);
+                }
                 if (BuildConfig.KGG_ISOLATED_PREVIEW_TEST) {
                     injectAssetScript("android/kgg_isolated_preview_sync_setup.js");
                 }
@@ -970,7 +1049,7 @@ public class MainActivity extends Activity {
                         .apply();
                 runOnUiThread(() -> {
                     Toast.makeText(this, "KGG-Update geladen", Toast.LENGTH_SHORT).show();
-                    webView.loadUrl(localWebAppUrl());
+                    reloadUpdatedWebApp();
                 });
             } catch (Exception ignored) {
             }
@@ -1754,9 +1833,11 @@ public class MainActivity extends Activity {
         webView.post(() -> webView.evaluateJavascript(
                 "window.dispatchEvent(new CustomEvent(" + JSONObject.quote(event) + "));", null));
     }
-    private void dispatchNativeSyncResult(String response){
+    private void dispatchNativeSyncResult(String response){dispatchNativeResult("kgg:native-sync-result",response);}
+    private void dispatchPracticeResult(String response){dispatchNativeResult("kgg:practice-result",response);}
+    private void dispatchNativeResult(String event,String response){
         if(webView==null)return;
-        String script="window.dispatchEvent(new CustomEvent('kgg:native-sync-result',{detail:"+JSONObject.quote(response)+"}));";
+        String script="window.dispatchEvent(new CustomEvent('"+event+"',{detail:"+JSONObject.quote(response)+"}));";
         webView.post(()->{if(!isDestroyed())webView.evaluateJavascript(script,null);});
     }
 

@@ -310,6 +310,11 @@ final class KggDriveSyncTransport {
         }
     }
 
+    /** Null unless the document holds allowlisted exercise fields only and comes from that device. */
+    static JSONObject checkedDocument(String payload, String device) {
+        try { return validate(payload, device, null); } catch (Exception refused) { return null; }
+    }
+
     private static JSONObject validate(String payload, String expectedDevice, String expectedRoom) throws Exception {
         if (payload == null || payload.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) throw new Invalid("invalid_payload");
         new StrictJson(payload).check();

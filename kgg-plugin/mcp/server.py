@@ -105,8 +105,12 @@ def _load_real_browser_module():
         import real_browser  # type: ignore
         return real_browser
     except ModuleNotFoundError:
+        module_name = "kgg_plugin_real_browser"
+        # Persistent browser instances and later calls must share the same exception class.
+        if module_name in sys.modules:
+            return sys.modules[module_name]
         module_path = Path(__file__).with_name("real_browser.py")
-        spec = importlib.util.spec_from_file_location("kgg_plugin_real_browser", module_path)
+        spec = importlib.util.spec_from_file_location(module_name, module_path)
         if spec is None or spec.loader is None:
             _fail("real_browser_helper_missing")
         module = importlib.util.module_from_spec(spec)
@@ -940,6 +944,7 @@ class Runtime:
         if session is not None:
             session.pop("visual_chain_pending", None)
             session.pop("visual_chain_scrolls", None)
+            session.pop("visual_numpad_scroll_anchor", None)
         browser = self.visual_sessions.pop(session_id, None)
         if browser is not None:
             try:
@@ -1689,24 +1694,34 @@ class Runtime:
         if decision["observation_id"] != observation["id"]:
             _fail("visual_observation_stale")
         _validate_swipe_bounds(decision, session["viewport"])
-        # Bounded follow-up to a verified native patient card expansion:
-        # either direct click/tap into patient-numpad, or up to MAX_VISUAL_CHAIN_SCROLLS
-        # verified non-zero scroll steps (with real scrollTop + PNG delta) to bring
-        # below-the-fold image-card controls into view before opening patient-numpad.
-        # Never turn generic same-state clicks or zero-delta scrolls into PASS.
+        # A verified card expansion allows bounded scrolling, one NumPad open
+        # and, for the opt-in Quick Flow, one close with scroll restoration.
+        chain_pending = bool(session.get("visual_chain_pending"))
+        pointer_action = decision["operation"] in ("click", "tap")
+        numpad_anchor = session.get("visual_numpad_scroll_anchor")
+        open_pad = (
+            chain_pending
+            and observation["state"] == "patient-card-open"
+            and pointer_action
+            and decision["expected_state_after"] == "patient-numpad"
+        )
+        verify_close = open_pad and session.get("quick_flow") == {
+            "name": "patient-numpad-close", "version": "1.0.0",
+        }
+        close_pad = (
+            chain_pending and numpad_anchor is not None
+            and observation["state"] == "patient-numpad"
+            and pointer_action and decision["expected_state_after"] == "patient-card-open"
+        )
         chain_scroll = (
-            bool(session.get("visual_chain_pending"))
+            chain_pending
             and observation["state"] == "patient-card-open"
             and decision["operation"] == "scroll"
             and decision["expected_state_after"] == "patient-card-open"
             and decision.get("delta_y", 0) != 0
             and session.get("visual_chain_scrolls", 0) < MAX_VISUAL_CHAIN_SCROLLS
         )
-        if session.get("visual_chain_pending") and not chain_scroll and (
-            observation["state"] != "patient-card-open"
-            or decision["operation"] not in ("click", "tap")
-            or decision["expected_state_after"] != "patient-numpad"
-        ):
+        if chain_pending and not (chain_scroll or open_pad or close_pad):
             self._close_visual(session["session_id"])
             session["status"] = "failed"
             _fail("visual_chain_transition_invalid")
@@ -1718,8 +1733,10 @@ class Runtime:
             _fail("visual_session_not_initialized")
         real_browser = _load_real_browser_module()
         phase = "act"
+        scroll_restoration = {}
         try:
-            action_result = browser.act(decision)
+            browser_decision = {**decision, "verify_numpad_close": True} if verify_close else decision
+            action_result = browser.act(browser_decision)
             action = action_result.get("action")
             if not isinstance(action, Mapping) or action.get("before_state") != observation["state"]:
                 _fail("visual_state_changed_before_action")
@@ -1767,6 +1784,21 @@ class Runtime:
                     _fail("visual_expected_state_not_reached")
                 if after_state == observation["state"] and decision["operation"] != "reload":
                     _fail("visual_state_unchanged")
+            if verify_close:
+                numpad_anchor = action.get("scroll_y_before")
+                if type(numpad_anchor) is not int or numpad_anchor < 0:
+                    _fail("visual_scroll_anchor_missing")
+            if close_pad:
+                restored = action.get("scroll_y_after")
+                if (action.get("after_state") != "patient-card-open"
+                        or type(restored) is not int or restored < 0
+                        or abs(restored - numpad_anchor) > 2):
+                    _fail("visual_scroll_not_restored")
+                scroll_restoration = {
+                    "scroll_y_before_pad": numpad_anchor,
+                    "scroll_y_after_close": restored,
+                    "verified_dimension": "scroll_restoration",
+                }
             if decision["operation"] in {"back", "reload"} and action.get("navigation_completed") is not True:
                 _fail("visual_navigation_unconfirmed")
         except real_browser.RealBrowserError as exc:
@@ -1790,6 +1822,7 @@ class Runtime:
              and after_state == "patient-card-open"
              and decision["operation"] in ("click", "tap"))
             or chain_scroll
+            or verify_close
         )
         if (continuation or session.get("visual_chain_pending")) and after_artifact["sha256"] == before_artifact["sha256"]:
             self._close_visual(session["session_id"])
@@ -1806,6 +1839,8 @@ class Runtime:
             session["visual_chain_pending"] = True
             if chain_scroll:
                 session["visual_chain_scrolls"] = session.get("visual_chain_scrolls", 0) + 1
+            elif verify_close:
+                session["visual_numpad_scroll_anchor"] = numpad_anchor
             else:
                 session["visual_chain_scrolls"] = 0
         else:
@@ -1821,6 +1856,7 @@ class Runtime:
             "state_before": observation["state"],
             "state_after": after_state,
             "artifacts": [before_artifact, after_artifact],
+            **scroll_restoration,
         }
         if language_action:
             evidence.update(language_before=observation["language"], language_after=verified["language"], verified_dimension="language")
@@ -1845,6 +1881,7 @@ class Runtime:
                 "state_after": after_state,
                 **({key: evidence[key] for key in ("language_before", "language_after", "verified_dimension")} if language_action else {}),
                 **({key: evidence[key] for key in ("scroll_y_before", "scroll_y_after", "verified_dimension")} if chain_scroll else {}),
+                **scroll_restoration,
                 "artifacts": [before_artifact, after_artifact],
                 "flow_status": "STALE_REQUIRES_REVIEW" if flow_stale else "VISUAL_LOOP",
             },

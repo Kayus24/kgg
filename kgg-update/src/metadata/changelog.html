@@ -3,8 +3,257 @@
 <script type="application/json" id="kgg-changelog">
 {
   "schema": 1,
-  "latestVersionCode": 156,
+  "latestVersionCode": 164,
   "entries": [
+    {
+      "versionCode": 164,
+      "versionName": "1.0.164-library-id-collision",
+      "patchId": "kgg-v164-library-id-collision",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Übungslisten trotz doppelter Kurzkennung",
+      "reason": "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben.",
+      "whatChanged": [
+        "Übungslisten und Abgleich funktionieren auch, wenn zwei Übungen zufällig dieselbe Cockpit-Kennung haben."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
+    {
+      "versionCode": 163,
+      "versionName": "1.0.163-practice-away-hint",
+      "patchId": "kgg-v163-practice-away-hint",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Hinweis unterwegs",
+      "reason": "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden.",
+      "whatChanged": [
+        "Außerhalb der Praxis sagt die App, dass eigene Änderungen später geteilt werden."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
+    {
+      "versionCode": 162,
+      "versionName": "1.0.162-sync-id-collision",
+      "patchId": "kgg-v162-sync-id-collision",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Abgleich trotz doppelter Kurzkennung",
+      "reason": "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an.",
+      "whatChanged": [
+        "Zwei Übungen mit zufällig gleicher Cockpit-Kennung halten den Übungsabgleich nicht mehr an."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
+    {
+      "versionCode": 161,
+      "versionName": "1.0.161-practice-delete-right-forward",
+      "patchId": "kgg-v161-practice-delete-right-forward",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Löschrecht gilt nur nach vorn",
+      "reason": "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten.",
+      "whatChanged": [
+        "Ein neues Löschrecht gilt nur für spätere Löschungen, früher Gelöschtes bleibt für alle anderen erhalten."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
+    {
+      "versionCode": 160,
+      "versionName": "1.0.160-practice-password-length",
+      "patchId": "kgg-v160-practice-password-length",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Passwort ohne Längenvorgabe",
+      "reason": "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein.",
+      "whatChanged": [
+        "Das Passwort für die Praxis-Bibliothek darf beliebig kurz oder lang sein."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
+    {
+      "versionCode": 159,
+      "versionName": "1.0.159-practice-delete-right",
+      "patchId": "kgg-v159-practice-delete-right",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Löschrecht",
+      "reason": "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person.",
+      "whatChanged": [
+        "Kollegengeräte löschen Übungen nur auf dem eigenen Gerät; Löschen für alle erlaubt die Haupt-App pro Person."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
+    {
+      "versionCode": 158,
+      "versionName": "1.0.158-practice-link",
+      "patchId": "kgg-v158-practice-link",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Link",
+      "reason": "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto.",
+      "whatChanged": [
+        "Die Seite hinter dem Praxis-QR öffnet die App; verbunden wird erst nach Bestätigung, danach folgt direkt Anmelden oder Neues Konto."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Scan/OCR",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      }
+    },
+    {
+      "versionCode": 157,
+      "versionName": "1.0.157-practice-accounts",
+      "patchId": "kgg-v157-practice-accounts",
+      "status": "scaffolded",
+      "type": "module-patch",
+      "title": "Praxis-Konten",
+      "reason": "Kollegen melden sich mit Name, Passwort und Profilbild am Praxis-Computer an und erhalten geteilte Übungen nach Freigabe in der Haupt-App.",
+      "whatChanged": [
+        "Kollegen melden sich mit Name, Passwort und Profilbild am Praxis-Computer an und erhalten geteilte Übungen nach Freigabe in der Haupt-App."
+      ],
+      "touchedAreas": [
+        "Übungsbibliothek",
+        "Scan/OCR"
+      ],
+      "notTouched": [
+        "PDF",
+        "QR/Patienten-App",
+        "Parser",
+        "Plan-State",
+        "Medien/Upload",
+        "API-Key-Logik",
+        "Android/APK",
+        "GitHub Manifest",
+        "Handy-Layout"
+      ],
+      "testStatus": {
+        "local": "pending",
+        "certification": "pending"
+      },
+      "approvalNote": "Kayus, 30.12.2026: Praxis-QR mit eigenem Konto und Freigabe in der Haupt-App, Umsetzung als Entwurf"
+    },
     {
       "versionCode": 156,
       "versionName": "1.0.156-drive-sync",
@@ -168,265 +417,9 @@
         "certification": "pending"
       },
       "approvalNote": "Cockpit Format B strikte ID-Auflösung v149"
-    },
-    {
-      "versionCode": 148,
-      "versionName": "1.0.148-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (P0 E2E I-001 + P1 Link-Optimierung)",
-      "reason": "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert",
-      "whatChanged": [
-        "Format B direkt mit I-001-Katalog (exportFormatBCatalog/refreshForCockpit) verdrahtet, Default-Overrides bereinigt und P0-E2E-Ablauf verifiziert"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit",
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B P0-Integration v148"
-    },
-    {
-      "versionCode": 147,
-      "versionName": "1.0.147-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (Editierbare Sätze 9-16 & Endabnahme)",
-      "reason": "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert; Zwei-Profil- und Identical-Fixture-Nachweis",
-      "whatChanged": [
-        "Sätze 9-16 direkt im Cockpit editierbar, persistiert, exportiert und re-importiert"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Endabnahme v147"
-    },
-    {
-      "versionCode": 146,
-      "versionName": "1.0.146-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B (I-001 + Verlustfreiheit)",
-      "reason": "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import",
-      "whatChanged": [
-        "Persistente geräteübergreifende numerische IDs in I-001, keine 8-Satz-Begrenzung, dauerhafte Speicherung nach planPositionId, UI-Export/Import"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit",
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Beta (v146) auf Basis KGG-I-001"
-    },
-    {
-      "versionCode": 145,
-      "versionName": "1.0.145-cockpit-format-b",
-      "patchId": "kgg-v145-cockpit-format-b",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Cockpit Format B",
-      "reason": "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge",
-      "whatChanged": [
-        "Cockpit Format B: modularer Codec, numerische Übungs-IDs, Planpositions-ID und Basisprüfung ausgewählter Einträge"
-      ],
-      "touchedAreas": [
-        "Therapie-Cockpit"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Cockpit Format B Beta auf Basis KGG-I-001"
-    },
-    {
-      "versionCode": 144,
-      "versionName": "1.0.144-shared-catalog",
-      "patchId": "kgg-v144-shared-catalog",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Gemeinsame Übungsbibliothek",
-      "reason": "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder",
-      "whatChanged": [
-        "Lokale Schnittstelle für berechtigte Suche, persönliche Zuordnungen und Offline-Bilder"
-      ],
-      "touchedAreas": [
-        "Übungsbibliothek"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Scan/OCR",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest",
-        "Handy-Layout"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "KGG-I-001 lokaler Funktionsauftrag, danach Archiv verdichten"
-    },
-    {
-      "versionCode": 143,
-      "versionName": "1.0.143-cockpit-live-camera",
-      "patchId": "kgg-v143-cockpit-live-camera",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Livekamera im Telefon-Cockpit",
-      "reason": "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
-      "whatChanged": [
-        "Die laufende Kamera liegt über dem geöffneten Telefon-Cockpit, damit Schließen, Systemkamera und Auslöser erreichbar bleiben.",
-        "Ein Tipp während der laufenden QR-Erkennung löst ein Papierfoto aus. Ein später QR-Treffer ersetzt es nicht. Abbrechen verwirft die laufende Aufnahme."
-      ],
-      "touchedAreas": [
-        "Handy-Layout",
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Lokale Fehlerkorrektur THER-COCK-006 nach Nutzerfreigabe zur Fortsetzung und Emulatorprüfung am 13.12.2026. Am 14.12.2026 ergänzt um den getesteten Auslöser-Fix für dieselbe Kamera."
-    },
-    {
-      "versionCode": 142,
-      "versionName": "1.0.142-cockpit-photo-dialog",
-      "patchId": "kgg-v142-cockpit-photo-dialog",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Fotodialog im Telefon-Cockpit",
-      "reason": "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation.",
-      "whatChanged": [
-        "Nach einem Kamerafoto liegen der Dialog und sein Hintergrund über dem geöffneten Telefon-Cockpit und der unteren Navigation."
-      ],
-      "touchedAreas": [
-        "Handy-Layout",
-        "Scan/OCR"
-      ],
-      "notTouched": [
-        "PDF",
-        "QR/Patienten-App",
-        "Parser",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "Freigabe vom 13.12.2026 für THER-COCK-006, nur Darstellung des Fotodialogs im Telefon-Cockpit."
-    },
-    {
-      "versionCode": 141,
-      "versionName": "1.0.141-preview-version-status",
-      "patchId": "kgg-v141-preview-version-status",
-      "status": "scaffolded",
-      "type": "module-patch",
-      "title": "Preview-Version und Android-HTML-Status sichtbar",
-      "reason": "Preview: tatsächliche HTML- und APK-Version getrennt anzeigen, fehlleitende Update-Zentrale ersetzen und native HTML-Update-Prüfung sicher anfordern.",
-      "whatChanged": [
-        "Preview-Menü zeigt Preview-Version statt uninitialisierter Admin-Update-Zentrale",
-        "Direkt aus der geladenen HTML-Quelle Version und aus dem nativen Bridge-Status APK, Release-ID, Rollout-Code und Quelle anzeigen",
-        "Nur HTML-Updateprüfung anfordern, nicht deren Erfolg behaupten; kein neuer Android-Build"
-      ],
-      "touchedAreas": [
-        "Therapeuten-UI",
-        "HTML-Preview"
-      ],
-      "notTouched": [
-        "PDF",
-        "Plan-State",
-        "Medien/Upload",
-        "API-Key-Logik",
-        "Android/APK",
-        "GitHub Manifest"
-      ],
-      "testStatus": {
-        "local": "pending",
-        "certification": "pending"
-      },
-      "approvalNote": "HTML-only Preview; kein APK/Main/Beta-Release."
     }
   ],
-  "latestVersionName": "1.0.144-shared-catalog",
+  "latestVersionName": "1.0.164-library-id-collision",
   "archiveSnapshots": [
     {
       "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v062.json",
@@ -747,6 +740,70 @@
       "entriesSha256": "0156203e350c4076a00d57b6343be8367eca940ce61fa69502e28378221a5a97",
       "retainedEntryCountAtCompaction": 15,
       "createdByPatchId": "kgg-v156-drive-sync"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v157.json",
+      "snapshotVersionCode": 157,
+      "entryCount": 97,
+      "entriesSha256": "3c36f99a543036c06a1251558f51310718a17c15be147018dd4751925687b1c0",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v157-practice-accounts"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v158.json",
+      "snapshotVersionCode": 158,
+      "entryCount": 98,
+      "entriesSha256": "b6ce6361cf59bf890442282ffe598328e9d7d228029a151ac1a57d509dfbc8d0",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v158-practice-link"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v159.json",
+      "snapshotVersionCode": 159,
+      "entryCount": 99,
+      "entriesSha256": "3c4a8dd92e0b64f3f44bd348d7c2889f4c0377c390d011d4be5a7770a676c9c4",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v159-practice-delete-right"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v160.json",
+      "snapshotVersionCode": 160,
+      "entryCount": 100,
+      "entriesSha256": "ac39373d0c988517bfb2b9c79aa5d629c37996798946a5bba18fa1f45e028adc",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v160-practice-password-length"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v161.json",
+      "snapshotVersionCode": 161,
+      "entryCount": 101,
+      "entriesSha256": "8e5cd5061423a101bac30fa21c8978818926275dc6ae67bc4dbdcbcbb8e6a3bb",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v161-practice-delete-right-forward"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v162.json",
+      "snapshotVersionCode": 162,
+      "entryCount": 102,
+      "entriesSha256": "59371c21cc898b32b4c48d3100e61b079a394871b6812f66935a8f28ccb586a9",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v162-sync-id-collision"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v163.json",
+      "snapshotVersionCode": 163,
+      "entryCount": 103,
+      "entriesSha256": "56d68f01a492b49a8701618844d5e065b6869ffe6e98cb5f4ef7b7f8c8f56d76",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v163-practice-away-hint"
+    },
+    {
+      "repositoryPath": "docs/changelog-archive/kgg-therapist-changelog-through-v164.json",
+      "snapshotVersionCode": 164,
+      "entryCount": 104,
+      "entriesSha256": "a1500645ec18b063b1b4815bddaa9cfbfb8d66ea43e06cf1a3e5ed7af6cb282c",
+      "retainedEntryCountAtCompaction": 15,
+      "createdByPatchId": "kgg-v164-library-id-collision"
     }
   ]
 }
